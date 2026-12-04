@@ -98,3 +98,63 @@ describe("TeamAdminSettingsForm", () => {
     expect(screen.getByRole("button", { name: /save changes/i })).toBeDisabled();
   });
 });
+
+describe("TeamAdminSettingsForm numeric limits", () => {
+  it("caps TPM and RPM at ten digits", () => {
+    renderForm(new Set(["tpm_limit", "rpm_limit"]));
+
+    const tpm = screen.getByLabelText("Tokens per minute Limit (TPM)");
+    const rpm = screen.getByLabelText("Requests per minute Limit (RPM)");
+    fireEvent.change(tpm, { target: { value: "11111111111" } });
+    fireEvent.change(rpm, { target: { value: "22222222222" } });
+
+    expect(tpm).toHaveValue(1111111111);
+    expect(rpm).toHaveValue(2222222222);
+  });
+
+  it("shows the whole-number error while an over-limit TPM is still being typed", async () => {
+    renderForm(new Set(["tpm_limit"]));
+
+    fireEvent.change(screen.getByLabelText("Tokens per minute Limit (TPM)"), {
+      target: { value: "1111111111" },
+    });
+
+    expect(await screen.findByText(/Enter a whole number from 0 to 1000000000/)).toBeInTheDocument();
+  });
+
+  it("shows the amount range error for an over-limit budget while still typing", async () => {
+    renderForm(new Set(["max_budget"]));
+
+    fireEvent.change(screen.getByLabelText("Max Budget (CNY)"), { target: { value: "1000000001" } });
+
+    expect(await screen.findByText(/Enter an amount from 0 to 1000000000/)).toBeInTheDocument();
+  });
+
+  it("saves 1000000000 as the inclusive TPM upper bound and refuses to save an invalid value", async () => {
+    const user = userEvent.setup();
+    const { onSave } = renderForm(new Set(["tpm_limit"]));
+
+    const tpmInput = screen.getByLabelText("Tokens per minute Limit (TPM)");
+    fireEvent.change(tpmInput, { target: { value: "1000000000" } });
+    await user.click(screen.getByRole("button", { name: /save changes/i }));
+
+    await waitFor(() => expect(onSave).toHaveBeenCalledWith({ tpm_limit: 1000000000 }));
+
+    fireEvent.change(tpmInput, { target: { value: "2000000000" } });
+    expect(await screen.findByText(/Enter a whole number from 0 to 1000000000/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /save changes/i }));
+
+    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+  });
+
+  it("keeps at most six decimals and rejects a budget above the cap", async () => {
+    renderForm(new Set(["max_budget"]));
+
+    const budget = screen.getByLabelText("Max Budget (CNY)");
+    fireEvent.change(budget, { target: { value: "1.2345678" } });
+    expect(budget).toHaveValue(1.234567);
+
+    fireEvent.change(budget, { target: { value: "12345678901" } });
+    expect(await screen.findByText(/Enter an amount from 0 to 1000000000/)).toBeInTheDocument();
+  });
+});

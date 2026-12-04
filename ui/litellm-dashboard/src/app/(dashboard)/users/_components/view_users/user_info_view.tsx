@@ -14,7 +14,6 @@ import {
   modelAvailableCall,
   invitationCreateCall,
   getProxyBaseUrl,
-  teamInfoCall,
   teamListCall,
   teamMemberAddCall,
   teamMemberDeleteCall,
@@ -36,8 +35,15 @@ import { teamDetailHref } from "@/utils/entityLinks";
 import { BadgeLink } from "@/components/shared/BadgeLink";
 import CopyButton from "@/components/shared/CopyButton";
 import { UserEditView } from "../user_edit_view";
+import {
+  AmountText,
+  budgetSummary,
+  fetchTeamDetails,
+  MEMBER_ROLE_OPTIONS,
+  personalModelLabel,
+  type TeamDisplayInfo,
+} from "./UserInfoDisplay";
 import OnboardingModal, { InvitationLink } from "@/components/onboarding_link";
-import { formatNumberWithCommas } from "@/utils/dataUtils";
 import { ArrowLeft, Plus, RefreshCw, Trash2 } from "lucide-react";
 import { toast } from "@/lib/toast";
 import { getBudgetDurationLabel } from "@/components/common_components/budget_duration_dropdown";
@@ -52,6 +58,14 @@ import ScopedSavingsTab from "@/components/shared/ScopedSavingsTab";
 import { AutoRouterUsageView } from "@/app/(dashboard)/cost-optimization/_components/AutoRouterBenchmarksTab";
 import { useActivityDateRange } from "@/app/(dashboard)/cost-optimization/_components/useDailyActivityRange";
 
+const ADD_TEAM_FIELD_ID = "add-team-team";
+const ADD_TEAM_ROLE_FIELD_ID = "add-team-role";
+
+interface TeamOption {
+  team_id: string;
+  team_alias: string;
+}
+
 interface UserInfoViewProps {
   userId: string;
   onClose: () => void;
@@ -61,26 +75,8 @@ interface UserInfoViewProps {
   possibleUIRoles: Record<string, Record<string, string>> | null;
   initialTab?: number; // 0 for Overview, 1 for Details
   startInEditMode?: boolean;
+  onUserUpdated?: () => void;
 }
-
-/** Team info used for display in user detail view */
-interface TeamDisplayInfo {
-  team_id: string;
-  team_alias: string | null;
-}
-
-const ADD_TEAM_FIELD_ID = "add-team-team";
-const ADD_TEAM_ROLE_FIELD_ID = "add-team-role";
-
-interface TeamOption {
-  team_id: string;
-  team_alias: string;
-}
-
-const MEMBER_ROLE_OPTIONS = [
-  { value: "user", hint: "Can view team info, but not manage it" },
-  { value: "admin", hint: "Can create team keys, add members, and manage settings" },
-] as const;
 
 export default function UserInfoView({
   userId,
@@ -91,6 +87,7 @@ export default function UserInfoView({
   possibleUIRoles,
   initialTab = 0,
   startInEditMode = false,
+  onUserUpdated,
 }: UserInfoViewProps) {
   const { premiumUser, userId: signedInUserId } = useAuthorized();
   const canViewAutoRouterUsage = hasProxyWideSpendView(userRole);
@@ -134,26 +131,7 @@ export default function UserInfoView({
         setUserData(data);
 
         // Fetch team details for display (team aliases)
-        if (data.teams && data.teams.length > 0) {
-          try {
-            const teamPromises = data.teams.map(async (teamId: string) => {
-              try {
-                const teamData = await teamInfoCall(accessToken, teamId);
-                return {
-                  team_id: teamId,
-                  team_alias: teamData?.team_info?.team_alias || null,
-                };
-              } catch {
-                return { team_id: teamId, team_alias: null };
-              }
-            });
-            const teams = await Promise.all(teamPromises);
-            setTeamDetails(teams);
-          } catch {
-            // Fall back to just team IDs
-            setTeamDetails(data.teams.map((id: string) => ({ team_id: id, team_alias: null })));
-          }
-        }
+        setTeamDetails(await fetchTeamDetails(accessToken, data.teams ?? []));
 
         // Fetch available models
         const modelDataResponse = await modelAvailableCall(accessToken, userId, userRole || "");
@@ -161,7 +139,9 @@ export default function UserInfoView({
         setUserModels(availableModels);
       } catch (error) {
         console.error("Error fetching user data:", error);
-        toast.fromError(i18n.t("viewUsers.notifications.failedFetchUserData", { defaultValue: "Failed to fetch user data" }));
+        toast.fromError(
+          i18n.t("viewUsers.notifications.failedFetchUserData", { defaultValue: "Failed to fetch user data" }),
+        );
       } finally {
         setIsLoading(false);
       }
@@ -206,27 +186,20 @@ export default function UserInfoView({
         user_id: userId,
       };
       await teamMemberAddCall(accessToken, selectedTeamId, member);
-      toast.success(i18n.t("viewUsers.notifications.userAddedToTeam", { defaultValue: "User added to team successfully" }));
+      toast.success(
+        i18n.t("viewUsers.notifications.userAddedToTeam", { defaultValue: "User added to team successfully" }),
+      );
       setIsAddTeamModalOpen(false);
-      // Re-fetch user data to refresh teams
       const data = await userGetInfoV2(accessToken, userId);
       setUserData(data);
-      if (data.teams && data.teams.length > 0) {
-        const teamPromises = data.teams.map(async (teamId: string) => {
-          try {
-            const teamData = await teamInfoCall(accessToken, teamId);
-            return { team_id: teamId, team_alias: teamData?.team_info?.team_alias || null };
-          } catch {
-            return { team_id: teamId, team_alias: null };
-          }
-        });
-        setTeamDetails(await Promise.all(teamPromises));
-      } else {
-        setTeamDetails([]);
-      }
+      setTeamDetails(await fetchTeamDetails(accessToken, data.teams ?? []));
+      onUserUpdated?.();
     } catch (error: any) {
       console.error("Error adding user to team:", error);
-      toast.fromError(error?.message || i18n.t("viewUsers.notifications.failedAddToTeam", { defaultValue: "Failed to add user to team" }));
+      toast.fromError(
+        error?.message ||
+          i18n.t("viewUsers.notifications.failedAddToTeam", { defaultValue: "Failed to add user to team" }),
+      );
     } finally {
       setIsAddingTeam(false);
     }
@@ -246,28 +219,21 @@ export default function UserInfoView({
         user_id: userId,
       };
       await teamMemberDeleteCall(accessToken, teamToRemove.team_id, member);
-      toast.success(i18n.t("viewUsers.notifications.userRemovedFromTeam", { defaultValue: "User removed from team successfully" }));
+      toast.success(
+        i18n.t("viewUsers.notifications.userRemovedFromTeam", { defaultValue: "User removed from team successfully" }),
+      );
       setIsRemoveTeamModalOpen(false);
       setTeamToRemove(null);
-      // Re-fetch user data to refresh teams
       const data = await userGetInfoV2(accessToken, userId);
       setUserData(data);
-      if (data.teams && data.teams.length > 0) {
-        const teamPromises = data.teams.map(async (teamId: string) => {
-          try {
-            const teamData = await teamInfoCall(accessToken, teamId);
-            return { team_id: teamId, team_alias: teamData?.team_info?.team_alias || null };
-          } catch {
-            return { team_id: teamId, team_alias: null };
-          }
-        });
-        setTeamDetails(await Promise.all(teamPromises));
-      } else {
-        setTeamDetails([]);
-      }
+      setTeamDetails(await fetchTeamDetails(accessToken, data.teams ?? []));
+      onUserUpdated?.();
     } catch (error: any) {
       console.error("Error removing user from team:", error);
-      toast.fromError(error?.message || i18n.t("viewUsers.notifications.failedRemoveFromTeam", { defaultValue: "Failed to remove user from team" }));
+      toast.fromError(
+        error?.message ||
+          i18n.t("viewUsers.notifications.failedRemoveFromTeam", { defaultValue: "Failed to remove user from team" }),
+      );
     } finally {
       setIsRemovingTeam(false);
     }
@@ -284,16 +250,26 @@ export default function UserInfoView({
 
   const handleResetPassword = async () => {
     if (!accessToken) {
-      toast.fromError(i18n.t("bulkEditUsers.notifications.accessTokenNotFound", { defaultValue: "Access token not found" }));
+      toast.fromError(
+        i18n.t("bulkEditUsers.notifications.accessTokenNotFound", { defaultValue: "Access token not found" }),
+      );
       return;
     }
     try {
-      toast.success(i18n.t("viewUsers.notifications.generatingPasswordResetLink", { defaultValue: "Generating password reset link..." }));
+      toast.success(
+        i18n.t("viewUsers.notifications.generatingPasswordResetLink", {
+          defaultValue: "Generating password reset link...",
+        }),
+      );
       const data = await invitationCreateCall(accessToken, userId);
       setInvitationLinkData(data);
       setIsInvitationLinkModalVisible(true);
     } catch (error) {
-      toast.fromError(i18n.t("viewUsers.notifications.failedGeneratePasswordReset", { defaultValue: "Failed to generate password reset link" }));
+      toast.fromError(
+        i18n.t("viewUsers.notifications.failedGeneratePasswordReset", {
+          defaultValue: "Failed to generate password reset link",
+        }),
+      );
     }
   };
 
@@ -302,7 +278,9 @@ export default function UserInfoView({
       if (!accessToken) return;
       setIsDeletingUser(true);
       await userDeleteCall(accessToken, [userId]);
-      toast.success(i18n.t("viewUsers.notifications.userDeletedSuccess", { defaultValue: "User deleted successfully" }));
+      toast.success(
+        i18n.t("viewUsers.notifications.userDeletedSuccess", { defaultValue: "User deleted successfully" }),
+      );
       if (onDelete) {
         onDelete();
       }
@@ -337,23 +315,14 @@ export default function UserInfoView({
         null,
       );
 
-      // Update local state with new values
-      setUserData({
-        ...userData,
-        user_email: formValues.user_email ?? userData.user_email,
-        user_alias: formValues.user_alias ?? userData.user_alias,
-        models: formValues.models ?? userData.models,
-        max_budget: formValues.max_budget === undefined ? userData.max_budget : formValues.max_budget,
-        tpm_limit: formValues.tpm_limit === undefined ? userData.tpm_limit : formValues.tpm_limit,
-        rpm_limit: formValues.rpm_limit === undefined ? userData.rpm_limit : formValues.rpm_limit,
-        budget_duration:
-          formValues.budget_duration === undefined ? userData.budget_duration : formValues.budget_duration,
-        metadata: formValues.metadata ?? userData.metadata,
-        model_max_budget: formValues.model_max_budget ?? userData.model_max_budget,
-        object_permission: mcpEntitlement
-          ? { ...userData.object_permission, ...mcpEntitlement }
-          : userData.object_permission,
-      });
+      try {
+        const refreshed = await userGetInfoV2(accessToken, userId);
+        setUserData(refreshed);
+        setTeamDetails(await fetchTeamDetails(accessToken, refreshed.teams ?? []));
+      } catch (refreshError) {
+        console.error("Error refreshing user data:", refreshError);
+      }
+      onUserUpdated?.();
 
       toast.success(i18n.t("viewUsers.notifications.userUpdatedSingle", { defaultValue: "User updated successfully" }));
       setIsEditing(false);
@@ -370,7 +339,9 @@ export default function UserInfoView({
           <ArrowLeft />
           {i18n.t("viewUsers.userInfoView.backToUsers", { defaultValue: "Back to Users" })}
         </Button>
-        <p className="text-sm">{i18n.t("viewUsers.userInfoView.loadingUserData", { defaultValue: "Loading user data..." })}</p>
+        <p className="text-sm">
+          {i18n.t("viewUsers.userInfoView.loadingUserData", { defaultValue: "Loading user data..." })}
+        </p>
       </div>
     );
   }
@@ -416,7 +387,9 @@ export default function UserInfoView({
             {i18n.t("viewUsers.userInfoView.backToUsers", { defaultValue: "Back to Users" })}
           </Button>
           <div className="flex items-center gap-1">
-            <h2 className="text-xl font-semibold">{userData.user_email || i18n.t("viewUsers.userInfoView.userFallbackTitle", { defaultValue: "User" })}</h2>
+            <h2 className="text-xl font-semibold">
+              {userData.user_email || i18n.t("viewUsers.userInfoView.userFallbackTitle", { defaultValue: "User" })}
+            </h2>
             {userData.user_email && (
               <CopyButton
                 value={userData.user_email}
@@ -457,14 +430,24 @@ export default function UserInfoView({
       <DeleteResourceModal
         isOpen={isDeleteModalOpen}
         title={i18n.t("viewUsers.deleteModal.title", { defaultValue: "Delete User?" })}
-        message={i18n.t("viewUsers.deleteModal.message", { defaultValue: "Are you sure you want to delete this user? This action cannot be undone." })}
-        resourceInformationTitle={i18n.t("viewUsers.deleteModal.resourceInfoTitle", { defaultValue: "User Information" })}
+        message={i18n.t("viewUsers.deleteModal.message", {
+          defaultValue: "Are you sure you want to delete this user? This action cannot be undone.",
+        })}
+        resourceInformationTitle={i18n.t("viewUsers.deleteModal.resourceInfoTitle", {
+          defaultValue: "User Information",
+        })}
         resourceInformation={[
           { label: i18n.t("viewUsers.userInfoView.emailLabel", { defaultValue: "Email" }), value: userData.user_email },
-          { label: i18n.t("viewUsers.userInfoView.userIdLabel", { defaultValue: "User ID" }), value: userData.user_id, code: true },
+          {
+            label: i18n.t("viewUsers.userInfoView.userIdLabel", { defaultValue: "User ID" }),
+            value: userData.user_id,
+            code: true,
+          },
           {
             label: i18n.t("viewUsers.deleteModal.labelGlobalProxyRole", { defaultValue: "Global Proxy Role" }),
-            value: userData.user_role ? roleLabel(userData.user_role, possibleUIRoles?.[userData.user_role]?.ui_label) : "-",
+            value: userData.user_role
+              ? roleLabel(userData.user_role, possibleUIRoles?.[userData.user_role]?.ui_label)
+              : "-",
           },
           {
             label: i18n.t("viewUsers.deleteModal.labelTotalSpend", { defaultValue: "Total Spend (CNY)" }),
@@ -495,7 +478,8 @@ export default function UserInfoView({
           )}
           {canViewAutoRouterUsage && (
             <TabsTrigger value="auto-router-usage" className="flex-none data-active:text-primary after:bg-primary">
-              {i18n.t("userInfoView.auto-router-usage", { defaultValue: "Auto-router usage" })}</TabsTrigger>
+              {i18n.t("userInfoView.auto-router-usage", { defaultValue: "Auto-router usage" })}
+            </TabsTrigger>
           )}
         </TabsList>
 
@@ -505,15 +489,9 @@ export default function UserInfoView({
             <Card className="block p-6">
               <p>{i18n.t("viewUsers.userInfoView.spend", { defaultValue: "Spend" })}</p>
               <div className="mt-2">
-                <h3 className="text-lg font-medium">¥{formatNumberWithCommas(userData.spend || 0, 2)}</h3>
-                <p>
-                  {i18n.t("projects.projectDetailsPage.budgetOf", {
-                    budget:
-                      userData.max_budget !== null
-                        ? formatNumberWithCommas(userData.max_budget, 2)
-                        : i18n.t("viewUsers.userInfoView.unlimitedBudget", { defaultValue: "Unlimited" }),
-                    defaultValue: "of ¥{{budget}} budget",
-                  })}
+                <AmountText value={userData.spend ?? 0} className="text-lg font-medium" />
+                <p className="truncate" title={budgetSummary(userData.max_budget)}>
+                  {budgetSummary(userData.max_budget)}
                 </p>
               </div>
             </Card>
@@ -534,8 +512,14 @@ export default function UserInfoView({
                     <Table>
                       <TableHeader>
                         <TableRow>
-                          <TableHead>{i18n.t("viewUsers.userInfoView.teamName", { defaultValue: "Team Name" })}</TableHead>
-                          {isProxyAdmin && <TableHead className="text-right">{i18n.t("common.actions", { defaultValue: "Actions" })}</TableHead>}
+                          <TableHead>
+                            {i18n.t("viewUsers.userInfoView.teamName", { defaultValue: "Team Name" })}
+                          </TableHead>
+                          {isProxyAdmin && (
+                            <TableHead className="text-right">
+                              {i18n.t("common.actions", { defaultValue: "Actions" })}
+                            </TableHead>
+                          )}
                         </TableRow>
                       </TableHeader>
                       <TableBody>
@@ -547,7 +531,9 @@ export default function UserInfoView({
                                   {team.team_alias || team.team_id}
                                 </BadgeLink>
                                 {team.team_alias && (
-                                  <span className="font-mono text-xs text-muted-foreground break-all">{team.team_id}</span>
+                                  <span className="font-mono text-xs text-muted-foreground break-all">
+                                    {team.team_id}
+                                  </span>
                                 )}
                               </div>
                             </TableCell>
@@ -556,7 +542,10 @@ export default function UserInfoView({
                                 <Button
                                   variant="ghost"
                                   size="icon-sm"
-                                  aria-label={i18n.t("viewUsers.userInfoView.removeFromTeamAria", { team: team.team_alias || team.team_id, defaultValue: "Remove from {{team}}" })}
+                                  aria-label={i18n.t("viewUsers.userInfoView.removeFromTeamAria", {
+                                    team: team.team_alias || team.team_id,
+                                    defaultValue: "Remove from {{team}}",
+                                  })}
                                   onClick={() => handleOpenRemoveTeamModal(team)}
                                   className="text-destructive"
                                 >
@@ -592,7 +581,11 @@ export default function UserInfoView({
               <p>{i18n.t("viewUsers.userInfoView.personalModels", { defaultValue: "Personal Models" })}</p>
               <div className="mt-2">
                 {userData.models?.length && userData.models?.length > 0 ? (
-                  userData.models?.map((model, index) => <p key={index}>{model}</p>)
+                  userData.models?.map((model, index) => (
+                    <p key={index} className="truncate" title={personalModelLabel(model)}>
+                      {personalModelLabel(model)}
+                    </p>
+                  ))
                 ) : (
                   <p>{i18n.t("viewUsers.userInfoView.allProxyModels", { defaultValue: "All proxy models" })}</p>
                 )}
@@ -605,9 +598,13 @@ export default function UserInfoView({
         <TabsContent value="details" keepMounted>
           <Card className="block p-6">
             <div className="flex justify-between items-center mb-4">
-              <h3 className="text-lg font-medium">{i18n.t("viewUsers.userInfoView.userSettings", { defaultValue: "User Settings" })}</h3>
+              <h3 className="text-lg font-medium">
+                {i18n.t("viewUsers.userInfoView.userSettings", { defaultValue: "User Settings" })}
+              </h3>
               {!isEditing && userRole && rolesWithWriteAccess.includes(userRole) && (
-                <Button onClick={() => setIsEditing(true)}>{i18n.t("viewUsers.userInfoView.editSettings", { defaultValue: "Edit Settings" })}</Button>
+                <Button onClick={() => setIsEditing(true)}>
+                  {i18n.t("viewUsers.userInfoView.editSettings", { defaultValue: "Edit Settings" })}
+                </Button>
               )}
             </div>
 
@@ -628,7 +625,9 @@ export default function UserInfoView({
             ) : (
               <div className="space-y-4">
                 <div>
-                  <p className="font-medium">{i18n.t("viewUsers.userInfoView.userIdLabel", { defaultValue: "User ID" })}</p>
+                  <p className="font-medium">
+                    {i18n.t("viewUsers.userInfoView.userIdLabel", { defaultValue: "User ID" })}
+                  </p>
                   <div className="flex items-center cursor-pointer">
                     <span className="font-mono">{userData.user_id}</span>
                     <CopyButton
@@ -641,7 +640,9 @@ export default function UserInfoView({
                 </div>
 
                 <div>
-                  <p className="font-medium">{i18n.t("viewUsers.userInfoView.emailLabel", { defaultValue: "Email" })}</p>
+                  <p className="font-medium">
+                    {i18n.t("viewUsers.userInfoView.emailLabel", { defaultValue: "Email" })}
+                  </p>
                   <div className="flex items-center">
                     <p>{userData.user_email || i18n.t("viewUsers.userInfoView.notSet", { defaultValue: "Not Set" })}</p>
                     {userData.user_email && (
@@ -661,27 +662,47 @@ export default function UserInfoView({
                 </div>
 
                 <div>
-                  <p className="font-medium">{i18n.t("viewUsers.deleteModal.labelGlobalProxyRole", { defaultValue: "Global Proxy Role" })}</p>
-                  <p>{userData.user_role || i18n.t("viewUsers.userInfoView.notSet", { defaultValue: "Not Set" })}</p>
+                  <p className="font-medium">
+                    {i18n.t("viewUsers.deleteModal.labelGlobalProxyRole", { defaultValue: "Global Proxy Role" })}
+                  </p>
+                  <p>
+                    {userData.user_role
+                      ? roleLabel(userData.user_role, possibleUIRoles?.[userData.user_role]?.ui_label)
+                      : i18n.t("viewUsers.userInfoView.notSet", { defaultValue: "Not Set" })}
+                  </p>
                 </div>
 
                 <div>
-                  <p className="font-medium">{i18n.t("viewUsers.userInfoView.createdLabel", { defaultValue: "Created" })}</p>
-                  <p>{userData.created_at ? new Date(userData.created_at).toLocaleString() : i18n.t("viewUsers.userInfoView.unknown", { defaultValue: "Unknown" })}</p>
+                  <p className="font-medium">
+                    {i18n.t("viewUsers.userInfoView.createdLabel", { defaultValue: "Created" })}
+                  </p>
+                  <p>
+                    {userData.created_at
+                      ? new Date(userData.created_at).toLocaleString()
+                      : i18n.t("viewUsers.userInfoView.unknown", { defaultValue: "Unknown" })}
+                  </p>
                 </div>
 
                 <div>
-                  <p className="font-medium">{i18n.t("viewUsers.userInfoView.lastUpdatedLabel", { defaultValue: "Last Updated" })}</p>
-                  <p>{userData.updated_at ? new Date(userData.updated_at).toLocaleString() : i18n.t("viewUsers.userInfoView.unknown", { defaultValue: "Unknown" })}</p>
+                  <p className="font-medium">
+                    {i18n.t("viewUsers.userInfoView.lastUpdatedLabel", { defaultValue: "Last Updated" })}
+                  </p>
+                  <p>
+                    {userData.updated_at
+                      ? new Date(userData.updated_at).toLocaleString()
+                      : i18n.t("viewUsers.userInfoView.unknown", { defaultValue: "Unknown" })}
+                  </p>
                 </div>
 
                 <div>
-                  <p className="font-medium">{i18n.t("viewUsers.userInfoView.personalModels", { defaultValue: "Personal Models" })}</p>
+                  <p className="font-medium">
+                    {i18n.t("viewUsers.userInfoView.personalModels", { defaultValue: "Personal Models" })}
+                  </p>
                   <div className="flex flex-wrap gap-2 mt-1">
                     {userData.models?.length && userData.models?.length > 0 ? (
                       userData.models?.map((model, index) => (
                         <span key={index} className="px-2 py-1 bg-info/15 rounded-sm text-xs">
-                          {model}
+                          {personalModelLabel(model)}
                         </span>
                       ))
                     ) : (
@@ -691,28 +712,38 @@ export default function UserInfoView({
                 </div>
 
                 <div>
-                  <p className="font-medium">{i18n.t("viewUsers.userInfoView.maxBudgetLabel", { defaultValue: "Max Budget" })}</p>
+                  <p className="font-medium">
+                    {i18n.t("viewUsers.userInfoView.maxBudgetLabel", { defaultValue: "Max Budget" })}
+                  </p>
                   <p>
-                    {userData.max_budget !== null && userData.max_budget !== undefined
-                      ? `¥${formatNumberWithCommas(userData.max_budget, 4)}`
-                      : i18n.t("viewUsers.userInfoView.unlimitedBudget", { defaultValue: "Unlimited" })}
+                    {userData.max_budget !== null && userData.max_budget !== undefined ? (
+                      <AmountText value={userData.max_budget} decimals={4} />
+                    ) : (
+                      i18n.t("viewUsers.userInfoView.unlimitedBudget", { defaultValue: "Unlimited" })
+                    )}
                   </p>
                 </div>
 
                 <div>
-                  <p className="font-medium">{i18n.t("viewUsers.userInfoView.budgetResetLabel", { defaultValue: "Budget Reset" })}</p>
+                  <p className="font-medium">
+                    {i18n.t("viewUsers.userInfoView.budgetResetLabel", { defaultValue: "Budget Reset" })}
+                  </p>
                   <p>{getBudgetDurationLabel(userData.budget_duration ?? null)}</p>
                 </div>
 
                 <div>
-                  <p className="font-medium">{i18n.t("viewUsers.userInfoView.metadataLabel", { defaultValue: "Metadata" })}</p>
+                  <p className="font-medium">
+                    {i18n.t("viewUsers.userInfoView.metadataLabel", { defaultValue: "Metadata" })}
+                  </p>
                   <pre className="bg-muted p-2 rounded-sm text-xs overflow-auto mt-1">
                     {JSON.stringify(userData.metadata || {}, null, 2)}
                   </pre>
                 </div>
 
                 <div>
-                  <p className="font-medium mb-2">{i18n.t("viewUsers.userInfoView.mcpPermissionsLabel", { defaultValue: "MCP Permissions" })}</p>
+                  <p className="font-medium mb-2">
+                    {i18n.t("viewUsers.userInfoView.mcpPermissionsLabel", { defaultValue: "MCP Permissions" })}
+                  </p>
                   <MCPServerPermissions
                     mcpServers={userData.object_permission?.mcp_servers || []}
                     mcpAccessGroups={userData.object_permission?.mcp_access_groups || []}
@@ -738,7 +769,11 @@ export default function UserInfoView({
                   scopeNote="Savings for this user across API keys and JWT-authenticated requests."
                 />
               ) : (
-                <p role="alert">{i18n.t("userInfoView.savings-are-unavailable-because-this-user-ha", { defaultValue: "Savings are unavailable because this user has no ID." })}</p>
+                <p role="alert">
+                  {i18n.t("userInfoView.savings-are-unavailable-because-this-user-ha", {
+                    defaultValue: "Savings are unavailable because this user has no ID.",
+                  })}
+                </p>
               ))}
           </TabsContent>
         )}
@@ -753,7 +788,11 @@ export default function UserInfoView({
                   activity={activityDateRange}
                 />
               ) : (
-                <p role="alert">{i18n.t("userInfoView.auto-router-usage-is-unavailable-because-thi", { defaultValue: "Auto-router usage is unavailable because this user has no ID." })}</p>
+                <p role="alert">
+                  {i18n.t("userInfoView.auto-router-usage-is-unavailable-because-thi", {
+                    defaultValue: "Auto-router usage is unavailable because this user has no ID.",
+                  })}
+                </p>
               ))}
           </TabsContent>
         )}
@@ -770,13 +809,29 @@ export default function UserInfoView({
       <DeleteResourceModal
         isOpen={isRemoveTeamModalOpen}
         title={i18n.t("viewUsers.userInfoView.removeFromTeamTitle", { defaultValue: "Remove from Team" })}
-        alertMessage={i18n.t("viewUsers.userInfoView.removeFromTeamAlert", { defaultValue: "Removing this user from the team will also delete any keys the user created for this team." })}
-        message={i18n.t("viewUsers.userInfoView.removeFromTeamMessage", { defaultValue: "Are you sure you want to remove this user from the team? This action cannot be undone." })}
-        resourceInformationTitle={i18n.t("viewUsers.userInfoView.teamMembershipTitle", { defaultValue: "Team Membership" })}
+        alertMessage={i18n.t("viewUsers.userInfoView.removeFromTeamAlert", {
+          defaultValue: "Removing this user from the team will also delete any keys the user created for this team.",
+        })}
+        message={i18n.t("viewUsers.userInfoView.removeFromTeamMessage", {
+          defaultValue: "Are you sure you want to remove this user from the team? This action cannot be undone.",
+        })}
+        resourceInformationTitle={i18n.t("viewUsers.userInfoView.teamMembershipTitle", {
+          defaultValue: "Team Membership",
+        })}
         resourceInformation={[
-          { label: i18n.t("viewUsers.userInfoView.teamFormLabel", { defaultValue: "Team" }), value: teamToRemove?.team_alias || teamToRemove?.team_id },
-          { label: i18n.t("viewUsers.userInfoView.userIdLabel", { defaultValue: "User ID" }), value: userData?.user_id, code: true },
-          { label: i18n.t("viewUsers.userInfoView.emailLabel", { defaultValue: "Email" }), value: userData?.user_email },
+          {
+            label: i18n.t("viewUsers.userInfoView.teamFormLabel", { defaultValue: "Team" }),
+            value: teamToRemove?.team_alias || teamToRemove?.team_id,
+          },
+          {
+            label: i18n.t("viewUsers.userInfoView.userIdLabel", { defaultValue: "User ID" }),
+            value: userData?.user_id,
+            code: true,
+          },
+          {
+            label: i18n.t("viewUsers.userInfoView.emailLabel", { defaultValue: "Email" }),
+            value: userData?.user_email,
+          },
         ]}
         onCancel={handleRemoveTeamCancel}
         onOk={handleRemoveTeamConfirm}
@@ -791,7 +846,9 @@ export default function UserInfoView({
       >
         <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-[500px]">
           <DialogHeader>
-            <DialogTitle>{i18n.t("viewUsers.userInfoView.addUserToTeamTitle", { defaultValue: "Add User to Team" })}</DialogTitle>
+            <DialogTitle>
+              {i18n.t("viewUsers.userInfoView.addUserToTeamTitle", { defaultValue: "Add User to Team" })}
+            </DialogTitle>
           </DialogHeader>
           <form
             onSubmit={(event) => {
@@ -801,7 +858,9 @@ export default function UserInfoView({
           >
             <FieldGroup>
               <Field>
-                <FieldLabel htmlFor={ADD_TEAM_FIELD_ID}>{i18n.t("viewUsers.userInfoView.teamFormLabel", { defaultValue: "Team" })}</FieldLabel>
+                <FieldLabel htmlFor={ADD_TEAM_FIELD_ID}>
+                  {i18n.t("viewUsers.userInfoView.teamFormLabel", { defaultValue: "Team" })}
+                </FieldLabel>
                 <Combobox
                   items={availableTeamsForAdd}
                   value={selectedTeamOption}
@@ -809,9 +868,17 @@ export default function UserInfoView({
                   itemToStringLabel={(team: TeamOption) => team.team_alias}
                   isItemEqualToValue={(team: TeamOption, value: TeamOption) => team.team_id === value.team_id}
                 >
-                  <ComboboxInput id={ADD_TEAM_FIELD_ID} placeholder={i18n.t("viewUsers.userInfoView.selectTeamPlaceholder", { defaultValue: "Select a team" })} className="w-full" />
+                  <ComboboxInput
+                    id={ADD_TEAM_FIELD_ID}
+                    placeholder={i18n.t("viewUsers.userInfoView.selectTeamPlaceholder", {
+                      defaultValue: "Select a team",
+                    })}
+                    className="w-full"
+                  />
                   <ComboboxContent>
-                    <ComboboxEmpty>{i18n.t("commonComponents.teamDropdown.notFound", { defaultValue: "No teams found" })}</ComboboxEmpty>
+                    <ComboboxEmpty>
+                      {i18n.t("commonComponents.teamDropdown.notFound", { defaultValue: "No teams found" })}
+                    </ComboboxEmpty>
                     <ComboboxList>
                       {(team: TeamOption) => (
                         <ComboboxItem key={team.team_id} value={team} title={team.team_alias}>
@@ -824,17 +891,28 @@ export default function UserInfoView({
               </Field>
 
               <Field>
-                <FieldLabel htmlFor={ADD_TEAM_ROLE_FIELD_ID}>{i18n.t("viewUsers.userInfoView.memberRoleLabel", { defaultValue: "Member Role" })}</FieldLabel>
-                <Select value={selectedRole} onValueChange={(value) => value !== null && setSelectedRole(value)}>
+                <FieldLabel htmlFor={ADD_TEAM_ROLE_FIELD_ID}>
+                  {i18n.t("viewUsers.userInfoView.memberRoleLabel", { defaultValue: "Member Role" })}
+                </FieldLabel>
+                <Select
+                  items={MEMBER_ROLE_OPTIONS.map((option) => ({
+                    value: option.value,
+                    label: i18n.t(option.labelKey, { defaultValue: option.label }),
+                  }))}
+                  value={selectedRole}
+                  onValueChange={(value) => value !== null && setSelectedRole(value)}
+                >
                   <SelectTrigger id={ADD_TEAM_ROLE_FIELD_ID} className="w-full">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
                     {MEMBER_ROLE_OPTIONS.map((option) => (
                       <SelectItem key={option.value} value={option.value} title={option.value}>
-                        <SimpleTooltip content={option.hint}>
-                          <span className="font-medium">{option.value}</span>
-                          <span className="ml-2 text-muted-foreground text-sm">- {option.hint}</span>
+                        <SimpleTooltip content={i18n.t(option.hintKey, { defaultValue: option.hint })}>
+                          <span className="font-medium">{i18n.t(option.labelKey, { defaultValue: option.label })}</span>
+                          <span className="ml-2 text-muted-foreground text-sm">
+                            {i18n.t(option.hintKey, { defaultValue: option.hint })}
+                          </span>
                         </SimpleTooltip>
                       </SelectItem>
                     ))}
@@ -845,7 +923,9 @@ export default function UserInfoView({
 
             <div className="text-right mt-4">
               <Button type="submit" disabled={isAddingTeam || !selectedTeamId} aria-busy={isAddingTeam}>
-                {isAddingTeam ? i18n.t("viewUsers.userInfoView.adding", { defaultValue: "Adding..." }) : i18n.t("viewUsers.userInfoView.addToTeam", { defaultValue: "Add to Team" })}
+                {isAddingTeam
+                  ? i18n.t("viewUsers.userInfoView.adding", { defaultValue: "Adding..." })
+                  : i18n.t("viewUsers.userInfoView.addToTeam", { defaultValue: "Add to Team" })}
               </Button>
             </div>
           </form>

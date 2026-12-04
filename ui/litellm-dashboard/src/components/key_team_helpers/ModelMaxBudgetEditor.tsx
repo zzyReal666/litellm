@@ -1,4 +1,5 @@
 import { SearchSelect } from "@/components/shared/SearchSelect";
+import { clampAmountText, isValidAmountValue, MAX_LIMIT_DIGITS } from "@/lib/forms/rateLimitField";
 import i18n from "@/lib/i18n";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
@@ -94,6 +95,7 @@ export function ModelMaxBudgetEditor({
 }: ModelMaxBudgetEditorProps) {
   const { t } = useTranslation();
   const [entries, setEntries] = useState<ModelBudgetEntry[]>(() => modelMaxBudgetToEntries(value));
+  const [invalidBudgetIds, setInvalidBudgetIds] = useState<ReadonlySet<string>>(() => new Set());
 
   const emitChange = (updated: ModelBudgetEntry[]) => {
     setEntries(updated);
@@ -181,10 +183,25 @@ export function ModelMaxBudgetEditor({
                   // step would make the browser refuse the value on submit.
                   step="any"
                   min={0}
+                  maxLength={MAX_LIMIT_DIGITS}
                   value={entry.budgetLimit ?? ""}
                   onChange={(event) => {
-                    const typed = event.target.valueAsNumber;
-                    updateEntry(entry.id, { budgetLimit: Number.isNaN(typed) ? null : typed });
+                    const text = clampAmountText(event.target.value);
+                    if (text !== event.target.value) {
+                      event.target.value = text;
+                    }
+                    const valid = text === "" || isValidAmountValue(text);
+                    setInvalidBudgetIds((current) => {
+                      const next = new Set(current);
+                      if (valid) {
+                        next.delete(entry.id);
+                      } else {
+                        next.add(entry.id);
+                      }
+                      return next;
+                    });
+                    const typed = Number(text);
+                    updateEntry(entry.id, { budgetLimit: valid && text !== "" ? typed : null });
                   }}
                   placeholder={t("keyTeamHelpers.budgetWindowsEditor.maxSpendPlaceholder", {
                     defaultValue: "Max spend (¥)",
@@ -192,6 +209,15 @@ export function ModelMaxBudgetEditor({
                   disabled={!premiumUser}
                 />
               </InputGroup>
+              {invalidBudgetIds.has(entry.id) && (
+                <p role="alert" className="text-xs text-destructive">
+                  {t("validation.amountRange", {
+                    defaultValue:
+                      "Enter an amount from 0 to 1000000000 with at most six decimals, or leave empty for unlimited",
+                    max: 1_000_000_000,
+                  })}
+                </p>
+              )}
               <Select
                 items={MODEL_BUDGET_PERIOD_OPTIONS.map((option) => ({
                   value: option.value,

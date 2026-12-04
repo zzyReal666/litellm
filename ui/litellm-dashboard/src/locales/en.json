@@ -390,7 +390,9 @@
       "allRoles": "All Roles",
       "narrowDownMembers": "Narrow down members",
       "noMatch": "No members match your search or filters",
-      "searchPlaceholder": "Search by name, email, or user ID"
+      "searchPlaceholder": "Search by name, email, or user ID",
+      "roleAdmin": "Admin",
+      "roleUser": "User"
     },
     "modelAliasManager": {
       "bothRequired": "Please provide both alias name and target model",
@@ -8999,7 +9001,8 @@
       "colTokens": "Tokens",
       "selectTeam": "Select a team to see spend per user",
       "noSpend": "No user spend in this range",
-      "noUser": "(no user)"
+      "noUser": "(no user)",
+      "csvFileName": "team_user_spend_{{start}}_to_{{end}}.csv"
     },
     "keyActivityPanel": {
       "loadingKeyDetails": "Loading key details...",
@@ -11886,7 +11889,8 @@
       "allProviderModels": "All {{provider}} models",
       "models": "Models",
       "selectModels": "Select Models",
-      "moreModels": "+{{count}} more"
+      "moreModels": "+{{count}} more",
+      "unavailable": "Unavailable"
     },
     "paginatedModelSelect": {
       "placeholder": "Select a model",
@@ -15603,7 +15607,8 @@
     "loading": "Loading..."
   },
   "validation": {
-    "rateLimitWholeNumber": "Enter a non-negative whole number, or leave empty for unlimited"
+    "rateLimitWholeNumber": "Enter a whole number from 0 to 1000000000, or leave empty for unlimited",
+    "amountRange": "Enter an amount from 0 to 1000000000 with at most six decimals, or leave empty for unlimited"
   },
   "dataTable": {
     "sortOptionsFor": "Sort options for {{column}}",
@@ -15646,6 +15651,14 @@
       "dailyWithModelsDescription": "Daily metrics split by model",
       "dailyWithUsersTitle": "Day-by-day breakdown by {{entity}} and user",
       "dailyWithUsersDescription": "Daily metrics for each {{entity}}, split by key owner"
+    },
+    "fileNameTemplate": "{{entity}}_usage_{{exportType}}_{{from}}_{{to}}.{{format}}",
+    "fileNameAll": "all",
+    "fileNameExportTypes": {
+      "daily": "daily",
+      "daily_with_keys": "daily_with_keys",
+      "daily_with_models": "daily_with_models",
+      "daily_with_users": "daily_with_users"
     }
   },
   "passwordPolicy": {

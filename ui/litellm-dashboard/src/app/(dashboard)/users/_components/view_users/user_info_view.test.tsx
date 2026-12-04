@@ -144,10 +144,11 @@ describe("UserInfoView", () => {
   });
 
   it("keeps the updated TPM and stored RPM when reopening the edit form", async () => {
-    mockUserGetInfoV2.mockResolvedValue({
-      ...MOCK_USER_DATA,
-      tpm_limit: 100000,
-      rpm_limit: 50,
+    let serverUser: Record<string, any> = { ...MOCK_USER_DATA, tpm_limit: 100000, rpm_limit: 50 };
+    mockUserGetInfoV2.mockImplementation(() => Promise.resolve(serverUser));
+    mockUserUpdateUserCall.mockImplementation((_token: string, payload: Record<string, any>) => {
+      serverUser = { ...serverUser, ...payload };
+      return Promise.resolve({});
     });
 
     render(<UserInfoView {...defaultProps} userRole="proxy_admin" initialTab={1} startInEditMode />);
@@ -159,11 +160,60 @@ describe("UserInfoView", () => {
     await waitFor(() => {
       expect(mockUserUpdateUserCall).toHaveBeenCalledTimes(1);
     });
+    await waitFor(() => {
+      expect(mockUserGetInfoV2.mock.calls.length).toBeGreaterThan(1);
+    });
 
     await userEvent.click(await screen.findByRole("button", { name: /edit settings/i }));
 
     expect(await screen.findByRole("spinbutton", { name: /tpm limit/i })).toHaveValue(null);
     expect(await screen.findByRole("spinbutton", { name: /rpm limit/i })).toHaveValue(50);
+  });
+
+  it("re-renders the details from the refetched user after a save and tells the parent", async () => {
+    let serverUser: Record<string, any> = { ...MOCK_USER_DATA };
+    mockUserGetInfoV2.mockImplementation(() => Promise.resolve(serverUser));
+    mockUserUpdateUserCall.mockImplementation((_token: string, payload: Record<string, any>) => {
+      serverUser = { ...serverUser, ...payload };
+      return Promise.resolve({});
+    });
+    const onUserUpdated = vi.fn();
+
+    render(
+      <UserInfoView
+        {...defaultProps}
+        userRole="proxy_admin"
+        initialTab={1}
+        startInEditMode
+        onUserUpdated={onUserUpdated}
+      />,
+    );
+
+    const alias = await screen.findByRole("textbox", { name: /user alias/i });
+    fireEvent.change(alias, { target: { value: "Updated Alias" } });
+    await userEvent.click(screen.getByRole("button", { name: /save changes/i }));
+
+    expect(await screen.findByText("Updated Alias")).toBeInTheDocument();
+    expect(mockUserGetInfoV2.mock.calls.length).toBeGreaterThan(1);
+    expect(onUserUpdated).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows sentinel personal models by their display name, not the raw sentinel", async () => {
+    mockUserGetInfoV2.mockResolvedValue({ ...MOCK_USER_DATA, models: ["all-proxy-models"] });
+
+    render(<UserInfoView {...defaultProps} userRole="proxy_admin" />);
+
+    expect((await screen.findAllByText("All proxy models")).length).toBeGreaterThan(0);
+    expect(screen.queryByText("all-proxy-models")).not.toBeInTheDocument();
+  });
+
+  it("shows the localized global proxy role instead of the raw role key", async () => {
+    mockUserGetInfoV2.mockResolvedValue({ ...MOCK_USER_DATA, user_role: "internal_user" });
+
+    render(<UserInfoView {...defaultProps} userRole="proxy_admin" initialTab={1} />);
+
+    expect(await screen.findByText("Internal User")).toBeInTheDocument();
+    expect(screen.queryByText("internal_user")).not.toBeInTheDocument();
   });
 
   it("should render overview spend and budget with two decimal places", async () => {
@@ -177,6 +227,16 @@ describe("UserInfoView", () => {
 
     expect(await screen.findByText("¥98.85")).toBeInTheDocument();
     expect(screen.getByText(/of ¥3,000,000\.00/)).toBeInTheDocument();
+  });
+
+  it("keeps a long formatted budget readable through its title", async () => {
+    mockUserGetInfoV2.mockResolvedValue({ ...MOCK_USER_DATA, max_budget: 123456789012 });
+
+    render(<UserInfoView {...defaultProps} />);
+
+    const budgetText = await screen.findByText(/of ¥123,456,789,012\.00/);
+    expect(budgetText).toHaveAttribute("title", expect.stringContaining("123,456,789,012.00"));
+    expect(screen.getAllByTitle("¥123,456,789,012.0000").length).toBeGreaterThan(0);
   });
 
   it("should render teams in a table with team names", async () => {

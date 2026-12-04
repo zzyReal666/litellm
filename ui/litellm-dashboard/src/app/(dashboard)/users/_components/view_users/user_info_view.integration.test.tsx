@@ -154,18 +154,25 @@ describe("UserInfoView add-to-team form", () => {
       return screen.findByPlaceholderText("Max spend (¥)");
     };
 
+    let serverUser: Record<string, any>;
+
     beforeEach(() => {
-      mockUserGetInfoV2.mockResolvedValue({
+      serverUser = {
         ...MOCK_USER_DATA,
         model_max_budget: { "gpt-4": { budget_limit: 5, time_period: "30d" } },
+      };
+      mockUserGetInfoV2.mockImplementation(() => Promise.resolve(serverUser));
+      mockUserUpdateUserCall.mockImplementation((_token: string, payload: Record<string, any>) => {
+        serverUser = { ...serverUser, ...payload };
+        return Promise.resolve({});
       });
-      mockUserUpdateUserCall.mockResolvedValue({});
     });
 
-    it("shows the saved cap, not the pre-save one, when the form is reopened", async () => {
+    it("refetches the user so the reopened form shows the saved cap", async () => {
       const user = setup();
       render(<UserInfoView {...budgetProps} />);
 
+      const fetchesBeforeSave = mockUserGetInfoV2.mock.calls.length;
       fireEvent.change(await openEditor(user), { target: { value: "42" } });
       await user.click(screen.getByRole("button", { name: /save changes/i }));
 
@@ -175,6 +182,7 @@ describe("UserInfoView add-to-team form", () => {
       expect(mockUserUpdateUserCall.mock.calls[0][1].model_max_budget).toEqual({
         "gpt-4": { budget_limit: 42, time_period: "30d" },
       });
+      await waitFor(() => expect(mockUserGetInfoV2.mock.calls.length).toBeGreaterThan(fetchesBeforeSave));
 
       expect(await openEditor(user)).toHaveValue(42);
     });
@@ -199,13 +207,13 @@ describe("UserInfoView add-to-team form", () => {
 
       await openEditor(user);
       await user.click(screen.getByRole("combobox", { name: "Reset Budget" }));
-      await user.click(await screen.findByRole("option", { name: "n/a" }));
+      await user.click(await screen.findByRole("option", { name: "No reset" }));
       await user.click(screen.getByRole("button", { name: /save changes/i }));
 
       await waitFor(() => expect(mockUserUpdateUserCall).toHaveBeenCalled());
       expect(mockUserUpdateUserCall.mock.calls[0][1]).toMatchObject({ budget_duration: null });
       await openEditor(user);
-      expect(screen.getByRole("combobox", { name: "Reset Budget" })).toHaveTextContent("n/a");
+      expect(screen.getByRole("combobox", { name: "Reset Budget" })).toHaveTextContent("No reset");
     });
   });
 
@@ -224,7 +232,7 @@ describe("UserInfoView add-to-team form", () => {
     const user = userEvent.setup();
     await openAddTeam(user);
 
-    expect(screen.getAllByRole("combobox")[1]).toHaveTextContent("user");
+    expect(screen.getAllByRole("combobox")[1]).toHaveTextContent("User");
   });
 
   it("adds the user to the chosen team with the default role", async () => {
@@ -247,7 +255,7 @@ describe("UserInfoView add-to-team form", () => {
 
     await chooseTeam(user, "Gamma Team");
     await user.click(roleField());
-    await user.click(await screen.findByText("admin", { selector: "span.font-medium" }));
+    await user.click(await screen.findByText("Admin", { selector: "span.font-medium" }));
     await user.click(submitButton());
 
     await waitFor(() => expect(mockTeamMemberAddCall).toHaveBeenCalledTimes(1));

@@ -515,8 +515,8 @@ describe("TeamInfoView", () => {
       await waitFor(() => {
         expect(screen.getByText("Budget Status")).toBeInTheDocument();
       });
-      expect(screen.getByText("$250.50")).toBeInTheDocument();
-      expect(screen.getByText(/of \$1,000\.00/)).toBeInTheDocument();
+      expect(screen.getByText("¥250.50")).toBeInTheDocument();
+      expect(screen.getByText(/of ¥1,000\.00/)).toBeInTheDocument();
     });
 
     it("renders a tpm/rpm/budget limit of 0 as 0 in the overview and settings tabs, never as Unlimited or No Limit", async () => {
@@ -597,7 +597,7 @@ describe("TeamInfoView", () => {
       await waitFor(() => {
         expect(screen.getByText("Budget Status")).toBeInTheDocument();
       });
-      expect(screen.getByText("Team Member Budget: $500.00")).toBeInTheDocument();
+      expect(screen.getByText("Team Member Budget: ¥500.00")).toBeInTheDocument();
     });
 
     it("should display virtual keys information", async () => {
@@ -1116,7 +1116,7 @@ describe("TeamInfoView", () => {
 
       await waitFor(() => {
         expect(screen.getByText(/Soft Budget:/)).toBeInTheDocument();
-        expect(screen.getByText(/\$500\.75/)).toBeInTheDocument();
+        expect(screen.getByText(/¥500\.75/)).toBeInTheDocument();
       });
     });
 
@@ -1722,7 +1722,7 @@ describe("TeamInfoView", () => {
       });
       await user.click(screen.getByRole("tab", { name: "Settings" }));
 
-      expect(await screen.findByText("Per-Model Budget (gpt-4): $5 per 1d, spent $1.25")).toBeInTheDocument();
+      expect(await screen.findByText("Per-Model Budget (gpt-4): ¥5 per 1d, spent ¥1.25")).toBeInTheDocument();
     });
 
     it("seeds the editor from the stored budget and keeps it read-only without an enterprise license", async () => {
@@ -1733,8 +1733,8 @@ describe("TeamInfoView", () => {
 
       await openSettingsEditor(user);
 
-      expect(screen.getByPlaceholderText("Max spend ($)")).toHaveValue(5);
-      expect(screen.getByPlaceholderText("Max spend ($)")).toBeDisabled();
+      expect(screen.getByPlaceholderText("Max spend (¥)")).toHaveValue(5);
+      expect(screen.getByPlaceholderText("Max spend (¥)")).toBeDisabled();
       expect(screen.getByRole("button", { name: /Add Model Budget/i })).toBeDisabled();
     });
 
@@ -1759,7 +1759,7 @@ describe("TeamInfoView", () => {
       renderWithProviders(<TeamInfoView {...defaultProps} premiumUser={true} />);
 
       await openSettingsEditor(user);
-      fireEvent.change(screen.getByPlaceholderText("Max spend ($)"), { target: { value: "2.5" } });
+      fireEvent.change(screen.getByPlaceholderText("Max spend (¥)"), { target: { value: "2.5" } });
       await user.click(screen.getByRole("button", { name: /save changes/i }));
 
       expect((await savedPayload()).model_max_budget).toEqual({ "gpt-4": { budget_limit: 2.5, time_period: "1d" } });
@@ -2012,7 +2012,7 @@ describe("TeamInfoView", () => {
       await user.click(await screen.findByRole("button", { name: /edit settings/i }));
 
       expect(await screen.findByLabelText("Requests per minute Limit (RPM)")).toHaveValue(50);
-      expect(screen.getByLabelText("Max Budget (USD)")).toHaveValue(20);
+      expect(screen.getByLabelText("Max Budget (CNY)")).toHaveValue(20);
       expect(screen.getByRole("button", { name: /save changes/i })).toBeDisabled();
     });
 
@@ -2119,7 +2119,7 @@ describe("TeamInfoView - which team member fields reach the update payload depen
     await openEditor(user);
 
     await user.click(screen.getByText("Team Member Settings"));
-    await screen.findByLabelText("Default Budget (USD)");
+    await screen.findByLabelText("Default Budget (CNY)");
     const payload = await save(user);
 
     expect(payload.team_member_budget_duration).toBe("30d");
@@ -2134,7 +2134,7 @@ describe("TeamInfoView - which team member fields reach the update payload depen
     await openEditor(user);
 
     await user.click(screen.getByText("Team Member Settings"));
-    await screen.findByLabelText("Default Budget (USD)");
+    await screen.findByLabelText("Default Budget (CNY)");
     await chooseSelectOption(user, screen.getByLabelText("Default Budget Duration"), "Never resets");
 
     const payload = await save(user);
@@ -2161,7 +2161,7 @@ describe("TeamInfoView - which team member fields reach the update payload depen
     const durationSelect = await screen.findByLabelText("Default Budget Duration");
     expect(durationSelect).toHaveTextContent("Inherit team reset period");
     expect(durationSelect).not.toHaveTextContent("Never resets");
-    await user.type(screen.getByLabelText("Default Budget (USD)"), "100");
+    await user.type(screen.getByLabelText("Default Budget (CNY)"), "100");
 
     const payload = await save(user);
 
@@ -2174,7 +2174,7 @@ describe("TeamInfoView - which team member fields reach the update payload depen
     await openEditor(user);
 
     await user.click(screen.getByText("Team Member Settings"));
-    fireEvent.change(await screen.findByLabelText("Default Budget (USD)"), { target: { value: "" } });
+    fireEvent.change(await screen.findByLabelText("Default Budget (CNY)"), { target: { value: "" } });
     const payload = await save(user);
 
     expect(JSON.parse(JSON.stringify(payload))).toMatchObject({
@@ -2189,7 +2189,7 @@ describe("TeamInfoView - which team member fields reach the update payload depen
     await openEditor(user, { max_budget: null, budget_duration: "30d", tpm_limit: null, rpm_limit: 60 });
 
     await user.click(screen.getByText("Team Member Settings"));
-    await screen.findByLabelText("Default Budget (USD)");
+    await screen.findByLabelText("Default Budget (CNY)");
     const payload = await save(user);
 
     expect(JSON.parse(JSON.stringify(payload))).toMatchObject({ team_member_budget: null, team_member_rpm_limit: 60 });
@@ -2200,7 +2200,7 @@ describe("TeamInfoView - which team member fields reach the update payload depen
     await openEditor(user);
 
     await user.click(screen.getByText("Team Member Settings"));
-    fireEvent.change(await screen.findByLabelText("Default Budget (USD)"), { target: { value: "12.5" } });
+    fireEvent.change(await screen.findByLabelText("Default Budget (CNY)"), { target: { value: "12.5" } });
     const payload = await save(user);
 
     expect(payload.team_member_budget).toBe(12.5);
@@ -2428,7 +2428,7 @@ describe("TeamInfoView - the exact bytes the update call sends", () => {
     await openEditor(user);
 
     await user.click(screen.getByText("Team Member Settings"));
-    await screen.findByLabelText("Default Budget (USD)");
+    await screen.findByLabelText("Default Budget (CNY)");
     await user.click(screen.getByText("Search Tool Settings"));
     await screen.findByPlaceholderText("Select search tools (optional, empty = all allowed)");
 
@@ -2481,7 +2481,7 @@ describe("TeamInfoView - the exact bytes the update call sends", () => {
     await openEditorWithMemberBudgetAlerts(user);
 
     await user.click(screen.getByText("Team Member Settings"));
-    await screen.findByLabelText("Default Budget (USD)");
+    await screen.findByLabelText("Default Budget (CNY)");
     const thresholds = screen.getAllByPlaceholderText("% of budget");
     const recipients = screen.getAllByPlaceholderText(/Additional recipients/);
     expect(thresholds.map((input) => (input as HTMLInputElement).value)).toStrictEqual(["50", "100"]);
@@ -2506,7 +2506,7 @@ describe("TeamInfoView - the exact bytes the update call sends", () => {
     await openEditorWithMemberBudgetAlerts(user);
 
     await user.click(screen.getByText("Team Member Settings"));
-    await screen.findByLabelText("Default Budget (USD)");
+    await screen.findByLabelText("Default Budget (CNY)");
     const removeButtons = screen.getAllByRole("button", { name: "Remove budget alert threshold" });
     await user.click(removeButtons[1]);
     await user.click(removeButtons[0]);
@@ -2521,7 +2521,7 @@ describe("TeamInfoView - the exact bytes the update call sends", () => {
     await openEditorWithMemberBudgetAlerts(user);
 
     await user.click(screen.getByText("Team Member Settings"));
-    await screen.findByLabelText("Default Budget (USD)");
+    await screen.findByLabelText("Default Budget (CNY)");
     const threshold = screen.getAllByPlaceholderText("% of budget")[0] as HTMLInputElement;
     fireEvent.change(threshold, { target: { value: "150" } });
     expect(threshold.validity.rangeOverflow).toBe(true);
@@ -2536,7 +2536,7 @@ describe("TeamInfoView - the exact bytes the update call sends", () => {
     await openEditorWithMemberBudgetAlerts(user);
 
     await user.click(screen.getByText("Team Member Settings"));
-    await screen.findByLabelText("Default Budget (USD)");
+    await screen.findByLabelText("Default Budget (CNY)");
     await user.click(screen.getByRole("button", { name: "Add Budget Alert Threshold" }));
     await user.click(screen.getByRole("button", { name: /save changes/i }));
 
@@ -2552,7 +2552,7 @@ describe("TeamInfoView - the exact bytes the update call sends", () => {
     await user.clear(alias);
     await user.type(alias, "Renamed Team");
 
-    const softBudget = screen.getByLabelText("Soft Budget (USD)");
+    const softBudget = screen.getByLabelText("Soft Budget (CNY)");
     await user.clear(softBudget);
     await user.type(softBudget, "9.5");
 
@@ -2607,15 +2607,15 @@ describe("TeamInfoView - the exact bytes the update call sends", () => {
     await openEditor(user);
 
     await user.click(screen.getByText("Team Member Settings"));
-    const budgetInput = await screen.findByLabelText("Default Budget (USD)");
+    const budgetInput = await screen.findByLabelText("Default Budget (CNY)");
     await user.clear(budgetInput);
     await user.type(budgetInput, "77");
 
     await user.click(screen.getByText("Team Member Settings"));
-    await waitFor(() => expect(screen.queryByLabelText("Default Budget (USD)")).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByLabelText("Default Budget (CNY)")).not.toBeInTheDocument());
 
     await user.click(screen.getByText("Team Member Settings"));
-    expect(await screen.findByLabelText("Default Budget (USD)")).toHaveValue(77);
+    expect(await screen.findByLabelText("Default Budget (CNY)")).toHaveValue(77);
 
     const payload = await save(user);
     expect(payload.team_member_budget).toBe(77);
@@ -2626,12 +2626,12 @@ describe("TeamInfoView - the exact bytes the update call sends", () => {
     await openEditor(user);
 
     await user.click(screen.getByText("Team Member Settings"));
-    const budgetInput = await screen.findByLabelText("Default Budget (USD)");
+    const budgetInput = await screen.findByLabelText("Default Budget (CNY)");
     await user.clear(budgetInput);
     await user.type(budgetInput, "77");
 
     await user.click(screen.getByText("Team Member Settings"));
-    await waitFor(() => expect(screen.queryByLabelText("Default Budget (USD)")).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByLabelText("Default Budget (CNY)")).not.toBeInTheDocument());
 
     const payload = await save(user);
 
@@ -3215,5 +3215,114 @@ describe("TeamInfoView - disable_global_guardrails switch gating", () => {
     await openEditForm();
 
     expect(await screen.findByRole("switch", { name: /Disable all global guardrails/i })).toBeInTheDocument();
+  });
+});
+
+describe("TeamInfoView - team settings numeric limits are bounded and validated while typing", () => {
+  const props = {
+    teamId: "123",
+    onUpdate: vi.fn(),
+    onClose: vi.fn(),
+    accessToken: "test-token",
+    is_team_admin: true,
+    is_proxy_admin: true,
+    userModels: ["gpt-4"],
+    editTeam: false,
+  };
+
+  beforeEach(seedDefaultMocks);
+  afterEach(() => {
+    vi.clearAllMocks();
+  });
+
+  const openEditor = async (user: ReturnType<typeof userEvent.setup>) => {
+    vi.mocked(networking.teamInfoCall).mockResolvedValue(
+      createMockTeamData({
+        tpm_limit: 1000,
+        rpm_limit: 100,
+        tpd_limit: 5000,
+        max_budget: 100,
+        soft_budget: 10,
+      }),
+    );
+    vi.mocked(networking.teamUpdateCall).mockResolvedValue({ data: {}, team_id: "123" } as any);
+    renderWithProviders(<TeamInfoView {...props} />);
+    await waitFor(() => expect(screen.queryAllByText("Test Team").length).toBeGreaterThan(0));
+    await user.click(screen.getByRole("tab", { name: "Settings" }));
+    await user.click(await screen.findByRole("button", { name: /edit settings/i }));
+    await screen.findByLabelText("Team Name");
+  };
+
+  it("caps the TPM, RPM and TPD inputs at ten digits", async () => {
+    const user = userEvent.setup({ delay: null });
+    await openEditor(user);
+
+    const tpm = screen.getByLabelText("Tokens per minute Limit (TPM)");
+    const rpm = screen.getByLabelText("Requests per minute Limit (RPM)");
+    const tpd = screen.getByLabelText("Tokens per day Limit (TPD)");
+    fireEvent.change(tpm, { target: { value: "11111111111" } });
+    fireEvent.change(rpm, { target: { value: "22222222222" } });
+    fireEvent.change(tpd, { target: { value: "33333333333" } });
+
+    expect(tpm).toHaveValue(1111111111);
+    expect(rpm).toHaveValue(2222222222);
+    expect(tpd).toHaveValue(3333333333);
+  });
+
+  it("shows the whole-number error while an over-limit TPM is still being typed", async () => {
+    const user = userEvent.setup({ delay: null });
+    await openEditor(user);
+
+    fireEvent.change(screen.getByLabelText("Tokens per minute Limit (TPM)"), {
+      target: { value: "1111111111" },
+    });
+
+    expect(await screen.findByText(/Enter a whole number from 0 to 1000000000/)).toBeInTheDocument();
+  });
+
+  it("rejects a fractional TPD limit as soon as it is typed", async () => {
+    const user = userEvent.setup({ delay: null });
+    await openEditor(user);
+
+    fireEvent.change(screen.getByLabelText("Tokens per day Limit (TPD)"), { target: { value: "1.5" } });
+
+    expect(await screen.findByText(/Enter a whole number from 0 to 1000000000/)).toBeInTheDocument();
+  });
+
+  it("shows the amount range error for an over-limit max budget while still typing", async () => {
+    const user = userEvent.setup({ delay: null });
+    await openEditor(user);
+
+    fireEvent.change(screen.getByLabelText("Max Budget (CNY)"), { target: { value: "1000000001" } });
+
+    expect(await screen.findByText(/Enter an amount from 0 to 1000000000/)).toBeInTheDocument();
+  });
+
+  it("saves 1000000000 as the inclusive TPM upper bound", async () => {
+    const user = userEvent.setup({ delay: null });
+    await openEditor(user);
+
+    fireEvent.change(screen.getByLabelText("Tokens per minute Limit (TPM)"), {
+      target: { value: "1000000000" },
+    });
+    await user.click(screen.getByRole("button", { name: /save changes/i }));
+
+    await waitFor(() => expect(networking.teamUpdateCall).toHaveBeenCalledTimes(1));
+    expect(vi.mocked(networking.teamUpdateCall).mock.calls[0][1]).toMatchObject({ tpm_limit: 1000000000 });
+  });
+
+  it("blocks the save while an out-of-range limit is still shown as an error", async () => {
+    const user = userEvent.setup({ delay: null });
+    await openEditor(user);
+
+    fireEvent.change(screen.getByLabelText("Tokens per minute Limit (TPM)"), {
+      target: { value: "2000000000" },
+    });
+    expect(await screen.findByText(/Enter a whole number from 0 to 1000000000/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /save changes/i }));
+
+    await waitFor(() => expect(screen.getByText(/Enter a whole number from 0 to 1000000000/)).toBeInTheDocument());
+    expect(networking.teamUpdateCall).not.toHaveBeenCalled();
   });
 });

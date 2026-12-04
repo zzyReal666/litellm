@@ -8,6 +8,7 @@ import { toast } from "@/lib/toast";
 import { MoneyCell } from "@/components/shared/table_cells";
 import { MultiSelect } from "@/components/shared/MultiSelect";
 import NumericalInput from "@/components/shared/numerical_input";
+import { MAX_AMOUNT_DECIMALS, MAX_LIMIT_DIGITS, clampAmountText, isValidAmountValue } from "@/lib/forms/rateLimitField";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -23,6 +24,7 @@ import {
 } from "@/components/ui/table";
 import { cn } from "@/lib/cva.config";
 import useAuthorized from "@/app/(dashboard)/hooks/useAuthorized";
+import { useQueryClient } from "@tanstack/react-query";
 
 interface BulkEditUserModalProps {
   open: boolean;
@@ -50,9 +52,11 @@ const BulkEditUserModal: React.FC<BulkEditUserModalProps> = ({
   allowAllUsers = false,
 }) => {
   const { premiumUser } = useAuthorized();
+  const queryClient = useQueryClient();
   const [loading, setLoading] = useState(false);
   const [selectedTeams, setSelectedTeams] = useState<string[]>([]);
   const [teamBudget, setTeamBudget] = useState<number | null>(null);
+  const [teamBudgetError, setTeamBudgetError] = useState<string | null>(null);
   const [addToTeams, setAddToTeams] = useState(false);
   const [updateAllUsers, setUpdateAllUsers] = useState(false);
   const updateAllUsersId = useId();
@@ -92,7 +96,9 @@ const BulkEditUserModal: React.FC<BulkEditUserModalProps> = ({
 
   const handleSubmit = async (formValues: any) => {
     if (!accessToken) {
-      toast.fromError(i18n.t("bulkEditUsers.notifications.accessTokenNotFound", { defaultValue: "Access token not found" }));
+      toast.fromError(
+        i18n.t("bulkEditUsers.notifications.accessTokenNotFound", { defaultValue: "Access token not found" }),
+      );
       return;
     }
 
@@ -128,7 +134,11 @@ const BulkEditUserModal: React.FC<BulkEditUserModalProps> = ({
       const hasTeamAdditions = addToTeams && selectedTeams.length > 0;
 
       if (!hasUserUpdates && !hasTeamAdditions) {
-        toast.fromError(i18n.t("bulkEditUsers.notifications.noFieldsModified", { defaultValue: "Please modify at least one field or select teams to add users to" }));
+        toast.fromError(
+          i18n.t("bulkEditUsers.notifications.noFieldsModified", {
+            defaultValue: "Please modify at least one field or select teams to add users to",
+          }),
+        );
         return;
       }
 
@@ -138,10 +148,20 @@ const BulkEditUserModal: React.FC<BulkEditUserModalProps> = ({
       if (hasUserUpdates) {
         if (updateAllUsers) {
           const result = await userBulkUpdateUserCall(accessToken, updatePayload, undefined, true);
-          successMessages.push(`Updated all users (${result.total_requested} total)`);
+          successMessages.push(
+            i18n.t("bulkEditUsers.notifications.updatedAllUsers", {
+              total: result.total_requested,
+              defaultValue: "Updated all users ({{total}} total)",
+            }),
+          );
         } else {
-          await userBulkUpdateUserCall(accessToken, updatePayload, userIds);
-          successMessages.push(`Updated ${userIds.length} user(s)`);
+          const result = await userBulkUpdateUserCall(accessToken, updatePayload, userIds);
+          successMessages.push(
+            i18n.t("bulkEditUsers.notifications.updatedUsers", {
+              count: result?.successful_updates ?? userIds.length,
+              defaultValue: "Updated {{count}} user(s)",
+            }),
+          );
         }
       }
 
@@ -193,11 +213,22 @@ const BulkEditUserModal: React.FC<BulkEditUserModalProps> = ({
 
         if (successfulTeams.length > 0) {
           const totalAdditions = successfulTeams.reduce((sum, r) => sum + r.successfulAdditions, 0);
-          successMessages.push(`Added users to ${successfulTeams.length} team(s) (${totalAdditions} total additions)`);
+          successMessages.push(
+            i18n.t("bulkEditUsers.notifications.addedToTeams", {
+              count: successfulTeams.length,
+              total: totalAdditions,
+              defaultValue: "Added users to {{count}} team(s) ({{total}} total additions)",
+            }),
+          );
         }
 
         if (failedTeams.length > 0) {
-          toast.warning(`Failed to add users to ${failedTeams.length} team(s)`);
+          toast.warning(
+            i18n.t("bulkEditUsers.notifications.failedToAddToTeams", {
+              count: failedTeams.length,
+              defaultValue: "Failed to add users to {{count}} team(s)",
+            }),
+          );
         }
       }
 
@@ -211,11 +242,14 @@ const BulkEditUserModal: React.FC<BulkEditUserModalProps> = ({
       setAddToTeams(false);
       setUpdateAllUsers(false);
 
+      await queryClient.invalidateQueries({ queryKey: ["userList"] });
       onSuccess();
       onCancel();
     } catch (error) {
       console.error("Bulk operation failed:", error);
-      toast.fromError(i18n.t("bulkEditUsers.notifications.bulkOpFailed", { defaultValue: "Failed to perform bulk operations" }));
+      toast.fromError(
+        i18n.t("bulkEditUsers.notifications.bulkOpFailed", { defaultValue: "Failed to perform bulk operations" }),
+      );
     } finally {
       setLoading(false);
     }
@@ -226,7 +260,12 @@ const BulkEditUserModal: React.FC<BulkEditUserModalProps> = ({
       <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-[800px]">
         <DialogHeader>
           <DialogTitle>
-            {updateAllUsers ? i18n.t("bulkEditUsers.titleAllUsers", { defaultValue: "Bulk Edit All Users" }) : `Bulk Edit ${selectedUsers.length} User(s)`}
+            {updateAllUsers
+              ? i18n.t("bulkEditUsers.titleAllUsers", { defaultValue: "Bulk Edit All Users" })
+              : i18n.t("bulkEditUsers.titleSelectedUsers", {
+                  count: selectedUsers.length,
+                  defaultValue: "Bulk Edit {{count}} User(s)",
+                })}
           </DialogTitle>
         </DialogHeader>
         {allowAllUsers && (
@@ -236,7 +275,9 @@ const BulkEditUserModal: React.FC<BulkEditUserModalProps> = ({
                 id={updateAllUsersId}
                 checked={updateAllUsers}
                 onCheckedChange={(checked) => setUpdateAllUsers(checked === true)}
-                aria-label={i18n.t("bulkEditUsers.updateAllUsersLabel", { defaultValue: "Update ALL users in the system" })}
+                aria-label={i18n.t("bulkEditUsers.updateAllUsersLabel", {
+                  defaultValue: "Update ALL users in the system",
+                })}
               />
               <label htmlFor={updateAllUsersId} className="cursor-pointer text-sm font-medium text-foreground">
                 {i18n.t("bulkEditUsers.updateAllUsersLabel", { defaultValue: "Update ALL users in the system" })}
@@ -245,7 +286,10 @@ const BulkEditUserModal: React.FC<BulkEditUserModalProps> = ({
             {updateAllUsers && (
               <div className="mt-2">
                 <span className="text-xs text-warning">
-                  {i18n.t("bulkEditUsers.this-will-apply-changes-to-all-users-in-the", { defaultValue: "⚠️ This will apply changes to ALL users in the system, not just the selected ones." })}{" "}</span>
+                  {i18n.t("bulkEditUsers.this-will-apply-changes-to-all-users-in-the", {
+                    defaultValue: "⚠️ This will apply changes to ALL users in the system, not just the selected ones.",
+                  })}{" "}
+                </span>
               </div>
             )}
           </div>
@@ -263,10 +307,18 @@ const BulkEditUserModal: React.FC<BulkEditUserModalProps> = ({
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead className="w-[30%]">{i18n.t("bulkEditUsers.columns.userId", { defaultValue: "User ID" })}</TableHead>
-                    <TableHead className="w-[25%]">{i18n.t("bulkEditUsers.columns.email", { defaultValue: "Email" })}</TableHead>
-                    <TableHead className="w-[25%]">{i18n.t("bulkEditUsers.columns.currentRole", { defaultValue: "Current Role" })}</TableHead>
-                    <TableHead className={cn("w-[20%]", NUMERIC_CELL_CLASS)}>{i18n.t("bulkEditUsers.columns.budget", { defaultValue: "Budget" })}</TableHead>
+                    <TableHead className="w-[30%]">
+                      {i18n.t("bulkEditUsers.columns.userId", { defaultValue: "User ID" })}
+                    </TableHead>
+                    <TableHead className="w-[25%]">
+                      {i18n.t("bulkEditUsers.columns.email", { defaultValue: "Email" })}
+                    </TableHead>
+                    <TableHead className="w-[25%]">
+                      {i18n.t("bulkEditUsers.columns.currentRole", { defaultValue: "Current Role" })}
+                    </TableHead>
+                    <TableHead className={cn("w-[20%]", NUMERIC_CELL_CLASS)}>
+                      {i18n.t("bulkEditUsers.columns.budget", { defaultValue: "Budget" })}
+                    </TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -275,12 +327,19 @@ const BulkEditUserModal: React.FC<BulkEditUserModalProps> = ({
                       <TableCell className="text-xs font-medium text-foreground">
                         {user.user_id.length > 20 ? `${user.user_id.slice(0, 20)}...` : user.user_id}
                       </TableCell>
-                      <TableCell className="text-xs text-muted-foreground">{user.user_email || i18n.t("bulkEditUsers.noEmail", { defaultValue: "No email" })}</TableCell>
+                      <TableCell className="text-xs text-muted-foreground">
+                        {user.user_email || i18n.t("bulkEditUsers.noEmail", { defaultValue: "No email" })}
+                      </TableCell>
                       <TableCell className="text-xs text-foreground">
                         {user.user_role ? roleLabel(user.user_role, possibleUIRoles?.[user.user_role]?.ui_label) : "-"}
                       </TableCell>
                       <TableCell className={NUMERIC_CELL_CLASS}>
-                        <MoneyCell value={user.max_budget} decimals={2} emptyText={i18n.t("bulkEditUsers.unlimited", { defaultValue: "Unlimited" })} showZero />
+                        <MoneyCell
+                          value={user.max_budget}
+                          decimals={2}
+                          emptyText={i18n.t("bulkEditUsers.unlimited", { defaultValue: "Unlimited" })}
+                          showZero
+                        />
                       </TableCell>
                     </TableRow>
                   ))}
@@ -294,13 +353,20 @@ const BulkEditUserModal: React.FC<BulkEditUserModalProps> = ({
 
         <div className="mb-4">
           <p className="text-sm text-foreground">
-            <strong>{i18n.t("bulkEditUsers.instructionsLabel", { defaultValue: "Instructions:" })}</strong> {i18n.t("bulkEditUsers.fill-in-the-fields-below-with-the-values-you", { defaultValue: "Fill in the fields below with the values you want to apply to all selected users. You can bulk edit: role, budget, models, and metadata. You can also add users to teams." })}{" "}</p>
+            <strong>{i18n.t("bulkEditUsers.instructionsLabel", { defaultValue: "Instructions:" })}</strong>{" "}
+            {i18n.t("bulkEditUsers.fill-in-the-fields-below-with-the-values-you", {
+              defaultValue:
+                "Fill in the fields below with the values you want to apply to all selected users. You can bulk edit: role, budget, models, and metadata. You can also add users to teams.",
+            })}{" "}
+          </p>
         </div>
 
         {/* Team Management Section */}
         <Card size="sm" className="mb-4 bg-muted/50">
           <CardHeader>
-            <CardTitle>{i18n.t("bulkEditUsers.teamManagement.sectionTitle", { defaultValue: "Team Management" })}</CardTitle>
+            <CardTitle>
+              {i18n.t("bulkEditUsers.teamManagement.sectionTitle", { defaultValue: "Team Management" })}
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="flex flex-col gap-2">
@@ -309,10 +375,14 @@ const BulkEditUserModal: React.FC<BulkEditUserModalProps> = ({
                   id={addToTeamsId}
                   checked={addToTeams}
                   onCheckedChange={(checked) => setAddToTeams(checked === true)}
-                  aria-label={i18n.t("bulkEditUsers.teamManagement.addToTeamsLabel", { defaultValue: "Add selected users to teams" })}
+                  aria-label={i18n.t("bulkEditUsers.teamManagement.addToTeamsLabel", {
+                    defaultValue: "Add selected users to teams",
+                  })}
                 />
                 <label htmlFor={addToTeamsId} className="cursor-pointer text-sm text-foreground">
-                  {i18n.t("bulkEditUsers.teamManagement.addToTeamsLabel", { defaultValue: "Add selected users to teams" })}
+                  {i18n.t("bulkEditUsers.teamManagement.addToTeamsLabel", {
+                    defaultValue: "Add selected users to teams",
+                  })}
                 </label>
               </div>
 
@@ -325,7 +395,9 @@ const BulkEditUserModal: React.FC<BulkEditUserModalProps> = ({
                     <MultiSelect
                       id={selectedTeamsId}
                       className="mt-2"
-                      placeholder={i18n.t("bulkEditUsers.teamManagement.selectTeamsPlaceholder", { defaultValue: "Select teams to add users to" })}
+                      placeholder={i18n.t("bulkEditUsers.teamManagement.selectTeamsPlaceholder", {
+                        defaultValue: "Select teams to add users to",
+                      })}
                       value={selectedTeams}
                       onValueChange={setSelectedTeams}
                       options={
@@ -339,26 +411,52 @@ const BulkEditUserModal: React.FC<BulkEditUserModalProps> = ({
 
                   <div>
                     <label htmlFor={teamBudgetId} className="block text-sm font-medium text-foreground">
-                      {i18n.t("bulkEditUsers.teamManagement.teamBudgetLabel", { defaultValue: "Team Budget (Optional):" })}
+                      {i18n.t("bulkEditUsers.teamManagement.teamBudgetLabel", {
+                        defaultValue: "Team Budget (Optional):",
+                      })}
                     </label>
                     <NumericalInput
                       id={teamBudgetId}
                       className="mt-2"
-                      placeholder={i18n.t("bulkEditUsers.teamManagement.teamBudgetPlaceholder", { defaultValue: "Max budget per user in team" })}
+                      placeholder={i18n.t("bulkEditUsers.teamManagement.teamBudgetPlaceholder", {
+                        defaultValue: "Max budget per user in team",
+                      })}
                       value={teamBudget ?? ""}
-                      onChange={(event: React.ChangeEvent<HTMLInputElement>) =>
-                        setTeamBudget(event.target.value === "" ? null : Number(event.target.value))
-                      }
+                      maxLength={MAX_LIMIT_DIGITS}
+                      maxDecimals={MAX_AMOUNT_DECIMALS}
+                      onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
+                        const text = clampAmountText(event.target.value);
+                        setTeamBudget(text === "" ? null : Number(text));
+                        setTeamBudgetError(
+                          isValidAmountValue(text)
+                            ? null
+                            : i18n.t("validation.amountRange", {
+                                defaultValue:
+                                  "Enter an amount from 0 to 1000000000 with at most six decimals, or leave empty for unlimited",
+                                max: 1_000_000_000,
+                              }),
+                        );
+                      }}
                       min={0}
                       step={0.01}
                     />
-                    <span className="text-xs text-muted-foreground">
-                      {i18n.t("bulkEditUsers.teamManagement.teamBudgetHint", { defaultValue: "Leave empty for unlimited budget within team limits" })}
-                    </span>
+                    {teamBudgetError ? (
+                      <span className="text-xs text-destructive">{teamBudgetError}</span>
+                    ) : (
+                      <span className="text-xs text-muted-foreground">
+                        {i18n.t("bulkEditUsers.teamManagement.teamBudgetHint", {
+                          defaultValue: "Leave empty for unlimited budget within team limits",
+                        })}
+                      </span>
+                    )}
                   </div>
 
                   <span className="text-xs text-muted-foreground">
-                    {i18n.t("bulkEditUsers.users-will-be-added-with-user-role-by-defaul", { defaultValue: "Users will be added with \"user\" role by default. All users will be added to each selected team." })}{" "}</span>
+                    {i18n.t("bulkEditUsers.users-will-be-added-with-user-role-by-defaul", {
+                      defaultValue:
+                        'Users will be added with "user" role by default. All users will be added to each selected team.',
+                    })}{" "}
+                  </span>
                 </>
               )}
             </div>
@@ -382,7 +480,12 @@ const BulkEditUserModal: React.FC<BulkEditUserModalProps> = ({
         {loading && (
           <div className="mt-2.5 text-center">
             <span className="text-sm text-foreground">
-              Updating {updateAllUsers ? "all users" : selectedUsers.length} user(s)...
+              {updateAllUsers
+                ? i18n.t("bulkEditUsers.updatingAllUsers", { defaultValue: "Updating all users..." })
+                : i18n.t("bulkEditUsers.updatingUsers", {
+                    count: selectedUsers.length,
+                    defaultValue: "Updating {{count}} user(s)...",
+                  })}
             </span>
           </div>
         )}

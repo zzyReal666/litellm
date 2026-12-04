@@ -67,13 +67,17 @@ interface TeamProps {
 
 import DeleteResourceModal from "./common_components/DeleteResourceModal";
 import { teamCreateCall } from "./networking";
-import { rateLimitField, rateLimitInputField } from "@/lib/forms/rateLimitField";
+import {
+  boundedAmountInputField,
+  isValidAmountValue,
+  MAX_AMOUNT_DECIMALS,
+  MAX_LIMIT_DIGITS,
+  rateLimitInputField,
+} from "@/lib/forms/rateLimitField";
 import { normalizeTeamModelSelection } from "./team/teamModelAccess";
 import { ModelSelect } from "./ModelSelect/ModelSelect";
 
 const SUPPRESSED_BY_DESCRIPTION = "";
-
-const numericInputSchema = z.union([z.string(), z.number()]).optional();
 
 const teamCreateFieldsSchema = z.object({
   team_alias: z
@@ -83,14 +87,21 @@ const teamCreateFieldsSchema = z.object({
     .max(255, i18n.t("teams.teamNameTooLong", { defaultValue: "Team name must be 255 characters or fewer" })),
   organization_id: z.string().nullish(),
   models: z.array(z.string()).optional(),
-  max_budget: numericInputSchema,
+  max_budget: boundedAmountInputField(i18n),
   budget_duration: z.string().nullish(),
   tpm_limit: rateLimitInputField(i18n),
   rpm_limit: rateLimitInputField(i18n),
   tpd_limit: rateLimitInputField(i18n),
   metadata: metadataPairsSchema.optional(),
   team_id: z.string().optional(),
-  team_member_budget: z.number().optional(),
+  team_member_budget: z
+    .number()
+    .optional()
+    .refine((value) => value === undefined || isValidAmountValue(value), {
+      message: i18n.t("validation.amountRange", {
+        defaultValue: "Enter an amount from 0 to 1000000000 with at most two decimals, or leave empty for unlimited",
+      }),
+    }),
   team_member_key_duration: z.string().optional(),
   team_member_rpm_limit: rateLimitInputField(i18n),
   team_member_tpm_limit: rateLimitInputField(i18n),
@@ -115,6 +126,15 @@ const teamCreateFieldsSchema = z.object({
 });
 
 type TeamCreateFormValues = z.infer<typeof teamCreateFieldsSchema>;
+
+type TeamCreateNumberField =
+  | "max_budget"
+  | "team_member_budget"
+  | "tpm_limit"
+  | "rpm_limit"
+  | "tpd_limit"
+  | "team_member_tpm_limit"
+  | "team_member_rpm_limit";
 
 const EMPTY_TEAM_CREATE_VALUES: TeamCreateFormValues = {
   team_alias: "",
@@ -260,7 +280,9 @@ const Teams: React.FC<TeamProps> = ({ accessToken, userID, userRole, premiumUser
         if (!organizationIsStillPickable) {
           ctx.addIssue({
             code: "custom",
-            message: t("oldTeams.form.organizationNoLongerAvailable", { defaultValue: "You can no longer create teams in this organization" }),
+            message: t("oldTeams.form.organizationNoLongerAvailable", {
+              defaultValue: "You can no longer create teams in this organization",
+            }),
             path: ["organization_id"],
           });
         }
@@ -329,6 +351,13 @@ const Teams: React.FC<TeamProps> = ({ accessToken, userID, userRole, premiumUser
   );
 
   const form = useZodForm(teamCreateSchema, { defaultValues: EMPTY_TEAM_CREATE_VALUES });
+
+  const revalidateField = (name: TeamCreateNumberField) => {
+    window.setTimeout(() => {
+      void form.trigger(name);
+    }, 0);
+  };
+
   const watchedOrganizationId = form.watch("organization_id");
   const watchedMcpSelection = form.watch("allowed_mcp_servers_and_groups");
   const watchedToolPermissions = form.watch("mcp_tool_permissions");
@@ -699,16 +728,28 @@ const Teams: React.FC<TeamProps> = ({ accessToken, userID, userRole, premiumUser
                 ? undefined
                 : `Warning: This team has ${deleteKeyCount} keys associated with it. Deleting the team will also delete all associated keys, along with any models created for this team. This action is irreversible.`;
             })()}
-            message={t("oldTeams.deleteModal.message", { defaultValue: "Are you sure you want to delete this team, all its keys, and any models created for it? This action cannot be undone." })}
-            resourceInformationTitle={t("oldTeams.deleteModal.resourceInformationTitle", { defaultValue: "Team Information" })}
+            message={t("oldTeams.deleteModal.message", {
+              defaultValue:
+                "Are you sure you want to delete this team, all its keys, and any models created for it? This action cannot be undone.",
+            })}
+            resourceInformationTitle={t("oldTeams.deleteModal.resourceInformationTitle", {
+              defaultValue: "Team Information",
+            })}
             resourceInformation={[
-              { label: t("oldTeams.form.teamId", { defaultValue: "Team ID" }), value: teamToDelete?.team_id, code: true },
+              {
+                label: t("oldTeams.form.teamId", { defaultValue: "Team ID" }),
+                value: teamToDelete?.team_id,
+                code: true,
+              },
               { label: t("oldTeams.form.teamName", { defaultValue: "Team Name" }), value: teamToDelete?.team_alias },
               {
                 label: t("oldTeams.deleteModal.labelKeys", { defaultValue: "Keys" }),
                 value: teamToDelete?.keys_count ?? teamToDelete?.keys?.length ?? 0,
               },
-              { label: t("oldTeams.deleteModal.labelMembers", { defaultValue: "Members" }), value: teamToDelete?.members_with_roles?.length },
+              {
+                label: t("oldTeams.deleteModal.labelMembers", { defaultValue: "Members" }),
+                value: teamToDelete?.members_with_roles?.length,
+              },
             ]}
             requiredConfirmation={teamToDelete?.team_alias}
             onCancel={cancelDelete}
@@ -763,7 +804,11 @@ const Teams: React.FC<TeamProps> = ({ accessToken, userID, userRole, premiumUser
               <Users />
               {t("oldTeams.pageTitle", { defaultValue: "Teams" })}
             </PageHeaderTitle>
-            <PageHeaderDescription>{t("oldTeams.pageSubtitle", { defaultValue: "Manage teams, members, and their access to models and budgets" })}</PageHeaderDescription>
+            <PageHeaderDescription>
+              {t("oldTeams.pageSubtitle", {
+                defaultValue: "Manage teams, members, and their access to models and budgets",
+              })}
+            </PageHeaderDescription>
             <PageHeaderControls>
               <PageTabsList>
                 {canCreateOrManageTeams(userRole, userID, organizations) && (
@@ -871,10 +916,16 @@ const Teams: React.FC<TeamProps> = ({ accessToken, userID, userRole, premiumUser
                               allowClear={!isOrgAdmin}
                               placeholder={
                                 hasNoOrgs
-                                  ? t("oldTeams.form.noOrganizationsAvailable", { defaultValue: "No organizations available" })
-                                  : t("teams.selectOrganizationPlaceholder", { defaultValue: "Search or select an Organization" })
+                                  ? t("oldTeams.form.noOrganizationsAvailable", {
+                                      defaultValue: "No organizations available",
+                                    })
+                                  : t("teams.selectOrganizationPlaceholder", {
+                                      defaultValue: "Search or select an Organization",
+                                    })
                               }
-                              emptyText={t("oldTeams.form.noOrganizationsAvailable", { defaultValue: "No organizations available" })}
+                              emptyText={t("oldTeams.form.noOrganizationsAvailable", {
+                                defaultValue: "No organizations available",
+                              })}
                               onValueChange={(next) => selectCreateTeamOrganization(next, value ?? null, onChange)}
                             />
                           )}
@@ -883,7 +934,11 @@ const Teams: React.FC<TeamProps> = ({ accessToken, userID, userRole, premiumUser
                         {isOrgAdmin && !isSingleOrg && adminOrgs.length > 1 && (
                           <div className="mb-8 rounded-md border border-info/20 bg-info/10 p-4">
                             <span className="text-sm text-info">
-                              {i18n.t("teams.please-select-an-organization-to-create-a-te", { defaultValue: "Please select an organization to create a team for. You can only create teams within organizations where you are an admin." })}</span>
+                              {i18n.t("teams.please-select-an-organization-to-create-a-te", {
+                                defaultValue:
+                                  "Please select an organization to create a team for. You can only create teams within organizations where you are an admin.",
+                              })}
+                            </span>
                           </div>
                         )}
                       </>
@@ -924,8 +979,21 @@ const Teams: React.FC<TeamProps> = ({ accessToken, userID, userRole, premiumUser
                       defaultValue: "Leave empty for no budget limit. Spend is capped at this amount per reset period.",
                     })}
                   >
-                    {({ ref, value, ...field }) => (
-                      <NumericalInput {...field} ref={ref} value={value ?? ""} step={0.01} precision={2} width={200} />
+                    {({ ref, value, onChange, ...field }) => (
+                      <NumericalInput
+                        {...field}
+                        ref={ref}
+                        value={value ?? ""}
+                        step={0.01}
+                        precision={2}
+                        width={200}
+                        maxLength={MAX_LIMIT_DIGITS}
+                        maxDecimals={MAX_AMOUNT_DECIMALS}
+                        onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
+                          onChange(event);
+                          revalidateField("max_budget");
+                        }}
+                      />
                     )}
                   </FormField>
                   <FormField
@@ -966,8 +1034,19 @@ const Teams: React.FC<TeamProps> = ({ accessToken, userID, userRole, premiumUser
                       defaultValue: "Leave empty for no limit. Applies to every request made by the team each minute.",
                     })}
                   >
-                    {({ ref, value, ...field }) => (
-                      <NumericalInput {...field} ref={ref} value={value ?? ""} step={1} width={400} />
+                    {({ ref, value, onChange, ...field }) => (
+                      <NumericalInput
+                        {...field}
+                        ref={ref}
+                        value={value ?? ""}
+                        step={1}
+                        width={400}
+                        maxLength={MAX_LIMIT_DIGITS}
+                        onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
+                          onChange(event);
+                          revalidateField("tpm_limit");
+                        }}
+                      />
                     )}
                   </FormField>
                   <FormField
@@ -978,8 +1057,19 @@ const Teams: React.FC<TeamProps> = ({ accessToken, userID, userRole, premiumUser
                       defaultValue: "Leave empty for no limit. Applies to every request made by the team each minute.",
                     })}
                   >
-                    {({ ref, value, ...field }) => (
-                      <NumericalInput {...field} ref={ref} value={value ?? ""} step={1} width={400} />
+                    {({ ref, value, onChange, ...field }) => (
+                      <NumericalInput
+                        {...field}
+                        ref={ref}
+                        value={value ?? ""}
+                        step={1}
+                        width={400}
+                        maxLength={MAX_LIMIT_DIGITS}
+                        onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
+                          onChange(event);
+                          revalidateField("rpm_limit");
+                        }}
+                      />
                     )}
                   </FormField>
                   <FormField
@@ -993,8 +1083,19 @@ const Teams: React.FC<TeamProps> = ({ accessToken, userID, userRole, premiumUser
                       }),
                     )}
                   >
-                    {({ ref, value, ...field }) => (
-                      <NumericalInput {...field} ref={ref} value={value ?? ""} step={1} width={400} />
+                    {({ ref, value, onChange, ...field }) => (
+                      <NumericalInput
+                        {...field}
+                        ref={ref}
+                        value={value ?? ""}
+                        step={1}
+                        width={400}
+                        maxLength={MAX_LIMIT_DIGITS}
+                        onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
+                          onChange(event);
+                          revalidateField("tpd_limit");
+                        }}
+                      />
                     )}
                   </FormField>
                   <Field>
@@ -1029,14 +1130,19 @@ const Teams: React.FC<TeamProps> = ({ accessToken, userID, userRole, premiumUser
                           control={form.control}
                           name="team_id"
                           label={t("oldTeams.form.teamId", { defaultValue: "Team ID" })}
-                          description={i18n.t("teams.id-of-the-team-you-want-to-create-if-not-pro", { defaultValue: "ID of the team you want to create. If not provided, it will be generated automatically." })}
+                          description={i18n.t("teams.id-of-the-team-you-want-to-create-if-not-pro", {
+                            defaultValue:
+                              "ID of the team you want to create. If not provided, it will be generated automatically.",
+                          })}
                         >
                           {({ ref, value, ...field }) => (
                             <UIInput
                               {...field}
                               ref={ref}
                               value={value ?? ""}
-                              placeholder={t("teams.teamIdPlaceholder", { defaultValue: "Auto-generated if left empty" })}
+                              placeholder={t("teams.teamIdPlaceholder", {
+                                defaultValue: "Auto-generated if left empty",
+                              })}
                             />
                           )}
                         </FormField>
@@ -1050,14 +1156,17 @@ const Teams: React.FC<TeamProps> = ({ accessToken, userID, userRole, premiumUser
                             }),
                           )}
                         >
-                          {({ ref, value, onChange, ...field }) => (
+                          {({ ref, value, ...field }) => (
                             <NumericalInput
                               {...field}
                               ref={ref}
                               value={value ?? ""}
-                              onChange={(event: React.ChangeEvent<HTMLInputElement>) =>
-                                onChange(event.target.value ? Number(event.target.value) : undefined)
-                              }
+                              maxLength={MAX_LIMIT_DIGITS}
+                              maxDecimals={MAX_AMOUNT_DECIMALS}
+                              onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
+                                field.onChange(event.target.value ? Number(event.target.value) : undefined);
+                                revalidateField("team_member_budget");
+                              }}
                               step={0.01}
                               precision={2}
                               width={200}
@@ -1098,8 +1207,19 @@ const Teams: React.FC<TeamProps> = ({ accessToken, userID, userRole, premiumUser
                             }),
                           )}
                         >
-                          {({ ref, value, ...field }) => (
-                            <NumericalInput {...field} ref={ref} value={value ?? ""} step={1} width={400} />
+                          {({ ref, value, onChange, ...field }) => (
+                            <NumericalInput
+                              {...field}
+                              ref={ref}
+                              value={value ?? ""}
+                              step={1}
+                              width={400}
+                              maxLength={MAX_LIMIT_DIGITS}
+                              onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
+                                onChange(event);
+                                revalidateField("team_member_rpm_limit");
+                              }}
+                            />
                           )}
                         </FormField>
                         <FormField
@@ -1112,8 +1232,19 @@ const Teams: React.FC<TeamProps> = ({ accessToken, userID, userRole, premiumUser
                             }),
                           )}
                         >
-                          {({ ref, value, ...field }) => (
-                            <NumericalInput {...field} ref={ref} value={value ?? ""} step={1} width={400} />
+                          {({ ref, value, onChange, ...field }) => (
+                            <NumericalInput
+                              {...field}
+                              ref={ref}
+                              value={value ?? ""}
+                              step={1}
+                              width={400}
+                              maxLength={MAX_LIMIT_DIGITS}
+                              onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
+                                onChange(event);
+                                revalidateField("team_member_tpm_limit");
+                              }}
+                            />
                           )}
                         </FormField>
                         <FormField
@@ -1147,7 +1278,9 @@ const Teams: React.FC<TeamProps> = ({ accessToken, userID, userRole, premiumUser
                             t("oldTeams.form.guardrails", { defaultValue: "Guardrails" }),
                             t("oldTeams.form.guardrailsTooltip", { defaultValue: "Setup your first guardrail" }),
                           )}
-                          description={t("oldTeams.form.guardrailsHelp", { defaultValue: "Select existing guardrails or enter new ones" })}
+                          description={t("oldTeams.form.guardrailsHelp", {
+                            defaultValue: "Select existing guardrails or enter new ones",
+                          })}
                         >
                           {({ id, value, onChange }) => (
                             <TagsInput
@@ -1155,7 +1288,9 @@ const Teams: React.FC<TeamProps> = ({ accessToken, userID, userRole, premiumUser
                               value={value ?? []}
                               onValueChange={onChange}
                               options={guardrailsList.map((name) => ({ value: name, label: name }))}
-                              placeholder={t("oldTeams.form.guardrailsPlaceholder", { defaultValue: "Select or enter guardrails" })}
+                              placeholder={t("oldTeams.form.guardrailsPlaceholder", {
+                                defaultValue: "Select or enter guardrails",
+                              })}
                             />
                           )}
                         </FormField>
@@ -1202,7 +1337,9 @@ const Teams: React.FC<TeamProps> = ({ accessToken, userID, userRole, premiumUser
                                 defaultValue: "Apply policies to this team to control guardrails and other settings",
                               }),
                             )}
-                            description={t("oldTeams.form.policiesHelp", { defaultValue: "Select existing policies or enter new ones" })}
+                            description={t("oldTeams.form.policiesHelp", {
+                              defaultValue: "Select existing policies or enter new ones",
+                            })}
                           >
                             {({ id, value, onChange }) => (
                               <TagsInput
@@ -1210,7 +1347,9 @@ const Teams: React.FC<TeamProps> = ({ accessToken, userID, userRole, premiumUser
                                 value={value ?? []}
                                 onValueChange={onChange}
                                 options={policiesList.map((name) => ({ value: name, label: name }))}
-                                placeholder={t("oldTeams.form.policiesPlaceholder", { defaultValue: "Select or enter policies" })}
+                                placeholder={t("oldTeams.form.policiesPlaceholder", {
+                                  defaultValue: "Select or enter policies",
+                                })}
                               />
                             )}
                           </FormField>
@@ -1226,13 +1365,17 @@ const Teams: React.FC<TeamProps> = ({ accessToken, userID, userRole, premiumUser
                                 "Assign access groups to this team. Access groups control which models, MCP servers, and agents this team can use",
                             }),
                           )}
-                          description={t("oldTeams.form.accessGroupsHelp", { defaultValue: "Select access groups to assign to this team" })}
+                          description={t("oldTeams.form.accessGroupsHelp", {
+                            defaultValue: "Select access groups to assign to this team",
+                          })}
                         >
                           {({ value, onChange }) => (
                             <AccessGroupSelector
                               value={value}
                               onChange={onChange}
-                              placeholder={t("oldTeams.form.accessGroupsPlaceholder", { defaultValue: "Select access groups (optional)" })}
+                              placeholder={t("oldTeams.form.accessGroupsPlaceholder", {
+                                defaultValue: "Select access groups (optional)",
+                              })}
                             />
                           )}
                         </FormField>
@@ -1242,16 +1385,24 @@ const Teams: React.FC<TeamProps> = ({ accessToken, userID, userRole, premiumUser
                           className="mt-8"
                           label={labelWithHint(
                             t("oldTeams.form.allowedVectorStores", { defaultValue: "Allowed Vector Stores" }),
-                            t("oldTeams.form.allowedVectorStoresHelp", { defaultValue: "Select which vector stores this team can access by default. Leave empty for access to all vector stores" }),
+                            t("oldTeams.form.allowedVectorStoresHelp", {
+                              defaultValue:
+                                "Select which vector stores this team can access by default. Leave empty for access to all vector stores",
+                            }),
                           )}
-                          description={t("oldTeams.form.allowedVectorStoresHelp", { defaultValue: "Select vector stores this team can access. Leave empty for access to all vector stores" })}
+                          description={t("oldTeams.form.allowedVectorStoresHelp", {
+                            defaultValue:
+                              "Select vector stores this team can access. Leave empty for access to all vector stores",
+                          })}
                         >
                           {({ value, onChange }) => (
                             <VectorStoreSelector
                               onChange={onChange}
                               value={value}
                               accessToken={accessToken || ""}
-                              placeholder={t("oldTeams.form.allowedVectorStoresPlaceholder", { defaultValue: "Select vector stores (optional)" })}
+                              placeholder={t("oldTeams.form.allowedVectorStoresPlaceholder", {
+                                defaultValue: "Select vector stores (optional)",
+                              })}
                             />
                           )}
                         </FormField>
@@ -1288,7 +1439,9 @@ const Teams: React.FC<TeamProps> = ({ accessToken, userID, userRole, premiumUser
                               value={value}
                               onChange={onChange}
                               accessToken={accessToken || ""}
-                              placeholder={t("oldTeams.form.allowedPassThroughRoutesPlaceholder", { defaultValue: "Select pass through routes (optional)" })}
+                              placeholder={t("oldTeams.form.allowedPassThroughRoutesPlaceholder", {
+                                defaultValue: "Select pass through routes (optional)",
+                              })}
                               disabled={!premiumUser || !isProxyAdminRole(userRole || "")}
                             />
                           )}
@@ -1313,16 +1466,22 @@ const Teams: React.FC<TeamProps> = ({ accessToken, userID, userRole, premiumUser
                         className="mt-4"
                         label={labelWithHint(
                           t("oldTeams.form.allowedMcpServers", { defaultValue: "Allowed MCP Servers" }),
-                          t("oldTeams.form.allowedMcpServersHelp", { defaultValue: "Select which MCP servers or access groups this team can access" }),
+                          t("oldTeams.form.allowedMcpServersHelp", {
+                            defaultValue: "Select which MCP servers or access groups this team can access",
+                          }),
                         )}
-                        description={t("oldTeams.form.allowedMcpServersHelp", { defaultValue: "Select MCP servers or access groups this team can access" })}
+                        description={t("oldTeams.form.allowedMcpServersHelp", {
+                          defaultValue: "Select MCP servers or access groups this team can access",
+                        })}
                       >
                         {({ value, onChange }) => (
                           <MCPServerSelector
                             onChange={onChange}
                             value={value}
                             accessToken={accessToken || ""}
-                            placeholder={t("oldTeams.form.allowedMcpServersPlaceholder", { defaultValue: "Select MCP servers or access groups (optional)" })}
+                            placeholder={t("oldTeams.form.allowedMcpServersPlaceholder", {
+                              defaultValue: "Select MCP servers or access groups (optional)",
+                            })}
                             allowAllProxyMcpServers={isProxyAdminRole(userRole || "")}
                           />
                         )}
@@ -1357,16 +1516,22 @@ const Teams: React.FC<TeamProps> = ({ accessToken, userID, userRole, premiumUser
                         className="mt-4"
                         label={labelWithHint(
                           t("oldTeams.form.allowedAgents", { defaultValue: "Allowed Agents" }),
-                          t("oldTeams.form.allowedAgentsHelp", { defaultValue: "Select which agents or access groups this team can access" }),
+                          t("oldTeams.form.allowedAgentsHelp", {
+                            defaultValue: "Select which agents or access groups this team can access",
+                          }),
                         )}
-                        description={t("oldTeams.form.allowedAgentsHelp", { defaultValue: "Select agents or access groups this team can access" })}
+                        description={t("oldTeams.form.allowedAgentsHelp", {
+                          defaultValue: "Select agents or access groups this team can access",
+                        })}
                       >
                         {({ value, onChange }) => (
                           <AgentSelector
                             onChange={onChange}
                             value={value}
                             accessToken={accessToken || ""}
-                            placeholder={t("oldTeams.form.allowedAgentsPlaceholder", { defaultValue: "Select agents or access groups (optional)" })}
+                            placeholder={t("oldTeams.form.allowedAgentsPlaceholder", {
+                              defaultValue: "Select agents or access groups (optional)",
+                            })}
                           />
                         )}
                       </FormField>
@@ -1394,14 +1559,18 @@ const Teams: React.FC<TeamProps> = ({ accessToken, userID, userRole, premiumUser
                               "Select which search tools this team can access. Leave empty to allow all search tools.",
                           }),
                         )}
-                        description={t("oldTeams.form.allowedSearchToolsHelp", { defaultValue: "Restrict which configured search tools keys on this team may call." })}
+                        description={t("oldTeams.form.allowedSearchToolsHelp", {
+                          defaultValue: "Restrict which configured search tools keys on this team may call.",
+                        })}
                       >
                         {({ value, onChange }) => (
                           <SearchToolSelector
                             onChange={onChange}
                             value={value}
                             accessToken={accessToken || ""}
-                            placeholder={t("oldTeams.form.allowedSearchToolsPlaceholder", { defaultValue: "Select search tools (optional, empty = all allowed)" })}
+                            placeholder={t("oldTeams.form.allowedSearchToolsPlaceholder", {
+                              defaultValue: "Select search tools (optional, empty = all allowed)",
+                            })}
                           />
                         )}
                       </FormField>
@@ -1429,14 +1598,18 @@ const Teams: React.FC<TeamProps> = ({ accessToken, userID, userRole, premiumUser
                               "Enabled skills are visible to every team. Grant disabled (private) Claude Code plugins to this team here.",
                           }),
                         )}
-                        description={t("oldTeams.form.allowedSkillsHelp", { defaultValue: "Private skills keys on this team may see in the Claude Code marketplace." })}
+                        description={t("oldTeams.form.allowedSkillsHelp", {
+                          defaultValue: "Private skills keys on this team may see in the Claude Code marketplace.",
+                        })}
                       >
                         {({ value, onChange }) => (
                           <SkillSelector
                             onChange={onChange}
                             value={value}
                             accessToken={accessToken || ""}
-                            placeholder={t("oldTeams.form.allowedSkillsPlaceholder", { defaultValue: "Select skills (optional)" })}
+                            placeholder={t("oldTeams.form.allowedSkillsPlaceholder", {
+                              defaultValue: "Select skills (optional)",
+                            })}
                           />
                         )}
                       </FormField>
@@ -1492,7 +1665,11 @@ const Teams: React.FC<TeamProps> = ({ accessToken, userID, userRole, premiumUser
                     <CollapsibleContent className="px-4 pb-3">
                       <div className="mt-4">
                         <p className="mb-4 block text-sm text-muted-foreground">
-                          {i18n.t("teams.create-custom-aliases-for-models-that-can-be", { defaultValue: "Create custom aliases for models that can be used by team members in API calls. This allows you to create shortcuts for specific models." })}</p>
+                          {i18n.t("teams.create-custom-aliases-for-models-that-can-be", {
+                            defaultValue:
+                              "Create custom aliases for models that can be used by team members in API calls. This allows you to create shortcuts for specific models.",
+                          })}
+                        </p>
                         <ModelAliasManager
                           accessToken={accessToken || ""}
                           initialModelAliases={modelAliases}

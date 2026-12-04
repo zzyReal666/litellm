@@ -390,7 +390,9 @@
       "allRoles": "所有角色",
       "narrowDownMembers": "筛选成员",
       "noMatch": "没有符合搜索或筛选条件的成员",
-      "searchPlaceholder": "按名称、邮箱或用户 ID 搜索"
+      "searchPlaceholder": "按名称、邮箱或用户 ID 搜索",
+      "roleAdmin": "管理员",
+      "roleUser": "成员"
     },
     "modelAliasManager": {
       "bothRequired": "请同时提供别名名称和目标模型",
@@ -527,9 +529,9 @@
       "userIdLabel": "用户 ID",
       "searchByUserIdPlaceholder": "按用户 ID 搜索",
       "memberRoleLabel": "成员角色",
-      "roleAdminLabel": "admin",
+      "roleAdminLabel": "管理员",
       "roleAdminDescription": "管理员角色，可创建团队密钥、添加成员并管理设置。",
-      "roleUserLabel": "user",
+      "roleUserLabel": "成员",
       "roleUserDescription": "普通用户角色，可查看团队信息，但无法管理。",
       "adding": "添加中...",
       "addMember": "添加成员",
@@ -8999,7 +9001,8 @@
       "colTokens": "令牌数",
       "selectTeam": "选择一个团队以查看按用户统计的花费",
       "noSpend": "该时间范围内没有用户消费",
-      "noUser": "（无用户）"
+      "noUser": "（无用户）",
+      "csvFileName": "团队用户花费_{{start}}_{{end}}.csv"
     },
     "keyActivityPanel": {
       "loadingKeyDetails": "正在加载密钥详情...",
@@ -9855,7 +9858,7 @@
       "activeStatus": "活跃",
       "editMemberTitle": "编辑成员",
       "adminRole": "管理员",
-      "userRole": "用户",
+      "userRole": "成员",
       "teamMemberBudgetLabel": "团队成员预算（元）",
       "teamMemberBudgetTooltip": "此成员在该团队内可花费的最大人民币金额，独立于任何全局用户预算限制",
       "teamMemberBudgetPlaceholder": "此成员在该团队内的预算上限",
@@ -11886,7 +11889,8 @@
       "allProviderModels": "所有 {{provider}} 模型",
       "models": "模型",
       "selectModels": "选择模型",
-      "moreModels": "+{{count}} 个更多"
+      "moreModels": "+{{count}} 个更多",
+      "unavailable": "不可用"
     },
     "paginatedModelSelect": {
       "placeholder": "选择模型",
@@ -15603,7 +15607,8 @@
     "loading": "加载中…"
   },
   "validation": {
-    "rateLimitWholeNumber": "请输入非负整数，留空表示不限制"
+    "rateLimitWholeNumber": "请输入 0 到 1000000000 之间的整数，留空表示不限制",
+    "amountRange": "请输入 0 到 1000000000 之间的金额，最多六位小数，留空表示不限制"
   },
   "dataTable": {
     "sortOptionsFor": "{{column}} 的排序选项",
@@ -15646,6 +15651,14 @@
       "dailyWithModelsDescription": "按模型拆分的每日指标",
       "dailyWithUsersTitle": "按{{entity}}与用户逐日明细",
       "dailyWithUsersDescription": "每个{{entity}}的每日指标，并按密钥所有者拆分"
+    },
+    "fileNameTemplate": "{{entity}}用量{{exportType}}_{{from}}_{{to}}.{{format}}",
+    "fileNameAll": "全部",
+    "fileNameExportTypes": {
+      "daily": "明细",
+      "daily_with_keys": "按密钥明细",
+      "daily_with_models": "按模型明细",
+      "daily_with_users": "按用户明细"
     }
   },
   "passwordPolicy": {

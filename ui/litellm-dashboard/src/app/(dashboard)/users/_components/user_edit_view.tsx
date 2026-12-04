@@ -22,13 +22,19 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useZodForm } from "@/lib/forms/useZodForm";
-import { rateLimitField } from "@/lib/forms/rateLimitField";
+import {
+  boundedAmountInputField,
+  clampAmountText,
+  clampRateLimitText,
+  MAX_ALIAS_LENGTH,
+  MAX_LIMIT_DIGITS,
+  rateLimitField,
+} from "@/lib/forms/rateLimitField";
 import { roleDescription, roleLabel } from "@/utils/roleLabels";
 import { CircleHelp } from "lucide-react";
 
 const isBlank = (value: string | number | null | undefined): boolean =>
   value === null || value === undefined || String(value).trim() === "";
-
 
 interface UserEditViewProps {
   userData: any;
@@ -70,7 +76,6 @@ const isValidJsonObject = (raw: string | null | undefined): boolean => {
 };
 
 const MAX_EMAIL_LENGTH = 254;
-const MAX_ALIAS_LENGTH = 255;
 
 const userEditShape = {
   user_id: z.string().nullish(),
@@ -97,10 +102,7 @@ const userEditShape = {
   user_role: z.string().nullish(),
   models: z.array(z.string()),
   budget_duration: z.string().nullish(),
-  metadata: z
-    .string()
-    .nullish()
-    .refine(isValidJsonObject, { message: metadataValidationMessage() }),
+  metadata: z.string().nullish().refine(isValidJsonObject, { message: metadataValidationMessage() }),
   mcp_servers_and_groups: MCP_SELECTION_SHAPE.optional(),
   mcp_tool_permissions: z.record(z.string(), z.array(z.string())).optional(),
 };
@@ -110,10 +112,12 @@ const userEditSchema = (unlimitedBudget: boolean, t: TFunction) =>
     ...userEditShape,
     tpm_limit: rateLimitField(t),
     rpm_limit: rateLimitField(t),
-    max_budget: z
-      .union([z.string(), z.number()])
-      .nullish()
-      .refine((value) => unlimitedBudget || !isBlank(value), i18n.t("userEditView.budgetValidationMessage", { defaultValue: "Please enter a budget or select Unlimited Budget" })),
+    max_budget: boundedAmountInputField(t).refine(
+      (value) => unlimitedBudget || !isBlank(value),
+      i18n.t("userEditView.budgetValidationMessage", {
+        defaultValue: "Please enter a budget or select Unlimited Budget",
+      }),
+    ),
   });
 
 type UserEditFormInput = z.input<ReturnType<typeof userEditSchema>>;
@@ -172,8 +176,10 @@ const parseMetadata = (metadata: string | null | undefined): ParsedMetadata => {
   }
 };
 
-const changedLimit = (value: number | null | undefined, stored: number | null | undefined): number | null | undefined =>
-  value === (stored ?? null) ? undefined : value;
+const changedLimit = (
+  value: number | null | undefined,
+  stored: number | null | undefined,
+): number | null | undefined => (value === (stored ?? null) ? undefined : value);
 
 const labelWithHint = (label: string, hint: string): React.ReactNode => (
   <>
@@ -211,7 +217,7 @@ export function UserEditView({
     defaultValues: toFormValues(userData, objectPermission, isBulkEdit, canEditMcpPermissions),
   });
 
-  const revalidateField = (name: "tpm_limit" | "rpm_limit" | "user_alias") => {
+  const revalidateField = (name: "tpm_limit" | "rpm_limit" | "user_alias" | "max_budget") => {
     window.setTimeout(() => {
       void form.trigger(name);
     }, 0);
@@ -256,7 +262,10 @@ export function UserEditView({
 
   const modelOptions = [
     { label: i18n.t("userEditView.allProxyModels", { defaultValue: "All Proxy Models" }), value: "all-proxy-models" },
-    { label: i18n.t("userEditView.noDefaultModels", { defaultValue: "No Default Models" }), value: "no-default-models" },
+    {
+      label: i18n.t("userEditView.noDefaultModels", { defaultValue: "No Default Models" }),
+      value: "no-default-models",
+    },
     ...userModels.map((model) => ({ label: getModelDisplayName(model), value: model })),
   ];
 
@@ -271,13 +280,21 @@ export function UserEditView({
       <form onSubmit={form.handleSubmit(handleSubmit)}>
         <FieldGroup>
           {!isBulkEdit && (
-            <FormField control={form.control} name="user_id" label={i18n.t("userEditView.userIdLabel", { defaultValue: "User ID" })}>
+            <FormField
+              control={form.control}
+              name="user_id"
+              label={i18n.t("userEditView.userIdLabel", { defaultValue: "User ID" })}
+            >
               {({ ref, value, ...control }) => <Input {...control} ref={ref} value={value ?? ""} disabled />}
             </FormField>
           )}
 
           {!isBulkEdit && (
-            <FormField control={form.control} name="user_email" label={i18n.t("userEditView.emailLabel", { defaultValue: "Email" })}>
+            <FormField
+              control={form.control}
+              name="user_email"
+              label={i18n.t("userEditView.emailLabel", { defaultValue: "Email" })}
+            >
               {({ ref, value, ...control }) => <Input {...control} ref={ref} value={value ?? ""} />}
             </FormField>
           )}
@@ -364,7 +381,8 @@ export function UserEditView({
             name="max_budget"
             label={
               <>
-                {i18n.t("userEditView.max-budget-cny", { defaultValue: "Max Budget (CNY)" })}<label className="ml-3 inline-flex items-center gap-2 font-normal">
+                {i18n.t("userEditView.max-budget-cny", { defaultValue: "Max Budget (CNY)" })}
+                <label className="ml-3 inline-flex items-center gap-2 font-normal">
                   <Checkbox checked={unlimitedBudget} onCheckedChange={handleUnlimitedBudgetChange} />
                   {i18n.t("userEditView.unlimitedBudget", { defaultValue: "Unlimited Budget" })}
                 </label>
@@ -378,7 +396,11 @@ export function UserEditView({
                 type="number"
                 step={0.01}
                 value={value ?? ""}
-                onChange={(event) => onChange(event.target.value)}
+                maxLength={MAX_LIMIT_DIGITS}
+                onChange={(event) => {
+                  onChange(clampAmountText(event.target.value));
+                  revalidateField("max_budget");
+                }}
                 onWheel={(event) => event.currentTarget.blur()}
                 placeholder={i18n.t("shared.numericalInput.placeholder", { defaultValue: "Enter a numerical value" })}
                 disabled={unlimitedBudget}
@@ -386,8 +408,19 @@ export function UserEditView({
             )}
           </FormField>
 
-          <FormField control={form.control} name="budget_duration" label={i18n.t("userEditView.resetBudgetLabel", { defaultValue: "Reset Budget" })}>
-            {({ id, value, onChange }) => <BudgetDurationDropdown id={id} value={value} onChange={onChange} />}
+          <FormField
+            control={form.control}
+            name="budget_duration"
+            label={i18n.t("userEditView.resetBudgetLabel", { defaultValue: "Reset Budget" })}
+          >
+            {({ id, value, onChange }) => (
+              <BudgetDurationDropdown
+                id={id}
+                value={value}
+                onChange={onChange}
+                placeholder={i18n.t("defaultUserSettingsForm.budgetDuration.noReset", { defaultValue: "No reset" })}
+              />
+            )}
           </FormField>
 
           {!isBulkEdit && (
@@ -398,7 +431,8 @@ export function UserEditView({
                 label={labelWithHint(
                   i18n.t("userEditView.tpmLimitLabel", { defaultValue: "TPM Limit" }),
                   i18n.t("userEditView.tpmLimitTooltip", {
-                    defaultValue: "Applies across all keys owned by this user. Team and key limits still apply as ceilings.",
+                    defaultValue:
+                      "Applies across all keys owned by this user. Team and key limits still apply as ceilings.",
                   }),
                 )}
               >
@@ -409,9 +443,10 @@ export function UserEditView({
                     type="number"
                     min={0}
                     step={1}
+                    maxLength={MAX_LIMIT_DIGITS}
                     value={value ?? ""}
                     onChange={(event) => {
-                      onChange(event.target.value);
+                      onChange(clampRateLimitText(event.target.value));
                       revalidateField("tpm_limit");
                     }}
                     onWheel={(event) => event.currentTarget.blur()}
@@ -426,7 +461,8 @@ export function UserEditView({
                 label={labelWithHint(
                   i18n.t("userEditView.rpmLimitLabel", { defaultValue: "RPM Limit" }),
                   i18n.t("userEditView.rpmLimitTooltip", {
-                    defaultValue: "Applies across all keys owned by this user. Team and key limits still apply as ceilings.",
+                    defaultValue:
+                      "Applies across all keys owned by this user. Team and key limits still apply as ceilings.",
                   }),
                 )}
               >
@@ -437,9 +473,10 @@ export function UserEditView({
                     type="number"
                     min={0}
                     step={1}
+                    maxLength={MAX_LIMIT_DIGITS}
                     value={value ?? ""}
                     onChange={(event) => {
-                      onChange(event.target.value);
+                      onChange(clampRateLimitText(event.target.value));
                       revalidateField("rpm_limit");
                     }}
                     onWheel={(event) => event.currentTarget.blur()}
@@ -460,13 +497,26 @@ export function UserEditView({
               onChange={setModelMaxBudget}
               availableModels={userModels}
               usage={userData.user_info?.model_max_budget_usage}
-              hint={i18n.t("userEditView.modelMaxBudgetHint", { defaultValue: "Cap this user's spend on individual models, each with its own reset window. Applies across every key the user holds." })}
+              hint={i18n.t("userEditView.modelMaxBudgetHint", {
+                defaultValue:
+                  "Cap this user's spend on individual models, each with its own reset window. Applies across every key the user holds.",
+              })}
             />
           )}
 
-          <FormField control={form.control} name="metadata" label={i18n.t("userEditView.metadataLabel", { defaultValue: "Metadata" })}>
+          <FormField
+            control={form.control}
+            name="metadata"
+            label={i18n.t("userEditView.metadataLabel", { defaultValue: "Metadata" })}
+          >
             {({ ref, value, ...control }) => (
-              <Textarea {...control} ref={ref} value={value ?? ""} rows={4} placeholder={i18n.t("userEditView.metadataPlaceholder", { defaultValue: "Enter metadata as JSON" })} />
+              <Textarea
+                {...control}
+                ref={ref}
+                value={value ?? ""}
+                rows={4}
+                placeholder={i18n.t("userEditView.metadataPlaceholder", { defaultValue: "Enter metadata as JSON" })}
+              />
             )}
           </FormField>
 
@@ -488,7 +538,9 @@ export function UserEditView({
                     onChange={onChange}
                     value={value}
                     accessToken={accessToken || ""}
-                    placeholder={i18n.t("oldTeams.form.allowedMcpServersPlaceholder", { defaultValue: "Select MCP servers or access groups (optional)" })}
+                    placeholder={i18n.t("oldTeams.form.allowedMcpServersPlaceholder", {
+                      defaultValue: "Select MCP servers or access groups (optional)",
+                    })}
                   />
                 )}
               </FormField>

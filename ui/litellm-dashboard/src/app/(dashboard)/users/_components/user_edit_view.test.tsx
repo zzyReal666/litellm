@@ -612,11 +612,10 @@ describe("UserEditView", () => {
       fireEvent.submit(form);
 
       expect(
-        await screen.findByText("Enter a non-negative whole number, or leave empty for unlimited"),
+        await screen.findByText("Enter a whole number from 0 to 1000000000, or leave empty for unlimited"),
       ).toBeInTheDocument();
       expect(onSubmit).not.toHaveBeenCalled();
     });
-
 
     it("shows the rate-limit validation message in Chinese", async () => {
       await i18n.changeLanguage("zh-CN");
@@ -633,7 +632,7 @@ describe("UserEditView", () => {
       }
       fireEvent.submit(form);
 
-      expect(await screen.findByText("请输入非负整数，留空表示不限制")).toBeInTheDocument();
+      expect(await screen.findByText("请输入 0 到 1000000000 之间的整数，留空表示不限制")).toBeInTheDocument();
       expect(onSubmit).not.toHaveBeenCalled();
     });
 
@@ -644,14 +643,89 @@ describe("UserEditView", () => {
         target: { value: "111111111111111111111111111111" },
       });
 
-      expect(await screen.findByText("Enter a non-negative whole number, or leave empty for unlimited")).toBeInTheDocument();
+      expect(
+        await screen.findByText("Enter a whole number from 0 to 1000000000, or leave empty for unlimited"),
+      ).toBeInTheDocument();
     });
 
     it("caps the user alias input at the stored maximum length", async () => {
       renderWithProviders(<UserEditView {...defaultProps} userData={userDataWithRateLimits()} onSubmit={vi.fn()} />);
 
       const aliasInput = await screen.findByRole("textbox", { name: /user alias/i });
-      expect(aliasInput).toHaveAttribute("maxlength", "255");
+      expect(aliasInput).toHaveAttribute("maxlength", "64");
+    });
+
+    it("shows the rate-limit error as soon as an eleventh digit is entered", async () => {
+      const onSubmit = vi.fn();
+      renderWithProviders(<UserEditView {...defaultProps} userData={userDataWithRateLimits()} onSubmit={onSubmit} />);
+
+      const tpm = await screen.findByRole("spinbutton", { name: /tpm limit/i });
+      expect(tpm).toHaveAttribute("maxlength", "10");
+      fireEvent.change(tpm, { target: { value: "11111111111" } });
+
+      expect(
+        await screen.findByText("Enter a whole number from 0 to 1000000000, or leave empty for unlimited"),
+      ).toBeInTheDocument();
+      expect(onSubmit).not.toHaveBeenCalled();
+    });
+
+    it("rejects a budget above the amount cap while typing, before saving", async () => {
+      const onSubmit = vi.fn();
+      renderWithProviders(<UserEditView {...defaultProps} onSubmit={onSubmit} />);
+
+      const budget = await screen.findByRole("spinbutton", { name: /max budget/i });
+      expect(budget).toHaveAttribute("maxlength", "10");
+      fireEvent.change(budget, { target: { value: "11111111111" } });
+
+      expect(
+        await screen.findByText(
+          "Enter an amount from 0 to 1000000000 with at most six decimals, or leave empty for unlimited",
+        ),
+      ).toBeInTheDocument();
+      expect(onSubmit).not.toHaveBeenCalled();
+    });
+
+    it("keeps at most six decimals while typing a budget", async () => {
+      renderWithProviders(<UserEditView {...defaultProps} onSubmit={vi.fn()} />);
+
+      const budget = await screen.findByRole("spinbutton", { name: /max budget/i });
+      fireEvent.change(budget, { target: { value: "0.0000001" } });
+
+      expect(budget).toHaveValue(0);
+      expect(
+        screen.queryByText(
+          "Enter an amount from 0 to 1000000000 with at most six decimals, or leave empty for unlimited",
+        ),
+      ).not.toBeInTheDocument();
+    });
+
+    it("accepts a sub-cent budget such as 0.001", async () => {
+      const onSubmit = vi.fn();
+      renderWithProviders(<UserEditView {...defaultProps} onSubmit={onSubmit} />);
+
+      fireEvent.change(await screen.findByRole("spinbutton", { name: /max budget/i }), {
+        target: { value: "0.001" },
+      });
+      await userEvent.click(screen.getByRole("button", { name: /save changes/i }));
+
+      expect(
+        screen.queryByText(
+          "Enter an amount from 0 to 1000000000 with at most six decimals, or leave empty for unlimited",
+        ),
+      ).not.toBeInTheDocument();
+    });
+
+    it("rejects a user alias longer than 64 characters on save", async () => {
+      const onSubmit = vi.fn();
+      renderWithProviders(<UserEditView {...defaultProps} userData={userDataWithRateLimits()} onSubmit={onSubmit} />);
+
+      const aliasInput = await screen.findByRole("textbox", { name: /user alias/i });
+      expect(aliasInput).toHaveAttribute("maxlength", "64");
+      fireEvent.change(aliasInput, { target: { value: "x".repeat(65) } });
+      await userEvent.click(screen.getByRole("button", { name: /save changes/i }));
+
+      expect(await screen.findByText("User alias must be 64 characters or fewer")).toBeInTheDocument();
+      expect(onSubmit).not.toHaveBeenCalled();
     });
 
     it("hides both rate-limit inputs in bulk edit mode", async () => {

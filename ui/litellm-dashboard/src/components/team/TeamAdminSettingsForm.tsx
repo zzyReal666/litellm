@@ -1,8 +1,14 @@
 "use client";
 
 import { Save } from "lucide-react";
+import type { ChangeEvent } from "react";
 import i18n from "@/lib/i18n";
-import { rateLimitField, rateLimitInputField } from "@/lib/forms/rateLimitField";
+import {
+  boundedAmountField,
+  MAX_AMOUNT_DECIMALS,
+  MAX_LIMIT_DIGITS,
+  rateLimitInputField,
+} from "@/lib/forms/rateLimitField";
 import { useWatch } from "react-hook-form";
 import { z } from "zod";
 
@@ -22,16 +28,21 @@ import {
   type TeamAdminSettingsValues,
 } from "./teamAdminEditAccess";
 
-const numericInputSchema = z.union([z.string(), z.number()]).nullish();
 const rateLimitInput = () => rateLimitInputField(i18n);
 
 const teamAdminSettingsSchema = z.object({
   tpm_limit: rateLimitInput(),
   rpm_limit: rateLimitInput(),
-  max_budget: numericInputSchema,
+  max_budget: boundedAmountField(i18n),
 });
 
 const INPUT_STEP: Readonly<Record<TeamAdminSettingsField, number>> = { tpm_limit: 1, rpm_limit: 1, max_budget: 0.01 };
+
+const INPUT_MAX_LENGTH: Readonly<Record<TeamAdminSettingsField, number | undefined>> = {
+  tpm_limit: MAX_LIMIT_DIGITS,
+  rpm_limit: MAX_LIMIT_DIGITS,
+  max_budget: MAX_LIMIT_DIGITS,
+};
 
 interface TeamAdminSettingsFormProps {
   initialValues: TeamAdminSettingsValues;
@@ -53,15 +64,36 @@ export default function TeamAdminSettingsForm({
   const hasChanges = Object.keys(teamAdminSettingsChanges(draft, initialValues, editableFields)).length > 0;
   const submit = form.handleSubmit((values) => onSave(teamAdminSettingsChanges(values, initialValues, editableFields)));
 
+  const revalidateField = (name: TeamAdminSettingsField) => {
+    window.setTimeout(() => {
+      void form.trigger(name);
+    }, 0);
+  };
+
   return (
     <form onSubmit={(event) => void submit(event)}>
       <FieldGroup>
         <p className="text-sm text-muted-foreground">
-          {i18n.t("teamAdminSettingsForm.a-proxy-admin-chose-which-settings-team-admi", { defaultValue: "A proxy admin chose which settings team admins can change. Ask a proxy admin to change anything else." })}</p>
+          {i18n.t("teamAdminSettingsForm.a-proxy-admin-chose-which-settings-team-admi", {
+            defaultValue:
+              "A proxy admin chose which settings team admins can change. Ask a proxy admin to change anything else.",
+          })}
+        </p>
         {TEAM_ADMIN_SETTINGS_FIELDS.filter((name) => editableFields.has(name)).map((name) => (
           <FormField key={name} control={form.control} name={name} label={teamAdminFieldLabel(name)}>
-            {({ ref, value, ...field }) => (
-              <NumericalInput {...field} ref={ref} value={value ?? ""} step={INPUT_STEP[name]} />
+            {({ ref, value, onChange, ...field }) => (
+              <NumericalInput
+                {...field}
+                ref={ref}
+                value={value ?? ""}
+                step={INPUT_STEP[name]}
+                maxLength={INPUT_MAX_LENGTH[name]}
+                maxDecimals={name === "max_budget" ? MAX_AMOUNT_DECIMALS : undefined}
+                onChange={(event: ChangeEvent<HTMLInputElement>) => {
+                  onChange(event);
+                  revalidateField(name);
+                }}
+              />
             )}
           </FormField>
         ))}
@@ -73,7 +105,8 @@ export default function TeamAdminSettingsForm({
         </Button>
         <Button type="submit" disabled={isSaving || !hasChanges}>
           {isSaving ? <UiLoadingSpinner className="size-4" /> : <Save className="size-4" />}
-          {i18n.t("teamAdminSettingsForm.save-changes", { defaultValue: "Save Changes" })}</Button>
+          {i18n.t("teamAdminSettingsForm.save-changes", { defaultValue: "Save Changes" })}
+        </Button>
       </div>
     </form>
   );

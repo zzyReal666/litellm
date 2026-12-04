@@ -4,6 +4,7 @@ import React from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import type { Member } from "@/components/networking";
+import i18n from "@/lib/i18n";
 
 import { renderWithProviders } from "../../../tests/test-utils";
 import MemberTable, { MemberTableColumn, memberRoleOptions } from "./MemberTable";
@@ -167,7 +168,7 @@ describe("MemberTable role filter", () => {
 
     await user.click(screen.getByTestId("datatable-filters-trigger"));
     await user.click(screen.getByTestId("filter-role"));
-    await user.click(await screen.findByRole("option", { name: "admin" }));
+    await user.click(await screen.findByRole("option", { name: /^admin$/i }));
     await user.click(screen.getByTestId("filter-drawer-apply"));
 
     await waitFor(() => expect(rowIds()).toEqual(["u-amy"]));
@@ -228,5 +229,40 @@ describe("MemberTable numeric columns", () => {
     expect(screen.getByRole("cell", { name: "$1.50" })).toHaveClass("text-right", "tabular-nums");
     expect(screen.getByRole("columnheader", { name: "Joined" })).not.toHaveClass("text-right");
     expect(screen.getByRole("cell", { name: "Aug 1" })).not.toHaveClass("text-right");
+  });
+});
+
+describe("MemberTable localization", () => {
+  afterEach(async () => {
+    await i18n.changeLanguage("en");
+  });
+
+  it("shows role labels in English by default", () => {
+    renderTable();
+
+    expect(within(screen.getByRole("row", { name: /amy@example\.com/ })).getByText("Admin")).toBeInTheDocument();
+    expect(within(screen.getByRole("row", { name: /zed@example\.com/ })).getByText("User")).toBeInTheDocument();
+  });
+
+  it("localizes the member count and role labels in Chinese", async () => {
+    await i18n.changeLanguage("zh-CN");
+    renderTable();
+
+    expect(screen.getByText("4 位成员")).toBeInTheDocument();
+    expect(within(screen.getByRole("row", { name: /amy@example\.com/ })).getByText("管理员")).toBeInTheDocument();
+    expect(within(screen.getByRole("row", { name: /zed@example\.com/ })).getByText("成员")).toBeInTheDocument();
+    expect(screen.queryByText("Admin")).not.toBeInTheDocument();
+  });
+
+  it("localizes the role filter options in Chinese", async () => {
+    const user = userEvent.setup();
+    await i18n.changeLanguage("zh-CN");
+    renderTable({ roleColumnTitle: "团队角色" });
+
+    await user.click(screen.getByTestId("datatable-filters-trigger"));
+    await user.click(screen.getByTestId("filter-role"));
+
+    expect(await screen.findByRole("option", { name: "管理员" })).toBeInTheDocument();
+    expect(screen.getByRole("option", { name: "成员" })).toBeInTheDocument();
   });
 });

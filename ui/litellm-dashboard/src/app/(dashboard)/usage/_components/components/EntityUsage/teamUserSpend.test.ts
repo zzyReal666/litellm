@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import i18n from "@/lib/i18n";
 import type { TeamUserSpendResponse } from "@/components/networking";
 
 import {
@@ -87,7 +88,13 @@ describe("teamUserSpend", () => {
     expect(csv).toContain("'=HYPERLINK(1)");
   });
 
-  it("names the file after the exported range", () => {
+  it("names the file after the exported range in the UI language", async () => {
     expect(teamUserSpendCsvFileName(response)).toBe("team_user_spend_2026-09-01_to_2026-09-04.csv");
+    await i18n.changeLanguage("zh-CN");
+    try {
+      expect(teamUserSpendCsvFileName(response)).toBe("团队用户花费_2026-09-01_2026-09-04.csv");
+    } finally {
+      await i18n.changeLanguage("en");
+    }
   });
 });

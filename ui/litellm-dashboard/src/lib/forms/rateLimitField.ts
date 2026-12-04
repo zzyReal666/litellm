@@ -1,6 +1,10 @@
 import { z } from "zod";
 
-export const MAX_RATE_LIMIT: number = Number.MAX_SAFE_INTEGER;
+export const MAX_RATE_LIMIT: number = 1_000_000_000;
+export const MAX_AMOUNT: number = 1_000_000_000;
+export const MAX_LIMIT_DIGITS: number = 10;
+export const MAX_AMOUNT_DECIMALS: number = 6;
+export const MAX_ALIAS_LENGTH: number = 64;
 
 type TranslateOptions = { readonly defaultValue?: string; readonly max?: number };
 type Translate = (key: string, options?: TranslateOptions) => string;
@@ -9,40 +13,90 @@ type TranslateSource = Translate | { readonly t: Translate };
 const toTranslate = (source: TranslateSource): Translate =>
   typeof source === "function" ? source : (key, options) => source.t(key, options);
 
-const messageFor = (source: TranslateSource): string =>
+const rateLimitMessage = (source: TranslateSource): string =>
   toTranslate(source)("validation.rateLimitWholeNumber", {
-    defaultValue: "Enter a non-negative whole number no greater than {{max}}",
+    defaultValue: "Enter a whole number from 0 to {{max}}",
     max: MAX_RATE_LIMIT,
   });
 
-const isBlank = (value: unknown): boolean =>
-  value === null || value === undefined || String(value).trim() === "";
+const amountMessage = (source: TranslateSource): string =>
+  toTranslate(source)("validation.amountRange", {
+    defaultValue: "Enter an amount from 0 to {{max}} with at most six decimals",
+    max: MAX_AMOUNT,
+  });
+
+const isBlank = (value: unknown): boolean => value === null || value === undefined || String(value).trim() === "";
+
+const integerDigitsOf = (value: string): number => (value.split(".")[0] ?? "").replace(/[^0-9]/g, "").length;
+
+const decimalDigitsOf = (value: string): number => {
+  const [, decimals] = value.split(".");
+  return decimals === undefined ? 0 : decimals.replace(/[^0-9]/g, "").length;
+};
+
+// Keeps what the user typed inside the field itself: a native number input
+// ignores maxLength, so an over-long limit has to be rejected at the edge.
+// Malformed input is left untouched so the validator can report it instead of
+// silently rewriting the number the user meant to enter.
+const INTEGER_ONLY = /^\d*$/;
+const AMOUNT_SHAPE = /^\d*(\.\d*)?$/;
+
+export const clampRateLimitText = (value: string): string =>
+  INTEGER_ONLY.test(value) ? value.slice(0, MAX_LIMIT_DIGITS) : value;
+
+export const clampAmountText = (value: string): string => {
+  if (!AMOUNT_SHAPE.test(value)) {
+    return value;
+  }
+  const [integerPartRaw, decimalsRaw] = value.split(".");
+  const integerPart = (integerPartRaw ?? "").slice(0, MAX_LIMIT_DIGITS);
+  if (decimalsRaw === undefined) {
+    return integerPart;
+  }
+  const decimals = decimalsRaw.slice(0, MAX_AMOUNT_DECIMALS);
+  return decimals.length > 0 ? `${integerPart}.${decimals}` : integerPart;
+};
 
 export const isValidRateLimitValue = (value: unknown): boolean => {
   if (isBlank(value)) {
     return true;
   }
-  const numeric = Number(value);
+  const text = String(value).trim();
+  if (integerDigitsOf(text) > MAX_LIMIT_DIGITS || decimalDigitsOf(text) > 0) {
+    return false;
+  }
+  const numeric = Number(text);
   return Number.isFinite(numeric) && Number.isInteger(numeric) && numeric >= 0 && numeric <= MAX_RATE_LIMIT;
 };
 
+export const isValidAmountValue = (value: unknown): boolean => {
+  if (isBlank(value)) {
+    return true;
+  }
+  const text = String(value).trim();
+  if (!/^\d+(\.\d{1,6})?$/.test(text)) {
+    return false;
+  }
+  if (integerDigitsOf(text) > MAX_LIMIT_DIGITS) {
+    return false;
+  }
+  const numeric = Number(text);
+  return Number.isFinite(numeric) && numeric >= 0 && numeric <= MAX_AMOUNT;
+};
+
 export const rateLimitField = (source: TranslateSource) => {
-  const message = messageFor(source);
+  const message = rateLimitMessage(source);
   return z
     .union([z.string(), z.number()])
     .nullish()
-    .transform((value) =>
-      value === undefined
-        ? undefined
-        : value === null || isBlank(value)
-          ? null
-          : Number(value),
-    )
-    .pipe(z.number({ error: message }).int(message).nonnegative(message).max(MAX_RATE_LIMIT, message).nullable().optional());
+    .transform((value) => (value === undefined ? undefined : value === null || isBlank(value) ? null : Number(value)))
+    .pipe(
+      z.number({ error: message }).int(message).nonnegative(message).max(MAX_RATE_LIMIT, message).nullable().optional(),
+    );
 };
 
 export const rateLimitInputField = (source: TranslateSource) => {
-  const message = messageFor(source);
+  const message = rateLimitMessage(source);
   return z
     .union([z.string(), z.number()])
     .nullish()
@@ -50,36 +104,36 @@ export const rateLimitInputField = (source: TranslateSource) => {
 };
 
 export const boundedAmountField = (source: TranslateSource) => {
-  const message = messageFor(source);
+  const message = amountMessage(source);
   return z
     .union([z.string(), z.number()])
     .nullish()
-    .transform((value) =>
-      value === undefined
-        ? undefined
-        : value === null || isBlank(value)
-          ? null
-          : Number(value),
-    )
-    .pipe(z.number({ error: message }).nonnegative(message).max(MAX_RATE_LIMIT, message).nullable().optional());
-};
-
-export const boundedAmountInputField = (source: TranslateSource) => {
-  const message = messageFor(source);
-  return z
-    .union([z.string(), z.number()])
-    .nullish()
-    .refine(
-      (value) => {
-        if (isBlank(value)) {
-          return true;
-        }
-        const numeric = Number(value);
-        return Number.isFinite(numeric) && numeric >= 0 && numeric <= MAX_RATE_LIMIT;
-      },
-      { message },
+    .transform((value) => (value === undefined ? undefined : value === null || isBlank(value) ? null : Number(value)))
+    .pipe(
+      z
+        .number({ error: message })
+        .nonnegative(message)
+        .max(MAX_AMOUNT, message)
+        .refine((value) => Number.isFinite(value) && /^\d+(\.\d{1,6})?$/.test(String(value)), { message })
+        .nullable()
+        .optional(),
     );
 };
 
-export const rateLimitValidator = (source: TranslateSource) => (value: unknown): true | string =>
-  isValidRateLimitValue(value) ? true : messageFor(source);
+export const boundedAmountInputField = (source: TranslateSource) => {
+  const message = amountMessage(source);
+  return z
+    .union([z.string(), z.number()])
+    .nullish()
+    .refine((value) => isValidAmountValue(value), { message });
+};
+
+export const rateLimitValidator =
+  (source: TranslateSource) =>
+  (value: unknown): true | string =>
+    isValidRateLimitValue(value) ? true : rateLimitMessage(source);
+
+export const amountValidator =
+  (source: TranslateSource) =>
+  (value: unknown): true | string =>
+    isValidAmountValue(value) ? true : amountMessage(source);

@@ -12,6 +12,7 @@ export interface MemberAdditionalField {
   step?: number;
   min?: number;
   placeholder?: string;
+  validation?: "rateLimit" | "amount";
 }
 
 export interface MemberFieldsConfig {

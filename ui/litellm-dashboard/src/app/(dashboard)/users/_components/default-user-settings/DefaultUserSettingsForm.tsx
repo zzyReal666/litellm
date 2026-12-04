@@ -8,7 +8,8 @@ import { useTranslation } from "react-i18next";
 import { roleDescription, roleLabel } from "@/utils/roleLabels";
 
 import { useInfiniteTeams, useTeams } from "@/app/(dashboard)/hooks/teams/useTeams";
-import { ModelSelect, MODEL_SENTINEL_OPTIONS } from "@/components/ModelSelect/ModelSelect";
+import { ModelSelect } from "@/components/ModelSelect/ModelSelect";
+import { clampAmountText, MAX_LIMIT_DIGITS } from "@/lib/forms/rateLimitField";
 import { toast } from "@/lib/toast";
 import { PaginatedSearchSelect } from "@/components/shared/PaginatedSearchSelect";
 import { FieldGroup } from "@/components/ui/field";
@@ -45,9 +46,10 @@ const TEAM_ROLE_OPTIONS = [
   { value: "admin", labelKey: "defaultUserSettings.displayValues.adminRoleOption", label: "Admin" },
 ] as const;
 
-const MODEL_SENTINEL_LABELS: ReadonlyMap<string, string> = new Map(
-  MODEL_SENTINEL_OPTIONS.map(({ value, label }) => [value, label]),
-);
+const MODEL_SENTINEL_LABEL_KEYS: ReadonlyMap<string, { key: string; label: string }> = new Map([
+  ["all-proxy-models", { key: "modelSelect.modelSelect.allProxyModels", label: "All Proxy Models" }],
+  ["no-default-models", { key: "modelSelect.modelSelect.noDefaultModels", label: "No Default Models" }],
+]);
 
 const TEAMS_PAGE_SIZE = 50;
 
@@ -162,9 +164,12 @@ const TeamsField = ({ control }: { control: SettingsControl }) => {
                 <Input
                   {...budgetField}
                   ref={ref}
+                  value={budgetField.value ?? ""}
                   type="number"
                   step="any"
                   min={0}
+                  maxLength={MAX_LIMIT_DIGITS}
+                  onChange={(event) => budgetField.onChange(clampAmountText(event.target.value))}
                   placeholder={t("defaultUserSettings.teamEntry.maxBudgetPlaceholder", { defaultValue: "Optional" })}
                 />
               )}
@@ -178,9 +183,9 @@ const TeamsField = ({ control }: { control: SettingsControl }) => {
               {({ id, value, onChange, "aria-invalid": ariaInvalid, "aria-describedby": ariaDescribedBy }) => (
                 <Select
                   items={TEAM_ROLE_OPTIONS.map((option) => ({
-                value: option.value,
-                label: t(option.labelKey, { defaultValue: option.label }),
-              }))}
+                    value: option.value,
+                    label: t(option.labelKey, { defaultValue: option.label }),
+                  }))}
                   value={value}
                   onValueChange={(selected) => onChange(selected ?? "user")}
                 >
@@ -249,7 +254,12 @@ const SettingsView = ({ values, roleOptions, teamNames }: SettingsViewProps) => 
       <ViewRow label={t("defaultUserSettingsForm.modelsField.label", { defaultValue: "Default Models" })}>
         {values.models.length === 0
           ? notSet
-          : values.models.map((model) => MODEL_SENTINEL_LABELS.get(model) ?? model).join(", ")}
+          : values.models
+              .map((model) => {
+                const entry = MODEL_SENTINEL_LABEL_KEYS.get(model);
+                return entry === undefined ? model : t(entry.key, { defaultValue: entry.label });
+              })
+              .join(", ")}
       </ViewRow>
       <div>
         <p className="text-sm font-medium">
@@ -266,7 +276,9 @@ const SettingsView = ({ values, roleOptions, teamNames }: SettingsViewProps) => 
               {team.max_budget_in_team !== "" && (
                 <> · {t("defaultUserSettingsForm.displayValues.teamMaxBudget", { budget: team.max_budget_in_team })}</>
               )}
-              <> ·{" "}
+              <>
+                {" "}
+                ·{" "}
                 {team.user_role === "admin"
                   ? t("defaultUserSettings.displayValues.adminRoleOption", { defaultValue: "Admin" })
                   : t("defaultUserSettings.displayValues.userRoleOption", { defaultValue: "User" })}
@@ -298,7 +310,7 @@ const SettingsForm = ({ initialValues, roleOptions, updateSettings, onCancel, on
     [t],
   );
   const queryClient = useQueryClient();
-  const form = useZodForm(defaultUserSettingsSchema, { defaultValues: initialValues });
+  const form = useZodForm(defaultUserSettingsSchema, { defaultValues: initialValues, mode: "onChange" });
   const { isDirty } = form.formState;
 
   const mutation = useMutation({
@@ -367,7 +379,18 @@ const SettingsForm = ({ initialValues, roleOptions, updateSettings, onCancel, on
             defaultValue: "Default maximum budget for new users",
           })}
         >
-          {({ ref, ...field }) => <Input {...field} ref={ref} type="number" step="any" min={0} />}
+          {({ ref, ...field }) => (
+            <Input
+              {...field}
+              ref={ref}
+              value={field.value ?? ""}
+              type="number"
+              step="any"
+              min={0}
+              maxLength={MAX_LIMIT_DIGITS}
+              onChange={(event) => field.onChange(clampAmountText(event.target.value))}
+            />
+          )}
         </FormField>
 
         <FormField

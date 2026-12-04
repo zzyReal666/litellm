@@ -1155,6 +1155,52 @@ describe("Teams - which fields reach the create payload depends on the open sect
 
   const toggleAdditionalSettings = () => fireEvent.click(screen.getByText("Additional Settings"));
 
+  it("caps the team limit inputs at ten digits and validates the TPM limit while typing", async () => {
+    await openCreateModal();
+
+    const tpm = screen.getByLabelText("Tokens per minute Limit (TPM)");
+    const rpm = screen.getByLabelText("Requests per minute Limit (RPM)");
+    const tpd = screen.getByLabelText("Tokens per day Limit (TPD)");
+    fireEvent.change(tpm, { target: { value: "11111111111" } });
+    fireEvent.change(rpm, { target: { value: "22222222222" } });
+    fireEvent.change(tpd, { target: { value: "33333333333" } });
+
+    expect(tpm).toHaveValue(1111111111);
+    expect(rpm).toHaveValue(2222222222);
+    expect(tpd).toHaveValue(3333333333);
+    expect(await screen.findAllByText(/Enter a whole number from 0 to 1000000000/)).toHaveLength(3);
+  });
+
+  it("shows the amount range error for an over-limit max budget while still typing", async () => {
+    await openCreateModal();
+
+    fireEvent.change(screen.getByLabelText("Max Budget (CNY)"), { target: { value: "1000000001" } });
+
+    expect(await screen.findByText(/Enter an amount from 0 to 1000000000/)).toBeInTheDocument();
+  });
+
+  it("refuses to create a team while a numeric limit is invalid", async () => {
+    await openCreateModal();
+    fireEvent.change(screen.getByLabelText(/team name/i), { target: { value: "Invalid Limit Team" } });
+    fireEvent.change(screen.getByLabelText("Tokens per minute Limit (TPM)"), { target: { value: "2000000000" } });
+
+    const buttons = screen.getAllByRole("button", { name: /create team/i });
+    fireEvent.click(buttons[buttons.length - 1]);
+
+    expect(await screen.findByText(/Enter a whole number from 0 to 1000000000/)).toBeInTheDocument();
+    expect(teamCreateCall).not.toHaveBeenCalled();
+  });
+
+  it("accepts 1000000000 as the inclusive TPM upper bound", async () => {
+    await openCreateModal();
+    fireEvent.change(screen.getByLabelText(/team name/i), { target: { value: "Upper Bound Team" } });
+    fireEvent.change(screen.getByLabelText("Tokens per minute Limit (TPM)"), { target: { value: "1000000000" } });
+
+    const payload = await submit();
+
+    expect(payload.tpm_limit).toBe("1000000000");
+  });
+
   it("sends only the always-visible fields when every section is left closed", async () => {
     await openCreateModal();
     fireEvent.change(screen.getByLabelText(/team name/i), { target: { value: "Closed Sections Team" } });

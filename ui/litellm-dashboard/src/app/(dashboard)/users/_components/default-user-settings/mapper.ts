@@ -59,7 +59,8 @@ const DEFAULT_USER_ROLES = ["internal_user", "internal_user_viewer", "proxy_admi
 const asDefaultUserRole = (raw: string): DefaultInternalUserParams["user_role"] =>
   DEFAULT_USER_ROLES.find((role) => role === raw) ?? null;
 
-const numberOrNull = (raw: string): number | null => (raw.trim() === "" ? null : Number(raw));
+const numberOrNull = (raw: string | number | null | undefined): number | null =>
+  raw === null || raw === undefined || String(raw).trim() === "" ? null : Number(raw);
 
 const textOrNull = (raw: string): string | null => (raw.trim() === "" ? null : raw);
 

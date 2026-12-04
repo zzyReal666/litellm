@@ -51,6 +51,16 @@ export const memberRowId = (member: Member): string => member.user_id ?? member.
 export const memberRoleOptions = (members: readonly Member[]): string[] =>
   Array.from(new Set(members.map((member) => member.role).filter((role) => role !== ""))).sort();
 
+const ROLE_LABELS: ReadonlyMap<string, { readonly key: string; readonly defaultValue: string }> = new Map([
+  ["admin", { key: "commonComponents.memberTable.roleAdmin", defaultValue: "Admin" }],
+  ["user", { key: "commonComponents.memberTable.roleUser", defaultValue: "User" }],
+]);
+
+export const memberRoleLabel = (t: TFunction, role: string): string => {
+  const label = ROLE_LABELS.get(role.toLowerCase());
+  return label === undefined ? role : t(label.key, { defaultValue: label.defaultValue });
+};
+
 const isAdminRole = (role: string): boolean => {
   const normalized = role.toLowerCase();
   return normalized === "admin" || normalized === "org_admin";
@@ -186,7 +196,7 @@ const buildColumns = ({
     cell: ({ row }) => (
       <span className="inline-flex items-center gap-2">
         {isAdminRole(row.original.role) ? <Crown className="size-3.5" /> : <User className="size-3.5" />}
-        <span className="capitalize">{row.original.role || "-"}</span>
+        <span className="capitalize">{row.original.role ? memberRoleLabel(t, row.original.role) : "-"}</span>
       </span>
     ),
   },
@@ -264,7 +274,11 @@ export default function MemberTable({
       labelKey: "commonComponents.memberTable.allRoles",
       label: "All Roles",
     },
-    ...memberRoleOptions(members).map((role) => ({ value: role, labelKey: role, label: role })),
+    ...memberRoleOptions(members).map((role) => ({
+      value: role,
+      labelKey: role,
+      label: memberRoleLabel(t, role),
+    })),
   ];
 
   const isNarrowed = globalFilter !== "" || columnFilters.length > 0;
@@ -272,7 +286,10 @@ export default function MemberTable({
   return (
     <div className="flex w-full flex-col gap-2">
       <span className="inline-flex text-sm text-foreground">
-        {members.length} Member{members.length !== 1 ? "s" : ""}
+        {t("commonComponents.memberTable.memberCount", {
+          count: members.length,
+          defaultValue: members.length === 1 ? "{{count}} Member" : "{{count}} Members",
+        })}
       </span>
       <DataTable
         data={members}

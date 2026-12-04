@@ -91,7 +91,7 @@ const UsageTab: React.FC<UsageTabProps> = ({ accessToken, activity }) => {
   const savingsSubtitle = [
     accumulation === "cumulative"
       ? t("costOptimization.usageTab.runningTotalSaved", { defaultValue: "Running total saved" })
-      : `Saved ${intervalLabel.toLowerCase()}`,
+      : t("costOptimization.usageTab.savedPerDay", { defaultValue: "Saved per day" }),
     rangeLabel && `${rangeLabel} (UTC)`,
   ]
     .filter(Boolean)

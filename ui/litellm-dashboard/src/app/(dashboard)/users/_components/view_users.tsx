@@ -11,12 +11,7 @@ import { CreateUserButton } from "@/components/CreateUserButton";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import {
-  getPossibleUserRoles,
-  getProxyBaseUrl,
-  invitationCreateCall,
-  userListCall,
-} from "@/components/networking";
+import { getPossibleUserRoles, getProxyBaseUrl, invitationCreateCall, userListCall } from "@/components/networking";
 import OnboardingModal, { InvitationLink } from "@/components/onboarding_link";
 
 import { DEBOUNCE_WAIT_MS } from "@/utils/debounceConstants";
@@ -301,6 +296,9 @@ const ViewUserDashboard: React.FC<ViewUserDashboardProps> = ({
         possibleUIRoles={possibleUIRoles}
         initialTab={openInEditMode ? 1 : 0}
         startInEditMode={openInEditMode}
+        onUserUpdated={() => {
+          void queryClient.invalidateQueries({ queryKey: ["userList"] });
+        }}
       />
     );
   }
@@ -446,7 +444,8 @@ const ViewUserDashboard: React.FC<ViewUserDashboardProps> = ({
           {
             label: t("viewUsers.deleteModal.labelGlobalProxyRole", { defaultValue: "Global Proxy Role" }),
             value:
-              (userToDelete?.user_role && roleLabel(userToDelete.user_role, possibleUIRoles?.[userToDelete.user_role]?.ui_label)) ||
+              (userToDelete?.user_role &&
+                roleLabel(userToDelete.user_role, possibleUIRoles?.[userToDelete.user_role]?.ui_label)) ||
               userToDelete?.user_role ||
               "-",
           },

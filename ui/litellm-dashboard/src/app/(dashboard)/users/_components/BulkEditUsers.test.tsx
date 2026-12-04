@@ -1,6 +1,6 @@
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { renderWithProviders, screen, waitFor } from "../../../../../tests/test-utils";
+import { renderWithProviders, screen, testQueryClient, waitFor } from "../../../../../tests/test-utils";
 import BulkEditUserModal from "./BulkEditUsers";
 import { userBulkUpdateUserCall, teamBulkMemberAddCall } from "@/components/networking";
 import { toast } from "@/lib/toast";
@@ -277,6 +277,19 @@ describe("BulkEditUserModal", () => {
     await waitFor(() => {
       expect(toast.fromError).toHaveBeenCalledWith("Failed to perform bulk operations");
     });
+  });
+
+  it("invalidates the cached user list after a successful update", async () => {
+    const user = userEvent.setup();
+    const invalidate = vi.spyOn(testQueryClient, "invalidateQueries");
+    renderWithProviders(<BulkEditUserModal {...defaultProps} />);
+
+    await user.click(screen.getByRole("button", { name: "Submit" }));
+
+    await waitFor(() => {
+      expect(invalidate).toHaveBeenCalledWith({ queryKey: ["userList"] });
+    });
+    invalidate.mockRestore();
   });
 
   it("should call onSuccess and onCancel after successful update", async () => {

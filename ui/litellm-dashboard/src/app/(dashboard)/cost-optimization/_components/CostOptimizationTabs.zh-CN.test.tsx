@@ -1,6 +1,7 @@
 import React from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import i18n from "@/lib/i18n";
@@ -384,6 +385,17 @@ describe("Cost Optimization tabs in Chinese", () => {
     expect(screen.getByText("按来源统计的节省")).toBeInTheDocument();
     expect(screen.getByText("按工具统计的花费")).toBeInTheDocument();
     expect(screen.getByText(/调用过各工具/)).toBeInTheDocument();
+    expectNoEnglishLeftovers(container);
+  });
+
+  it("renders the per-day savings subtitle in Chinese, without an English Saved prefix", async () => {
+    await i18n.changeLanguage("zh-CN");
+    const { container } = renderWithQuery(<UsageTab accessToken="test-token" activity={activity()} />);
+
+    await userEvent.click(screen.getByRole("tab", { name: "按天" }));
+
+    expect(screen.getByText(/按天节省/)).toBeInTheDocument();
+    expect(container).not.toHaveTextContent("Saved");
     expectNoEnglishLeftovers(container);
   });
 

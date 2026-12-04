@@ -38,6 +38,22 @@ export const MODEL_SENTINEL_OPTIONS = [
   MODEL_SELECT_NO_DEFAULT_MODELS_SPECIAL_VALUE,
 ] as const;
 
+const MODEL_SENTINEL_LABEL_KEYS: Readonly<Record<string, { key: string; label: string }>> = {
+  [MODEL_SELECT_ALL_PROXY_MODELS_SPECIAL_VALUE.value]: {
+    key: "modelSelect.modelSelect.allProxyModels",
+    label: "All Proxy Models",
+  },
+  [MODEL_SELECT_NO_DEFAULT_MODELS_SPECIAL_VALUE.value]: {
+    key: "modelSelect.modelSelect.noDefaultModels",
+    label: "No Default Models",
+  },
+};
+
+const modelSentinelLabel = (value: string): string => {
+  const entry = MODEL_SENTINEL_LABEL_KEYS[value];
+  return entry === undefined ? value : i18n.t(entry.key, { defaultValue: entry.label });
+};
+
 const MAX_VISIBLE_MODEL_CHIPS = 5;
 
 export interface ModelSelectProps {
@@ -142,7 +158,7 @@ const unavailableGroups = (
   if (!offeredListKnown) return [];
   const items = selectedOptions.filter((option) => !offeredByValue.has(option.value));
   if (items.length === 0) return [];
-  return [{ label: "Unavailable", items }];
+  return [{ label: i18n.t("modelSelect.modelSelect.unavailable", { defaultValue: "Unavailable" }), items }];
 };
 
 export const ModelSelect = (props: ModelSelectProps) => {
@@ -187,12 +203,12 @@ export const ModelSelect = (props: ModelSelectProps) => {
     ...(includeSpecialOptions
       ? [
           {
-            label: "Special Options",
+            label: i18n.t("modelSelect.modelSelect.specialOptions", { defaultValue: "Special Options" }),
             items: [
               ...(shouldShowAllProxyModels
                 ? [
                     {
-                      label: MODEL_SELECT_ALL_PROXY_MODELS_SPECIAL_VALUE.label,
+                      label: modelSentinelLabel(MODEL_SELECT_ALL_PROXY_MODELS_SPECIAL_VALUE.value),
                       value: MODEL_SELECT_ALL_PROXY_MODELS_SPECIAL_VALUE.value,
                       disabled:
                         value.length > 0 &&
@@ -203,7 +219,7 @@ export const ModelSelect = (props: ModelSelectProps) => {
                   ]
                 : []),
               {
-                label: MODEL_SELECT_NO_DEFAULT_MODELS_SPECIAL_VALUE.label,
+                label: modelSentinelLabel(MODEL_SELECT_NO_DEFAULT_MODELS_SPECIAL_VALUE.value),
                 value: MODEL_SELECT_NO_DEFAULT_MODELS_SPECIAL_VALUE.value,
                 disabled:
                   value.length > 0 &&
@@ -216,13 +232,16 @@ export const ModelSelect = (props: ModelSelectProps) => {
     ...(wildcard.length > 0
       ? [
           {
-            label: "Wildcard Options",
+            label: i18n.t("modelSelect.modelSelect.wildcardOptions", { defaultValue: "Wildcard Options" }),
             items: wildcard.map((model) => {
               const provider = model.replace("/*", "");
               const capitalizedProvider = provider.charAt(0).toUpperCase() + provider.slice(1);
 
               return {
-                label: `All ${capitalizedProvider} models`,
+                label: i18n.t("modelSelect.modelSelect.allProviderModels", {
+                  provider: capitalizedProvider,
+                  defaultValue: "All {{provider}} models",
+                }),
                 value: model,
                 disabled: hasSpecialOptionSelected,
               };
@@ -231,7 +250,7 @@ export const ModelSelect = (props: ModelSelectProps) => {
         ]
       : []),
     {
-      label: "Models",
+      label: i18n.t("modelSelect.modelSelect.models", { defaultValue: "Models" }),
       items: regular.map((model) => ({
         label: model,
         value: model,
@@ -273,16 +292,24 @@ export const ModelSelect = (props: ModelSelectProps) => {
                 ))}
                 {overflowOptions.length > 0 && (
                   <Tooltip>
-                    <TooltipTrigger
-                      render={<span className="px-1 text-xs text-muted-foreground" />}
-                    >{`+${overflowOptions.length} more`}</TooltipTrigger>
+                    <TooltipTrigger render={<span className="px-1 text-xs text-muted-foreground" />}>
+                      {i18n.t("modelSelect.modelSelect.moreModels", {
+                        count: overflowOptions.length,
+                        defaultValue: "+{{count}} more",
+                      })}
+                    </TooltipTrigger>
                     <TooltipContent>{overflowOptions.map((option) => option.value).join(", ")}</TooltipContent>
                   </Tooltip>
                 )}
               </>
             )}
           </ComboboxValue>
-          <ComboboxChipsInput id={id} placeholder={i18n.t("modelSelect.select-models", { defaultValue: "Select Models" })} aria-label={i18n.t("modelSelect.select-models-2", { defaultValue: "Select Models" })} className="min-w-24" />
+          <ComboboxChipsInput
+            id={id}
+            placeholder={i18n.t("modelSelect.select-models", { defaultValue: "Select Models" })}
+            aria-label={i18n.t("modelSelect.select-models-2", { defaultValue: "Select Models" })}
+            className="min-w-24"
+          />
         </ComboboxChips>
         <ComboboxContent anchor={anchor}>
           <ComboboxEmpty>{i18n.t("modelSelect.no-models-found", { defaultValue: "No models found" })}</ComboboxEmpty>

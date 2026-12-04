@@ -1,13 +1,9 @@
+import i18n from "@/lib/i18n";
 import { z } from "zod";
 
-const isBlank = (value: string): boolean => value.trim() === "";
+import { boundedAmountInputField } from "@/lib/forms/rateLimitField";
 
-const amountOrEmpty = z
-  .string()
-  .refine(
-    (value) => isBlank(value) || (Number.isFinite(Number(value)) && Number(value) >= 0),
-    "Must be a non-negative number",
-  );
+const amountOrEmpty = boundedAmountInputField(i18n);
 
 const defaultTeamRowSchema = z.object({
   team_id: z

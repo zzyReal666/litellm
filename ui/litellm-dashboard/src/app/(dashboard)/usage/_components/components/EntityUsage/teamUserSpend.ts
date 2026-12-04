@@ -41,7 +41,11 @@ export const buildTeamUserSpendCsv = (response: TeamUserSpendResponse): string =
   );
 
 export const teamUserSpendCsvFileName = (response: TeamUserSpendResponse): string =>
-  `team_user_spend_${response.start_date}_to_${response.end_date}.csv`;
+  i18n.t("usagePage.teamUserSpend.csvFileName", {
+    defaultValue: "team_user_spend_{{start}}_to_{{end}}.csv",
+    start: response.start_date,
+    end: response.end_date,
+  });
 
 export const downloadCsv = (csv: string, fileName: string): void => {
   const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });

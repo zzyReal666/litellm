@@ -53,12 +53,30 @@ describe("defaultUserSettingsSchema", () => {
     expect(issues.map((issue) => issue.message)).toStrictEqual(["Select a team", "Select a team"]);
   });
 
+  const AMOUNT_MESSAGE = "Enter an amount from 0 to 1000000000 with at most six decimals, or leave empty for unlimited";
+
   it("rejects non-numeric budgets on the form and on a team row", () => {
     expect(issuesFor(values({ max_budget: "lots" }))).toStrictEqual([
-      { path: ["max_budget"], message: "Must be a non-negative number" },
+      { path: ["max_budget"], message: AMOUNT_MESSAGE },
     ]);
     expect(
       issuesFor(values({ teams: [{ team_id: "team-1", max_budget_in_team: "-5", user_role: "user" }] })),
-    ).toStrictEqual([{ path: ["teams", 0, "max_budget_in_team"], message: "Must be a non-negative number" }]);
+    ).toStrictEqual([{ path: ["teams", 0, "max_budget_in_team"], message: AMOUNT_MESSAGE }]);
+  });
+
+  it("rejects an amount above the cap and one with more than six decimals", () => {
+    expect(issuesFor(values({ max_budget: "11111111111" }))).toStrictEqual([
+      { path: ["max_budget"], message: AMOUNT_MESSAGE },
+    ]);
+    expect(issuesFor(values({ max_budget: "0.0000001" }))).toStrictEqual([
+      { path: ["max_budget"], message: AMOUNT_MESSAGE },
+    ]);
+  });
+
+  it("accepts an amount at the cap and sub-cent budgets", () => {
+    expect(defaultUserSettingsSchema.safeParse(values({ max_budget: "1000000000" })).success).toBe(true);
+    expect(defaultUserSettingsSchema.safeParse(values({ max_budget: "999.99" })).success).toBe(true);
+    expect(defaultUserSettingsSchema.safeParse(values({ max_budget: "0.001" })).success).toBe(true);
+    expect(defaultUserSettingsSchema.safeParse(values({ max_budget: "999999999.123456" })).success).toBe(true);
   });
 });

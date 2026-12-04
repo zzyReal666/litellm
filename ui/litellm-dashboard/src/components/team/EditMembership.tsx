@@ -2,6 +2,12 @@ import React, { useEffect, useMemo, useState } from "react";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { z } from "zod/v4";
+import {
+  isValidAmountValue,
+  isValidRateLimitValue,
+  MAX_AMOUNT_DECIMALS,
+  MAX_LIMIT_DIGITS,
+} from "@/lib/forms/rateLimitField";
 import NumericalInput from "../shared/numerical_input";
 import BudgetDurationDropdown from "../common_components/budget_duration_dropdown";
 import { FieldGroup } from "@/components/ui/field";
@@ -45,6 +51,20 @@ const isEmailish = (value: string): boolean => value === "" || z.email().safePar
 
 const memberFieldSchema = z.union([z.string(), z.number(), z.null(), z.array(z.string())]).optional();
 
+const numericFieldSchema = (field: MemberAdditionalField, t: TFunction) => {
+  if (field.validation === undefined) return memberFieldSchema;
+  const message =
+    field.validation === "amount"
+      ? t("validation.amountRange", {
+          defaultValue: "Enter an amount from 0 to 1000000000 with at most six decimals, or leave empty for unlimited",
+        })
+      : t("validation.rateLimitWholeNumber", {
+          defaultValue: "Enter a whole number from 0 to 1000000000, or leave empty for unlimited",
+        });
+  const isValid = field.validation === "amount" ? isValidAmountValue : isValidRateLimitValue;
+  return z.union([z.string(), z.number()]).nullish().refine(isValid, { message });
+};
+
 const buildMemberSchema = (config: ModalConfig, t: TFunction): z.ZodType<MemberFormValues, MemberFormValues> => {
   const roleRequiredMessage = t("teamPage.editMembership.roleRequired", { defaultValue: "Please select a role!" });
   const shape = {
@@ -54,7 +74,7 @@ const buildMemberSchema = (config: ModalConfig, t: TFunction): z.ZodType<MemberF
       .nullish(),
     user_id: z.string().nullish(),
     role: z.string({ error: roleRequiredMessage }).min(1, roleRequiredMessage),
-    ...Object.fromEntries((config.additionalFields ?? []).map((field) => [field.name, memberFieldSchema])),
+    ...Object.fromEntries((config.additionalFields ?? []).map((field) => [field.name, numericFieldSchema(field, t)])),
   };
 
   return z.object(shape);
@@ -72,6 +92,12 @@ const MemberModal = <T extends BaseMember>({
   const schema = useMemo(() => buildMemberSchema(config, t), [config, t]);
   const form = useZodForm(schema, { defaultValues: emptyMemberFormValues(config) });
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const revalidateField = (name: string) => {
+    window.setTimeout(() => {
+      void form.trigger(name);
+    }, 0);
+  };
 
   useEffect(() => {
     if (visible) {
@@ -123,13 +149,17 @@ const MemberModal = <T extends BaseMember>({
                 id={id}
                 step={field.step || 1}
                 min={field.min || 0}
+                maxLength={field.validation === "rateLimit" ? MAX_LIMIT_DIGITS : undefined}
                 style={{ width: "100%" }}
                 placeholder={
                   field.placeholder ||
                   t("teamPage.editMembership.numericalPlaceholder", { defaultValue: "Enter a numerical value" })
                 }
                 value={value ?? ""}
-                onChange={(event: React.ChangeEvent<HTMLInputElement>) => onChange(event.target.value)}
+                onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
+                  onChange(event.target.value);
+                  revalidateField(name);
+                }}
               />
             );
           case "select":

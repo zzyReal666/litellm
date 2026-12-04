@@ -32,8 +32,28 @@ vi.mock("@/components/networking", () => ({
 
 // The detail view has its own test; stub it so this file covers the parent's swap.
 vi.mock("./view_users/user_info_view", () => ({
-  default: function UserInfoViewMock({ userId, startInEditMode }: { userId: string; startInEditMode?: boolean }) {
-    return <div data-testid="user-info-view">{`detail:${userId}:${String(Boolean(startInEditMode))}`}</div>;
+  default: function UserInfoViewMock({
+    userId,
+    startInEditMode,
+    onUserUpdated,
+    onClose,
+  }: {
+    userId: string;
+    startInEditMode?: boolean;
+    onUserUpdated?: () => void;
+    onClose: () => void;
+  }) {
+    return (
+      <div data-testid="user-info-view">
+        {`detail:${userId}:${String(Boolean(startInEditMode))}`}
+        <button type="button" onClick={() => onUserUpdated?.()}>
+          notify-updated
+        </button>
+        <button type="button" onClick={onClose}>
+          close-detail
+        </button>
+      </div>
+    );
   },
 }));
 
@@ -219,6 +239,21 @@ describe("ViewUserDashboard", () => {
 
     expect(await screen.findByTestId("user-info-view")).toHaveTextContent("detail:user-1:false");
     expect(screen.queryByText("test@example.com")).not.toBeInTheDocument();
+  });
+
+  it("refetches the user list after the detail view reports an update", async () => {
+    const user = userEvent.setup();
+    renderDashboard();
+
+    await screen.findByText("test@example.com");
+    const callsBeforeDetail = userListCall.mock.calls.length;
+
+    await user.click(screen.getByRole("button", { name: /user-1/ }));
+    await screen.findByTestId("user-info-view");
+    await user.click(screen.getByRole("button", { name: "notify-updated" }));
+    await user.click(screen.getByRole("button", { name: "close-detail" }));
+
+    await waitFor(() => expect(userListCall.mock.calls.length).toBeGreaterThan(callsBeforeDetail));
   });
 
   it("should open the detail view in edit mode from the row actions menu", async () => {

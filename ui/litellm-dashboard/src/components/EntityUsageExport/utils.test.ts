@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import i18n from "@/lib/i18n";
+
 import { downloadBlob, exportFilename } from "./utils";
 
 describe("exportFilename", () => {
@@ -16,6 +18,23 @@ describe("exportFilename", () => {
     expect(exportFilename("user", "daily_with_users", "json", { from: undefined, to: undefined })).toBe(
       "user_usage_daily_with_users_all_all.json",
     );
+  });
+
+  it("names the file in the UI language", async () => {
+    await i18n.changeLanguage("zh-CN");
+    try {
+      expect(
+        exportFilename("team", "daily_with_keys", "csv", {
+          from: new Date(2025, 0, 5),
+          to: new Date(2025, 0, 31),
+        }),
+      ).toBe("团队用量按密钥明细_2025-01-05_2025-01-31.csv");
+      expect(exportFilename("user", "daily", "csv", { from: undefined, to: undefined })).toBe(
+        "用户用量明细_全部_全部.csv",
+      );
+    } finally {
+      await i18n.changeLanguage("en");
+    }
   });
 });
 

@@ -177,7 +177,8 @@ describe("TeamMembersComponent", () => {
     expect(screen.getAllByText("user2@test.com").length).toBeGreaterThanOrEqual(1);
     const table = screen.getByRole("table");
     expect(table).toHaveTextContent("member");
-    expect(table).toHaveTextContent("admin");
+    expect(table).toHaveTextContent("Admin");
+    expect(screen.getByText("2 Members")).toBeInTheDocument();
   });
 
   it("clears the member search when a different team is shown", () => {

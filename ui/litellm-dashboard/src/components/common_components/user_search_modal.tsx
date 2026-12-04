@@ -45,14 +45,14 @@ const DEFAULT_ROLES: RoleSource[] = [
     label: "admin",
     value: "admin",
     description: "Admin role. Can create team keys, add members, and manage settings.",
-    labelKey: "commonComponents.userSearchModal.roleAdminLabel",
+    labelKey: "commonComponents.memberTable.roleAdmin",
     descriptionKey: "commonComponents.userSearchModal.roleAdminDescription",
   },
   {
     label: "user",
     value: "user",
     description: "User role. Can view team info, but not manage it.",
-    labelKey: "commonComponents.userSearchModal.roleUserLabel",
+    labelKey: "commonComponents.memberTable.roleUser",
     descriptionKey: "commonComponents.userSearchModal.roleUserDescription",
   },
 ];

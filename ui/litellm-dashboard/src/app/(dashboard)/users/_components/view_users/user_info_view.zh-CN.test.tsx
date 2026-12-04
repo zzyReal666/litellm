@@ -1,4 +1,5 @@
 /* @vitest-environment jsdom */
+import userEvent from "@testing-library/user-event";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -123,6 +124,31 @@ describe("UserInfoView 中文界面", () => {
     expect(screen.getByText("预算重置")).toBeInTheDocument();
     expect(screen.getByText("元数据")).toBeInTheDocument();
     expect(screen.getByText("MCP 权限")).toBeInTheDocument();
+  });
+
+  it("把个人模型与全局代理角色渲染成中文", async () => {
+    mockUserGetInfoV2.mockResolvedValue({
+      ...MOCK_USER_DATA,
+      user_role: "internal_user",
+      models: ["all-proxy-models"],
+    });
+
+    render(<UserInfoView {...defaultProps} />);
+
+    expect(await screen.findByText("内部用户")).toBeInTheDocument();
+    expect(screen.getAllByText("所有代理模型").length).toBeGreaterThan(0);
+    expect(screen.queryByText("all-proxy-models")).not.toBeInTheDocument();
+    expect(screen.queryByText("internal_user")).not.toBeInTheDocument();
+  });
+
+  it("把添加团队弹窗的成员角色选项渲染成中文", async () => {
+    render(<UserInfoView {...defaultProps} />);
+
+    await screen.findByText("¥98.85");
+    await userEvent.click(screen.getByRole("button", { name: /添加团队/ }));
+
+    const roleTrigger = screen.getAllByRole("combobox")[1];
+    expect(roleTrigger).toHaveTextContent("用户");
   });
 
   it("把页头操作渲染成中文", async () => {

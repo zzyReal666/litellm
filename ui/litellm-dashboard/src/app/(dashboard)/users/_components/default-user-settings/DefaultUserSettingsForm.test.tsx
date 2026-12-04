@@ -1,7 +1,8 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import React from "react";
+import i18n from "@/lib/i18n";
 import { beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 
 vi.mock("@/app/(dashboard)/hooks/teams/useTeams", () => ({
@@ -154,32 +155,36 @@ describe("DefaultUserSettingsForm", () => {
     expect(updateSettings).toHaveBeenCalledWith({ ...SAVED_BODY, max_budget: 250 });
   });
 
-  it("saves a sub-cent budget the browser would veto under a 0.01 step", async () => {
+  const AMOUNT_MESSAGE = "Enter an amount from 0 to 1000000000 with at most six decimals, or leave empty for unlimited";
+
+  it("keeps at most six decimals while typing a budget", async () => {
+    const user = userEvent.setup();
+    renderForm();
+
+    await enterEditMode(user);
+    const budget = await screen.findByLabelText("Max Budget (CNY)");
+    fireEvent.change(budget, { target: { value: "0.0000001" } });
+
+    expect(budget).toHaveValue(0);
+    expect(screen.queryByText(AMOUNT_MESSAGE)).not.toBeInTheDocument();
+  });
+
+  it("rejects an over-long budget while typing and caps the input length", async () => {
     const user = userEvent.setup();
     const { updateSettings } = renderForm();
 
     await enterEditMode(user);
-    const budget: HTMLInputElement = await screen.findByLabelText("Max Budget (CNY)");
+    const budget = await screen.findByLabelText("Max Budget (CNY)");
+    const teamBudget = screen.getByLabelText("Max Budget in Team (CNY)");
+    expect(budget).toHaveAttribute("maxlength", "10");
+    expect(teamBudget).toHaveAttribute("maxlength", "10");
+
     await user.clear(budget);
-    await user.type(budget, "0.001");
+    await user.type(budget, "11111111111");
 
-    const teamBudget: HTMLInputElement = screen.getByLabelText("Max Budget in Team (CNY)");
-    await user.clear(teamBudget);
-    await user.type(teamBudget, "0.002");
-
-    // jsdom never blocks the submit itself, so assert the constraint the real browser
-    // enforces before handleSubmit ever runs
-    expect(budget.checkValidity()).toBe(true);
-    expect(teamBudget.checkValidity()).toBe(true);
-
+    expect(await screen.findByText(AMOUNT_MESSAGE)).toBeInTheDocument();
     await user.click(await saveButton());
-
-    await waitFor(() => expect(updateSettings).toHaveBeenCalledTimes(1));
-    expect(updateSettings).toHaveBeenCalledWith({
-      ...SAVED_BODY,
-      max_budget: 0.001,
-      teams: [{ team_id: "team-alpha", max_budget_in_team: 0.002, user_role: "user" }],
-    });
+    expect(updateSettings).not.toHaveBeenCalled();
   });
 
   it("clears an emptied budget with null", async () => {
@@ -304,6 +309,23 @@ describe("DefaultUserSettingsForm", () => {
     await waitFor(() => expect(toast.fromError).toHaveBeenCalledWith("Team(s) not found: team-alhpa."));
     expect(await saveButton()).toBeEnabled();
     expect(screen.getByLabelText("Max Budget (CNY)")).toHaveValue(250);
+  });
+
+  it("shows the special default models in Chinese", async () => {
+    await i18n.changeLanguage("zh-CN");
+    try {
+      renderForm({
+        fetchSettings: vi.fn().mockResolvedValue({
+          ...SETTINGS,
+          values: { ...SETTINGS.values, models: ["all-proxy-models"] },
+        }),
+      });
+
+      expect(await screen.findByText("所有代理模型")).toBeInTheDocument();
+      expect(screen.queryByText("all-proxy-models")).not.toBeInTheDocument();
+    } finally {
+      await i18n.changeLanguage("en");
+    }
   });
 
   it("discards edits and returns to the read-only view when Cancel is pressed", async () => {
