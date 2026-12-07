@@ -1,6 +1,6 @@
 # 中安云科 AI 安全网关 离线安装包（基于 LiteLLM 中文版）
 
-版本：v1.106.0-zh.42，含 Docker 镜像、编排文件、一键安装与卸载脚本，目标机无需外网。
+版本：v1.106.0-zh.43，含 Docker 镜像、编排文件、一键安装与卸载脚本，目标机无需外网。
 
 ## 包内容
 
@@ -31,9 +31,9 @@ Linux x86_64（systemd），root 权限，磁盘至少 20G，内存至少 6G。
 解压后用 root 执行安装脚本，不带参数即进入交互式向导：
 
 ```bash
-sha256sum -c litellm-offline-v1.106.0-zh.42.sha256
-tar -zxvf litellm-offline-v1.106.0-zh.42.tar.gz
-cd litellm-offline-v1.106.0-zh.42
+sha256sum -c litellm-offline-v1.106.0-zh.43.sha256
+tar -zxvf litellm-offline-v1.106.0-zh.43.tar.gz
+cd litellm-offline-v1.106.0-zh.43
 sudo ./install.sh
 ```
 `sha256sum -c` 用于确认安装包没有在传输或拷贝中损坏，输出 OK 再继续。解压命令带 `-v`，执行后会滚动打印正在解压的文件，这是正常现象；安装包 1.5G，机械盘或网络盘上可能需要几分钟，期间请不要中断，避免解压不完整导致后面加载镜像失败。
@@ -201,10 +201,10 @@ docker logs litellm-litellm-1 --tail 100 | grep "Headroom: compressed"
 
 ```bash
 cd /opt
-rm -rf litellm-offline-v1.106.0-zh.42
-sha256sum -c litellm-offline-v1.106.0-zh.42.sha256
-tar -zxvf litellm-offline-v1.106.0-zh.42.tar.gz
-ls -l litellm-offline-v1.106.0-zh.42/images/
+rm -rf litellm-offline-v1.106.0-zh.43
+sha256sum -c litellm-offline-v1.106.0-zh.43.sha256
+tar -zxvf litellm-offline-v1.106.0-zh.43.tar.gz
+ls -l litellm-offline-v1.106.0-zh.43/images/
 ```
 
 解压后 `images/` 下应有 6 个 tar，其中 litellm 镜像约 2.1G、headroom 约 1.9G，明显偏小说明解压不完整，需要重新解压。
@@ -213,9 +213,9 @@ ls -l litellm-offline-v1.106.0-zh.42/images/
 需要重装或换机部署时，推荐先完全卸载再重新安装，避免旧数据与旧镜像干扰：
 ```bash
 cd /opt
-sha256sum -c litellm-offline-v1.106.0-zh.42.sha256
-tar -zxvf litellm-offline-v1.106.0-zh.42.tar.gz
-cd litellm-offline-v1.106.0-zh.42
+sha256sum -c litellm-offline-v1.106.0-zh.43.sha256
+tar -zxvf litellm-offline-v1.106.0-zh.43.tar.gz
+cd litellm-offline-v1.106.0-zh.43
 sudo ./uninstall.sh --all
 sudo ./install.sh
 ```
@@ -273,8 +273,8 @@ assets/favicon.png   浏览器标签图标（128x128）
 ==> 加载镜像
 ==> docker load -i /opt/litellm-b/images/headroom-offline-v1.106.0-zh.8.tar
 Loaded image: headroom-offline:v1.106.0-zh.8
-==> docker load -i /opt/litellm-b/images/litellm-zhcn-v1.106.0-zh.42.tar
-Loaded image: litellm-zhcn:v1.106.0-zh.42
+==> docker load -i /opt/litellm-b/images/litellm-zhcn-v1.106.0-zh.43.tar
+Loaded image: litellm-zhcn:v1.106.0-zh.43
 ==> docker load -i /opt/litellm-b/images/postgres-16.4.tar
 Loaded image: postgres:16.4
 ==> docker load -i /opt/litellm-b/images/prometheus-v2.55.1.tar
@@ -283,7 +283,7 @@ Loaded image: prom/prometheus:v2.55.1
 Loaded image: redis:7.4.2-alpine
 ==> 已加载镜像列表（请与 docker-compose.yml 中 image 字段核对）
 REPOSITORY          TAG               IMAGE ID       SIZE
-litellm-zhcn        v1.106.0-zh.42    <image-id>     2.16GB
+litellm-zhcn        v1.106.0-zh.43    <image-id>     2.16GB
 headroom-offline    v1.106.0-zh.8     <image-id>     1.88GB
 postgres            16.4              <image-id>     420MB
 redis               7.4.2-alpine      <image-id>     41MB
@@ -292,7 +292,7 @@ nginx               1.27-alpine       <image-id>     48MB
 ---- litellm logs (tail) ----
 ---- db logs (tail) ----
 - 回滚：把 docker-compose.yml 里的 image 标签改回旧版本（镜像需仍在 REPOSITORY          TAG               IMAGE ID       SIZE
-litellm-zhcn        v1.106.0-zh.42    <image-id>     2.16GB
+litellm-zhcn        v1.106.0-zh.43    <image-id>     2.16GB
 headroom-offline    v1.106.0-zh.8     <image-id>     1.88GB
 postgres            16.4              <image-id>     420MB
 redis               7.4.2-alpine      <image-id>     41MB
