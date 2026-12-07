@@ -24,6 +24,10 @@ vi.mock("@/app/(dashboard)/hooks/useAuthorized", () => ({
   default: vi.fn(),
 }));
 
+vi.mock("@/app/(dashboard)/hooks/teams/useTeams", () => ({
+  useAllTeams: () => ({ data: [] }),
+}));
+
 const pendingSubmission = {
   guardrail_id: "guard-1",
   guardrail_name: "test-pending-guardrail",

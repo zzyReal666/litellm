@@ -6,6 +6,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Users } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { roleLabel } from "@/utils/roleLabels";
 import { defaultRoleDisplayNames } from "./constants";
 
 const inlineCodeClass = "rounded-sm border border-border bg-muted px-1 py-0.5 font-mono text-xs";
@@ -27,7 +28,11 @@ export default function RoleMappings({ roleMappings }: { roleMappings: RoleMappi
       id: "role",
       accessorKey: "role",
       header: t("settingsPages.roleMappings.roleColumn", { defaultValue: "Role" }),
-      cell: ({ row }) => <strong className="font-semibold">{defaultRoleDisplayNames[row.original.role]}</strong>,
+      cell: ({ row }) => (
+        <strong className="font-semibold">
+          {roleLabel(row.original.role, defaultRoleDisplayNames[row.original.role])}
+        </strong>
+      ),
     },
     {
       id: "groups",
@@ -71,7 +76,9 @@ export default function RoleMappings({ roleMappings }: { roleMappings: RoleMappi
                 {t("settingsPages.roleMappings.defaultRole", { defaultValue: "Default Role" })}
               </h5>
               <div>
-                <strong className="font-semibold">{defaultRoleDisplayNames[roleMappings.default_role]}</strong>
+                <strong className="font-semibold">
+                  {roleLabel(roleMappings.default_role, defaultRoleDisplayNames[roleMappings.default_role])}
+                </strong>
               </div>
             </div>
           </div>

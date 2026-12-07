@@ -11,12 +11,17 @@ type PricingFields = Pick<
 function PricingSource({ overrides }: { overrides: string[] | undefined }) {
   if (overrides === undefined) return null;
   if (overrides.length === 0) {
-    return <p className="mt-2 text-xs text-muted-foreground">{i18n.t("modelPricingSummary.follows-the-model-cost-map", { defaultValue: "Follows the model cost map" })}</p>;
+    return (
+      <p className="mt-2 text-xs text-muted-foreground">
+        {i18n.t("modelPricingSummary.follows-the-model-cost-map", { defaultValue: "Follows the model cost map" })}
+      </p>
+    );
   }
   return (
     <p className="mt-2 text-xs text-muted-foreground">
       <Badge variant="outline" className="mr-1">
-        {i18n.t("modelPricingSummary.custom-pricing", { defaultValue: "Custom pricing" })}</Badge>
+        {i18n.t("modelPricingSummary.custom-pricing", { defaultValue: "Custom pricing" })}
+      </Badge>
       {i18n.t("modelPricingSummary.overridesFor", {
         defaultValue: "Overrides the model cost map for {{models}}",
         models: overrides.join(", "),
@@ -37,12 +42,37 @@ export function ModelPricingSummary({ model }: { model: PricingFields }) {
 
   return (
     <div className="mt-2">
-      {showInput && <p className="text-sm">Input: ¥{model.input_cost}/1M tokens</p>}
-      {showOutput && <p className="text-sm">Output: ¥{model.output_cost}/1M tokens</p>}
-      {hasPerSecond && <p className="text-sm">Output: {formatPerSecondCost(perSecond)}</p>}
+      {showInput && (
+        <p className="text-sm">
+          {i18n.t("modelPricingSummary.inputCostPerMillionTokens", {
+            defaultValue: "Input: ¥{{cost}}/1M tokens",
+            cost: model.input_cost,
+          })}
+        </p>
+      )}
+      {showOutput && (
+        <p className="text-sm">
+          {i18n.t("modelPricingSummary.outputCostPerMillionTokens", {
+            defaultValue: "Output: ¥{{cost}}/1M tokens",
+            cost: model.output_cost,
+          })}
+        </p>
+      )}
+      {hasPerSecond && (
+        <p className="text-sm">
+          {i18n.t("modelPricingSummary.outputCostPerSecond", {
+            defaultValue: "Output: {{cost}}",
+            cost: formatPerSecondCost(perSecond),
+          })}
+        </p>
+      )}
       {(model.output_cost_per_second_tiers ?? []).map(({ resolution, cost }) => (
         <p key={resolution} className="text-sm">
-          Output ({resolution}): {formatPerSecondCost(cost)}
+          {i18n.t("modelPricingSummary.outputCostPerSecondTier", {
+            defaultValue: "Output ({{resolution}}): {{cost}}",
+            resolution,
+            cost: formatPerSecondCost(cost),
+          })}
         </p>
       ))}
       <PricingSource overrides={model.model_info?.pricing_overrides} />

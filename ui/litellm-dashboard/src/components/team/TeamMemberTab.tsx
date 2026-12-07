@@ -12,6 +12,7 @@ import MemberTable from "@/components/common_components/MemberTable";
 import { Member } from "@/components/networking";
 import { parseErrorMessage } from "@/components/shared/errorUtils";
 import { DateCell, MoneyCell } from "@/components/shared/table_cells";
+import { modelLabel } from "@/lib/modelLabels";
 import { toast } from "@/lib/toast";
 import { formatNumberWithCommas } from "@/utils/dataUtils";
 import { isProxyAdminRole, isUserTeamAdminForSingleTeam } from "@/utils/roles";
@@ -25,7 +26,9 @@ const BUDGET_SOURCE_LABELS: Record<Exclude<TeamMemberBudgetSource, "none">, stri
 };
 
 const formatBudget = (value: number | null): string =>
-  value === null ? i18n.t("teamPage.teamInfo.unlimited", { defaultValue: "Unlimited" }) : `¥${formatNumberWithCommas(value, 2)}`;
+  value === null
+    ? i18n.t("teamPage.teamInfo.unlimited", { defaultValue: "Unlimited" })
+    : `¥${formatNumberWithCommas(value, 2)}`;
 
 export const seedMemberBudgetFields = (
   record: Member,
@@ -122,7 +125,9 @@ export default function TeamMemberTab({
     const tpmText = tpmLimit != null ? `${formatNumber(tpmLimit)} TPM` : null;
 
     const limits = [rpmText, tpmText].filter(Boolean);
-    return limits.length > 0 ? limits.join(" / ") : i18n.t("teamPage.teamMemberTab.noLimits", { defaultValue: "No Limits" });
+    return limits.length > 0
+      ? limits.join(" / ")
+      : i18n.t("teamPage.teamMemberTab.noLimits", { defaultValue: "No Limits" });
   };
 
   const { data: uiSettingsData } = useUISettings();
@@ -149,8 +154,17 @@ export default function TeamMemberTab({
       title: (
         <span className="flex items-center gap-1">
           {i18n.t("teamPage.teamMemberTab.modelScopeTitle", { defaultValue: "Model Scope" })}
-          <SimpleTooltip content={i18n.t("teamPage.teamMemberTab.modelScopeTooltip", { defaultValue: "Models this member can access. Empty means they inherit all team models." })}>
-            <CircleHelp className="size-4" aria-label={i18n.t("teamPage.teamMemberTab.labelInfoAria", { label: i18n.t("teamPage.teamMemberTab.modelScopeTitle", { defaultValue: "Model Scope" }) })} />
+          <SimpleTooltip
+            content={i18n.t("teamPage.teamMemberTab.modelScopeTooltip", {
+              defaultValue: "Models this member can access. Empty means they inherit all team models.",
+            })}
+          >
+            <CircleHelp
+              className="size-4"
+              aria-label={i18n.t("teamPage.teamMemberTab.labelInfoAria", {
+                label: i18n.t("teamPage.teamMemberTab.modelScopeTitle", { defaultValue: "Model Scope" }),
+              })}
+            />
           </SimpleTooltip>
         </span>
       ),
@@ -158,7 +172,11 @@ export default function TeamMemberTab({
       render: (record: Member) => {
         const models = getUserAllowedModels(record.user_id);
         if (!models) {
-          return <span className="text-muted-foreground">{i18n.t("teamPage.teamMemberTab.allTeamModels", { defaultValue: "(all team models)" })}</span>;
+          return (
+            <span className="text-muted-foreground">
+              {i18n.t("teamPage.teamMemberTab.allTeamModels", { defaultValue: "(all team models)" })}
+            </span>
+          );
         }
         const displayed = models.slice(0, 2);
         const remaining = models.length - displayed.length;
@@ -166,12 +184,17 @@ export default function TeamMemberTab({
           <div className="flex flex-wrap gap-1">
             {displayed.map((m) => (
               <code key={m} className="rounded bg-muted px-1 py-0.5 text-xs">
-                {m}
+                {modelLabel(m)}
               </code>
             ))}
             {remaining > 0 && (
-              <SimpleTooltip content={models.slice(2).join(", ")}>
-                <span className="text-muted-foreground">{i18n.t("teamPage.teamMemberTab.moreModels", { count: remaining, defaultValue: `+${remaining} more` })}</span>
+              <SimpleTooltip content={models.slice(2).map(modelLabel).join(", ")}>
+                <span className="text-muted-foreground">
+                  {i18n.t("teamPage.teamMemberTab.moreModels", {
+                    count: remaining,
+                    defaultValue: `+${remaining} more`,
+                  })}
+                </span>
               </SimpleTooltip>
             )}
           </div>
@@ -182,8 +205,20 @@ export default function TeamMemberTab({
       title: (
         <span className="flex items-center gap-1">
           {i18n.t("teamPage.teamMemberTab.currentCycleSpendTitle", { defaultValue: "Current Cycle Spend (CNY)" })}
-          <SimpleTooltip content={i18n.t("teamPage.teamMemberTab.currentCycleSpendTooltip", { defaultValue: "Spend for the current budget cycle. Resets to ¥0 when the member's budget window rolls over. This is the value checked against the member's budget." })}>
-            <CircleHelp className="size-4" aria-label={i18n.t("teamPage.teamMemberTab.labelInfoAria", { label: i18n.t("teamPage.teamMemberTab.currentCycleSpendTitle", { defaultValue: "Current Cycle Spend (CNY)" }) })} />
+          <SimpleTooltip
+            content={i18n.t("teamPage.teamMemberTab.currentCycleSpendTooltip", {
+              defaultValue:
+                "Spend for the current budget cycle. Resets to ¥0 when the member's budget window rolls over. This is the value checked against the member's budget.",
+            })}
+          >
+            <CircleHelp
+              className="size-4"
+              aria-label={i18n.t("teamPage.teamMemberTab.labelInfoAria", {
+                label: i18n.t("teamPage.teamMemberTab.currentCycleSpendTitle", {
+                  defaultValue: "Current Cycle Spend (CNY)",
+                }),
+              })}
+            />
           </SimpleTooltip>
         </span>
       ),
@@ -196,8 +231,18 @@ export default function TeamMemberTab({
       title: (
         <span className="flex items-center gap-1">
           {i18n.t("teamPage.teamMemberTab.totalSpendTitle", { defaultValue: "Total Spend (CNY)" })}
-          <SimpleTooltip content={i18n.t("teamPage.teamMemberTab.totalSpendTooltip", { defaultValue: "Cumulative spend by this member within this team, across all budget cycles. Tracking began 2026-04-21; spend from before that date is not included." })}>
-            <CircleHelp className="size-4" aria-label={i18n.t("teamPage.teamMemberTab.labelInfoAria", { label: i18n.t("teamPage.teamMemberTab.totalSpendTitle", { defaultValue: "Total Spend (CNY)" }) })} />
+          <SimpleTooltip
+            content={i18n.t("teamPage.teamMemberTab.totalSpendTooltip", {
+              defaultValue:
+                "Cumulative spend by this member within this team, across all budget cycles. Tracking began 2026-04-21; spend from before that date is not included.",
+            })}
+          >
+            <CircleHelp
+              className="size-4"
+              aria-label={i18n.t("teamPage.teamMemberTab.labelInfoAria", {
+                label: i18n.t("teamPage.teamMemberTab.totalSpendTitle", { defaultValue: "Total Spend (CNY)" }),
+              })}
+            />
           </SimpleTooltip>
         </span>
       ),
@@ -210,8 +255,18 @@ export default function TeamMemberTab({
       title: (
         <span className="flex items-center gap-1">
           {i18n.t("teamPage.teamMemberTab.memberBudgetTitle", { defaultValue: "Team Member Budget (CNY)" })}
-          <SimpleTooltip content={i18n.t("teamPage.teamMemberTab.memberBudgetTooltip", { defaultValue: "Team default follows the team's member budget, so changing it in team settings updates this member too. Custom is set on this member only and ignores later team changes." })}>
-            <CircleHelp className="size-4" aria-label={i18n.t("teamPage.teamMemberTab.labelInfoAria", { label: i18n.t("teamPage.teamMemberTab.memberBudgetTitle", { defaultValue: "Team Member Budget (CNY)" }) })} />
+          <SimpleTooltip
+            content={i18n.t("teamPage.teamMemberTab.memberBudgetTooltip", {
+              defaultValue:
+                "Team default follows the team's member budget, so changing it in team settings updates this member too. Custom is set on this member only and ignores later team changes.",
+            })}
+          >
+            <CircleHelp
+              className="size-4"
+              aria-label={i18n.t("teamPage.teamMemberTab.labelInfoAria", {
+                label: i18n.t("teamPage.teamMemberTab.memberBudgetTitle", { defaultValue: "Team Member Budget (CNY)" }),
+              })}
+            />
           </SimpleTooltip>
         </span>
       ),
@@ -222,7 +277,12 @@ export default function TeamMemberTab({
         const source = getUserBudgetSource(record.user_id);
         return (
           <span className="flex items-center justify-end gap-2">
-            <MoneyCell value={getUserBudget(record.user_id)} decimals={2} emptyText={i18n.t("teamPage.teamInfo.unlimited", { defaultValue: "Unlimited" })} showZero />
+            <MoneyCell
+              value={getUserBudget(record.user_id)}
+              decimals={2}
+              emptyText={i18n.t("teamPage.teamInfo.unlimited", { defaultValue: "Unlimited" })}
+              showZero
+            />
             {source !== "none" && (
               <Badge variant={source === "custom" ? "outline" : "secondary"} data-testid="member-budget-source">
                 {BUDGET_SOURCE_LABELS[source]}
@@ -253,8 +313,17 @@ export default function TeamMemberTab({
       title: (
         <span className="flex items-center gap-1">
           {i18n.t("teamPage.teamMemberTab.rateLimitsTitle", { defaultValue: "Team Member Rate Limits" })}
-          <SimpleTooltip content={i18n.t("teamPage.teamMemberTab.rateLimitsTooltip", { defaultValue: "Rate limits for this member's usage within this team." })}>
-            <CircleHelp className="size-4" aria-label={i18n.t("teamPage.teamMemberTab.labelInfoAria", { label: i18n.t("teamPage.teamMemberTab.rateLimitsTitle", { defaultValue: "Team Member Rate Limits" }) })} />
+          <SimpleTooltip
+            content={i18n.t("teamPage.teamMemberTab.rateLimitsTooltip", {
+              defaultValue: "Rate limits for this member's usage within this team.",
+            })}
+          >
+            <CircleHelp
+              className="size-4"
+              aria-label={i18n.t("teamPage.teamMemberTab.labelInfoAria", {
+                label: i18n.t("teamPage.teamMemberTab.rateLimitsTitle", { defaultValue: "Team Member Rate Limits" }),
+              })}
+            />
           </SimpleTooltip>
         </span>
       ),
@@ -269,7 +338,9 @@ export default function TeamMemberTab({
       { teamId: teamData.team_id, userId: memberToResetSpend.user_id },
       {
         onSuccess: () => {
-          toast.success(i18n.t("teamPage.teamMemberTab.spendResetToast", { defaultValue: "Team member spend reset to ¥0" }));
+          toast.success(
+            i18n.t("teamPage.teamMemberTab.spendResetToast", { defaultValue: "Team member spend reset to ¥0" }),
+          );
           setMemberToResetSpend(null);
           onMemberSpendReset();
         },
@@ -284,7 +355,11 @@ export default function TeamMemberTab({
       { teamId: teamData.team_id, userId: memberToResetBudget.user_id },
       {
         onSuccess: () => {
-          toast.success(i18n.t("teamPage.teamMemberTab.budgetResetToast", { defaultValue: "Team member budget reset to the team default" }));
+          toast.success(
+            i18n.t("teamPage.teamMemberTab.budgetResetToast", {
+              defaultValue: "Team member budget reset to the team default",
+            }),
+          );
           setMemberToResetBudget(null);
           onMemberBudgetReset();
         },
@@ -294,8 +369,12 @@ export default function TeamMemberTab({
   };
 
   const resetSpendDisabledReason = (member: Member): string | null => {
-    if (!isProxyAdmin && member.user_id === userId) return i18n.t("teamPage.teamMemberTab.askProxyAdminReset", { defaultValue: "Ask a proxy admin to reset your own spend" });
-    if (getUserCurrentCycleSpend(member.user_id) <= 0) return i18n.t("teamPage.teamMemberTab.noSpendToReset", { defaultValue: "No current cycle spend to reset" });
+    if (!isProxyAdmin && member.user_id === userId)
+      return i18n.t("teamPage.teamMemberTab.askProxyAdminReset", {
+        defaultValue: "Ask a proxy admin to reset your own spend",
+      });
+    if (getUserCurrentCycleSpend(member.user_id) <= 0)
+      return i18n.t("teamPage.teamMemberTab.noSpendToReset", { defaultValue: "No current cycle spend to reset" });
     return null;
   };
 
@@ -313,7 +392,9 @@ export default function TeamMemberTab({
         onDelete={handleMemberDelete}
         onAddMember={() => setIsAddMemberModalVisible(true)}
         roleColumnTitle={i18n.t("teamPage.teamMemberTab.roleColumnTitle", { defaultValue: "Team Role" })}
-        roleTooltip={i18n.t("teamPage.teamMemberTab.roleTooltip", { defaultValue: "This role applies only to this team and is independent from the user's proxy-level role." })}
+        roleTooltip={i18n.t("teamPage.teamMemberTab.roleTooltip", {
+          defaultValue: "This role applies only to this team and is independent from the user's proxy-level role.",
+        })}
         extraColumns={extraColumns}
         showDeleteForMember={() =>
           isProxyAdmin || (canEditTeam && !isUserTeamAdmin) || (isUserTeamAdmin && !disableTeamAdminDeleteTeamUser)
@@ -324,7 +405,9 @@ export default function TeamMemberTab({
       <Dialog open={memberToResetSpend !== null} onOpenChange={(open) => !open && setMemberToResetSpend(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{i18n.t("teamPage.teamMemberTab.resetSpendTitle", { defaultValue: "Reset Team Member Spend" })}</DialogTitle>
+            <DialogTitle>
+              {i18n.t("teamPage.teamMemberTab.resetSpendTitle", { defaultValue: "Reset Team Member Spend" })}
+            </DialogTitle>
           </DialogHeader>
           <p>
             <Trans
@@ -338,7 +421,9 @@ export default function TeamMemberTab({
             <Trans
               i18nKey="teamPage.teamMemberTab.resetSpendDetail"
               defaults="Current cycle spend: <strong>¥{{spend}}</strong>. This is the value checked against the member's budget. Total spend and logs are preserved."
-              values={{ spend: formatNumberWithCommas(getUserCurrentCycleSpend(memberToResetSpend?.user_id ?? null), 4) }}
+              values={{
+                spend: formatNumberWithCommas(getUserCurrentCycleSpend(memberToResetSpend?.user_id ?? null), 4),
+              }}
               components={{ strong: <strong /> }}
             />
           </p>
@@ -355,13 +440,18 @@ export default function TeamMemberTab({
       <Dialog open={memberToResetBudget !== null} onOpenChange={(open) => !open && setMemberToResetBudget(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{i18n.t("teamPage.teamMemberTab.resetBudgetTitle", { defaultValue: "Reset Team Member Budget" })}</DialogTitle>
+            <DialogTitle>
+              {i18n.t("teamPage.teamMemberTab.resetBudgetTitle", { defaultValue: "Reset Team Member Budget" })}
+            </DialogTitle>
           </DialogHeader>
           <p>
             <Trans
               i18nKey="teamPage.teamMemberTab.resetBudgetBody"
               defaults="Remove the custom budget for <strong>{{user}}</strong> and put them back on the team default of <strong>{{budget}}</strong>?"
-              values={{ user: memberToResetBudget?.user_email || memberToResetBudget?.user_id, budget: formatBudget(teamDefaultBudget) }}
+              values={{
+                user: memberToResetBudget?.user_email || memberToResetBudget?.user_id,
+                budget: formatBudget(teamDefaultBudget),
+              }}
               components={{ strong: <strong /> }}
             />
           </p>

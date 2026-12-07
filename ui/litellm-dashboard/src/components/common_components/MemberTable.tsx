@@ -16,6 +16,7 @@ import { StatusBadge } from "@/components/shared/table_cells";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { SimpleTooltip } from "@/components/ui/tooltip";
+import { roleLabel } from "@/utils/roleLabels";
 
 import TableIconActionButton from "./IconActionButton/TableIconActionButtons/TableIconActionButton";
 
@@ -58,7 +59,10 @@ const ROLE_LABELS: ReadonlyMap<string, { readonly key: string; readonly defaultV
 
 export const memberRoleLabel = (t: TFunction, role: string): string => {
   const label = ROLE_LABELS.get(role.toLowerCase());
-  return label === undefined ? role : t(label.key, { defaultValue: label.defaultValue });
+  if (label !== undefined) {
+    return t(label.key, { defaultValue: label.defaultValue });
+  }
+  return roleLabel(role, role);
 };
 
 const isAdminRole = (role: string): boolean => {

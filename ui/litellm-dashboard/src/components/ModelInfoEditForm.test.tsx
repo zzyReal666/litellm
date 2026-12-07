@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent, { PointerEventsCheckLevel } from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
@@ -27,6 +27,7 @@ const renderForm = ({
   onSubmit = vi.fn().mockResolvedValue(undefined),
   isEditing = true,
   litellmParams = { model: "gpt-4o" } as Record<string, unknown>,
+  ptuEnabled = false,
 } = {}) =>
   render(
     <ModelInfoEditForm
@@ -41,7 +42,7 @@ const renderForm = ({
       isEditing={isEditing}
       isSaving={false}
       isWildcardModel={false}
-      ptuCostAttributionEnabled={false}
+      ptuCostAttributionEnabled={ptuEnabled}
       showCacheControl={false}
       setShowCacheControl={vi.fn()}
       onCancel={vi.fn()}
@@ -151,5 +152,77 @@ describe("ModelInfoEditForm existing-credentials picker", () => {
 
     renderForm({ isEditing: false });
     expect(screen.getByText("Manual")).toBeInTheDocument();
+  });
+});
+
+describe("numeric input bounds", () => {
+  const typeInto = (placeholder: string, value: string): HTMLInputElement => {
+    const input = screen.getByPlaceholderText(placeholder);
+    fireEvent.change(input, { target: { value } });
+    return input as HTMLInputElement;
+  };
+
+  it("caps the integer limit fields at ten digits", () => {
+    renderForm();
+    expect(typeInto("Enter timeout", "123456789012345").value).toBe("1234567890");
+    expect(typeInto("Enter max retries", "123456789012345").value).toBe("1234567890");
+  });
+
+  it("caps money fields at ten integer digits and six decimals", () => {
+    renderForm();
+    expect(typeInto("Enter input cost", "1234567890123.123456789").value).toBe("1234567890.123456");
+    expect(typeInto("Enter output cost", "1.123456789").value).toBe("1.123456");
+  });
+
+  it("caps the PTU count and PTU rate fields", () => {
+    renderForm({ ptuEnabled: true });
+    expect(typeInto("e.g. 15", "123456789012345").value).toBe("1234567890");
+    expect(typeInto("e.g. 2.00", "1234567890123.123456789").value).toBe("1234567890.123456");
+  });
+
+  it("rejects a retry count above the range and blocks saving it", async () => {
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
+    const user = userEvent.setup({ pointerEventsCheck: PointerEventsCheckLevel.Never });
+    renderForm({ onSubmit });
+
+    typeInto("Enter max retries", "9999999999");
+    await user.click(screen.getByRole("button", { name: /save changes/i }));
+
+    expect(await screen.findByText(/Enter a whole number from 0 to 1000000000/)).toBeInTheDocument();
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it("rejects a non-integral retry count", async () => {
+    const user = userEvent.setup({ pointerEventsCheck: PointerEventsCheckLevel.Never });
+    renderForm();
+
+    expect(typeInto("Enter max retries", "1.5").value).toBe("1.5");
+    await user.click(screen.getByRole("button", { name: /save changes/i }));
+
+    expect(await screen.findByText(/Enter a whole number from 0 to 1000000000/)).toBeInTheDocument();
+  });
+
+  it("rejects a timeout above one day", async () => {
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
+    const user = userEvent.setup({ pointerEventsCheck: PointerEventsCheckLevel.Never });
+    renderForm({ onSubmit });
+
+    typeInto("Enter timeout", "86401");
+    await user.click(screen.getByRole("button", { name: /save changes/i }));
+
+    expect(await screen.findByText(/Enter whole seconds from 0 to 86400/)).toBeInTheDocument();
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it("rejects a cost above the amount range", async () => {
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
+    const user = userEvent.setup({ pointerEventsCheck: PointerEventsCheckLevel.Never });
+    renderForm({ onSubmit });
+
+    expect(typeInto("Enter input cost", "9999999999").value).toBe("9999999999");
+    await user.click(screen.getByRole("button", { name: /save changes/i }));
+
+    expect(await screen.findByText(/Enter an amount from 0 to 1000000000/)).toBeInTheDocument();
+    expect(onSubmit).not.toHaveBeenCalled();
   });
 });

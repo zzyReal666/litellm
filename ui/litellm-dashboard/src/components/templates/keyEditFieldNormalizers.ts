@@ -1,3 +1,5 @@
+import { modelLabel } from "@/lib/modelLabels";
+
 const WORD_FORM_BUDGET_DURATIONS: Record<string, string> = {
   hourly: "1h",
   daily: "24h",
@@ -30,8 +32,8 @@ export const modelSentinelOptions = (
   keyTeamId: string | null | undefined,
   teamLoaded: boolean,
 ): { value: string; label: string }[] => {
-  if (keyTeamId == null) return [{ value: "all-proxy-models", label: "All Proxy Models" }];
-  return teamLoaded ? [{ value: "all-team-models", label: "All Team Models" }] : [];
+  if (keyTeamId == null) return [{ value: "all-proxy-models", label: modelLabel("all-proxy-models") }];
+  return teamLoaded ? [{ value: "all-team-models", label: modelLabel("all-team-models") }] : [];
 };
 
 export type MovedMetadataTags = {

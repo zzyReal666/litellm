@@ -19,26 +19,45 @@ export const teamUserSpendRowId = (row: TeamUserSpendRow): string => `${row.team
 export const sortBySpendDesc = (rows: readonly TeamUserSpendRow[]): TeamUserSpendRow[] =>
   [...rows].sort((a, b) => b.spend - a.spend || teamLabel(a).localeCompare(teamLabel(b)));
 
-export const buildTeamUserSpendCsv = (response: TeamUserSpendResponse): string =>
-  Papa.unparse(
+const header = (key: string, defaultValue: string): string => i18n.t(key, { defaultValue });
+
+export const buildTeamUserSpendCsv = (response: TeamUserSpendResponse): string => {
+  const headers = {
+    startDate: header("shared.advancedDatePicker.startDate", "Start Date"),
+    endDate: header("shared.advancedDatePicker.endDate", "End Date"),
+    team: header("usagePage.teamUserSpend.colTeam", "Team"),
+    teamId: header("molecules.modelsColumns.teamId", "Team ID"),
+    user: header("usagePage.teamUserSpend.colUser", "User"),
+    userId: header("user.userId", "User ID"),
+    userEmail: header("perUserUsage.colUserEmail", "User Email"),
+    spend: header("viewUsers.columns.spendUsd", "Spend (CNY)"),
+    requests: header("usagePage.teamUserSpend.colRequests", "Requests"),
+    successful: header("usagePage.teamUserSpend.colSuccessful", "Successful"),
+    failed: header("usagePage.teamUserSpend.colFailed", "Failed"),
+    promptTokens: header("chartsCategory.promptTokens", "Prompt Tokens"),
+    completionTokens: header("chartsCategory.completionTokens", "Completion Tokens"),
+    totalTokens: header("activityMetrics.totalTokens", "Total Tokens"),
+  };
+  return Papa.unparse(
     sortBySpendDesc(response.results).map((row) => ({
-      "Start Date": response.start_date,
-      "End Date": response.end_date,
-      Team: teamLabel(row),
-      "Team ID": row.team_id,
-      User: userLabel(row),
-      "User ID": row.user_id,
-      "User Email": row.user_email ?? "",
-      "Spend (CNY)": row.spend,
-      Requests: row.api_requests,
-      Successful: row.successful_requests,
-      Failed: row.failed_requests,
-      "Prompt Tokens": row.prompt_tokens,
-      "Completion Tokens": row.completion_tokens,
-      "Total Tokens": row.total_tokens,
+      [headers.startDate]: response.start_date,
+      [headers.endDate]: response.end_date,
+      [headers.team]: teamLabel(row),
+      [headers.teamId]: row.team_id,
+      [headers.user]: userLabel(row),
+      [headers.userId]: row.user_id,
+      [headers.userEmail]: row.user_email ?? "",
+      [headers.spend]: row.spend,
+      [headers.requests]: row.api_requests,
+      [headers.successful]: row.successful_requests,
+      [headers.failed]: row.failed_requests,
+      [headers.promptTokens]: row.prompt_tokens,
+      [headers.completionTokens]: row.completion_tokens,
+      [headers.totalTokens]: row.total_tokens,
     })),
     { escapeFormulae: true },
   );
+};
 
 export const teamUserSpendCsvFileName = (response: TeamUserSpendResponse): string =>
   i18n.t("usagePage.teamUserSpend.csvFileName", {

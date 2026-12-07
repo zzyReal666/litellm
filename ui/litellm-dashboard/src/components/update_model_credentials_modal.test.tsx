@@ -1,9 +1,10 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import UpdateModelCredentialsModal from "./update_model_credentials_modal";
 import * as networking from "./networking";
 import { toast } from "@/lib/toast";
+import i18n from "@/lib/i18n";
 
 vi.mock("./networking", async () => {
   const actual = await vi.importActual("./networking");
@@ -66,6 +67,19 @@ describe("UpdateModelCredentialsModal", () => {
     expect(payload).toEqual({ litellm_params: { api_key: "sk-rotated-9988" }, model_info: { id: "model-123" } });
     expect(onUpdated).toHaveBeenCalledTimes(1);
     expect(onCancel).toHaveBeenCalledTimes(1);
+    expect(mockToast.success).toHaveBeenCalledWith("API key updated");
+  });
+
+  it("reports a failed update", async () => {
+    mockModelPatchUpdateCall.mockRejectedValueOnce(new Error("boom"));
+    const user = userEvent.setup();
+    renderModal();
+
+    fireEvent.change(screen.getByLabelText(/new api key/i), { target: { value: "sk-fail-1" } });
+    await user.click(screen.getByRole("button", { name: /update api key/i }));
+
+    await waitFor(() => expect(mockToast.fromError).toHaveBeenCalledWith("Failed to update API key"));
+    expect(mockModelPatchUpdateCall).toHaveBeenCalledTimes(1);
   });
 
   it("does not call the update API when the field is left blank", async () => {
@@ -141,5 +155,40 @@ describe("UpdateModelCredentialsModal", () => {
     await user.click(screen.getByRole("button", { name: /hide password/i }));
     expect(field).toHaveAttribute("type", "password");
     expect(field).toHaveValue("sk-peek-42");
+  });
+});
+
+describe("UpdateModelCredentialsModal in zh-CN", () => {
+  afterEach(async () => {
+    cleanup();
+    await i18n.changeLanguage("en");
+  });
+
+  it("renders the cancel button in Chinese", async () => {
+    await i18n.changeLanguage("zh-CN");
+    renderModal();
+
+    expect(screen.getByRole("button", { name: "取消" })).toBeInTheDocument();
+  });
+
+  it("shows the required message in Chinese", async () => {
+    await i18n.changeLanguage("zh-CN");
+    const user = userEvent.setup();
+    renderModal();
+
+    await user.click(screen.getByRole("button", { name: "更新 API 密钥" }));
+
+    expect(await screen.findByText("请输入新的 API 密钥")).toBeInTheDocument();
+  });
+
+  it("reports the success toast in Chinese", async () => {
+    await i18n.changeLanguage("zh-CN");
+    const user = userEvent.setup();
+    renderModal();
+
+    fireEvent.change(screen.getByLabelText("新 API 密钥"), { target: { value: "sk-zh-1" } });
+    await user.click(screen.getByRole("button", { name: "更新 API 密钥" }));
+
+    await waitFor(() => expect(mockToast.success).toHaveBeenCalledWith("API 密钥已更新"));
   });
 });

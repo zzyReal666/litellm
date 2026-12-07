@@ -88,16 +88,22 @@ function ModelInformationCell({ model, displayName }: { model: ModelData; displa
         <div className="flex flex-col gap-3">
           <div className="flex items-center gap-2">
             {model.provider ? <ProviderLogo provider={model.provider} className="size-4 shrink-0" /> : null}
-            <span className="truncate text-xs text-muted-foreground">{model.provider || t("molecules.modelsColumns.unknownProvider", { defaultValue: "Unknown provider" })}</span>
+            <span className="truncate text-xs text-muted-foreground">
+              {model.provider || t("molecules.modelsColumns.unknownProvider", { defaultValue: "Unknown provider" })}
+            </span>
           </div>
           <div className="flex flex-col gap-0.5">
-            <span className="text-xs text-muted-foreground">{t("molecules.modelsColumns.publicModelName", { defaultValue: "Public Model Name" })}</span>
+            <span className="text-xs text-muted-foreground">
+              {t("molecules.modelsColumns.publicModelName", { defaultValue: "Public Model Name" })}
+            </span>
             <span className="truncate text-sm font-medium text-foreground" title={displayName}>
               {displayName}
             </span>
           </div>
           <div className="flex flex-col gap-0.5">
-            <span className="text-xs text-muted-foreground">{t("molecules.modelsColumns.litellmModelName", { defaultValue: "网关模型名称" })}</span>
+            <span className="text-xs text-muted-foreground">
+              {t("molecules.modelsColumns.litellmModelName", { defaultValue: "网关模型名称" })}
+            </span>
             <span className="flex min-w-0 items-center gap-1.5">
               <span className="truncate font-mono text-sm text-foreground" title={litellmModelName}>
                 {litellmModelName}
@@ -107,7 +113,12 @@ function ModelInformationCell({ model, displayName }: { model: ModelData; displa
                 aria-label={t("pages.modelsAndEndpoints.copyLitellmModelName", { defaultValue: "Copy 网关模型名称" })}
                 data-testid={`copy-litellm-model-name-${model.model_info.id}`}
                 className="shrink-0 cursor-pointer text-muted-foreground hover:text-foreground"
-                onClick={() => void copyToClipboard(litellmModelName, t("pages.modelsAndEndpoints.litellmModelNameCopied", { defaultValue: "网关模型名称 copied" }))}
+                onClick={() =>
+                  void copyToClipboard(
+                    litellmModelName,
+                    t("pages.modelsAndEndpoints.litellmModelNameCopied", { defaultValue: "网关模型名称 copied" }),
+                  )
+                }
               >
                 <Copy className="size-3.5" />
               </button>
@@ -129,7 +140,9 @@ function CredentialsHeader() {
           render={
             <button
               type="button"
-              aria-label={t("pages.modelsAndEndpoints.aboutCredentialTypes", { defaultValue: "About credential types" })}
+              aria-label={t("pages.modelsAndEndpoints.aboutCredentialTypes", {
+                defaultValue: "About credential types",
+              })}
               data-testid="credentials-header-info"
               className="cursor-pointer text-muted-foreground hover:text-foreground"
             />
@@ -139,14 +152,18 @@ function CredentialsHeader() {
         </HoverCardTrigger>
         <HoverCardContent align="start" className="w-80">
           <div className="flex flex-col gap-3">
-            <span className="text-sm font-medium text-foreground">{t("molecules.modelsColumns.credentialTypes", { defaultValue: "Credential types" })}</span>
+            <span className="text-sm font-medium text-foreground">
+              {t("molecules.modelsColumns.credentialTypes", { defaultValue: "Credential types" })}
+            </span>
             <div className="flex flex-col gap-1">
               <span className="flex items-center gap-1.5 text-sm font-medium text-info">
                 <RefreshCw className="size-3.5" />
                 {t("molecules.modelsColumns.reusable", { defaultValue: "Reusable" })}
               </span>
               <span className="text-xs text-muted-foreground">
-                {t("molecules.modelsColumns.reusableDescription", { defaultValue: "Credentials saved in 中安云科 AI 安全网关 that can be added to models repeatedly." })}
+                {t("molecules.modelsColumns.reusableDescription", {
+                  defaultValue: "Credentials saved in 中安云科 AI 安全网关 that can be added to models repeatedly.",
+                })}
               </span>
             </div>
             <div className="flex flex-col gap-1">
@@ -155,7 +172,9 @@ function CredentialsHeader() {
                 {t("molecules.modelsColumns.manual", { defaultValue: "Manual" })}
               </span>
               <span className="text-xs text-muted-foreground">
-                {t("molecules.modelsColumns.manualDescription", { defaultValue: "Credentials added directly during model creation or defined in the config file." })}
+                {t("molecules.modelsColumns.manualDescription", {
+                  defaultValue: "Credentials added directly during model creation or defined in the config file.",
+                })}
               </span>
             </div>
           </div>
@@ -198,7 +217,9 @@ function CreatedByCell({ model }: { model: ModelData }) {
       ? t("molecules.modelsColumns.adminActor", { defaultValue: "Administrator" })
       : actor || t("common.unknown", { defaultValue: "Unknown" });
   const secondaryForDbModel =
-    createdAt ?? formatShortDate(model.model_info.updated_at ?? null) ?? t("common.emptyValue", { defaultValue: "None" });
+    createdAt ??
+    formatShortDate(model.model_info.updated_at ?? null) ??
+    t("common.emptyValue", { defaultValue: "None" });
 
   return (
     <div className="flex min-w-0 flex-col gap-0.5">
@@ -232,12 +253,33 @@ function CostsCell({ model }: { model: ModelData }) {
 
   return (
     <CellTooltip
-      content={hasPerSecond ? "Cost per 1M tokens; /s is cost per second of output" : t("molecules.modelsColumns.costPerMTokens", { defaultValue: "Cost per 1M tokens" })}
+      content={
+        hasPerSecond
+          ? t("molecules.modelsColumns.costPerMTokensAndSecond", {
+              defaultValue: "Cost per 1M tokens; /s is cost per second of output",
+            })
+          : t("molecules.modelsColumns.costPerMTokens", { defaultValue: "Cost per 1M tokens" })
+      }
       trigger={
         <div className="flex flex-col gap-0.5 whitespace-nowrap">
-          {showInput && <CostRow label={t("pages.modelsAndEndpoints.costInShort", { defaultValue: "IN" })} value={`¥${inputCost}`} />}
-          {showOutput && <CostRow label={t("pages.modelsAndEndpoints.costOutShort", { defaultValue: "OUT" })} value={`¥${outputCost}`} />}
-          {hasPerSecond && <CostRow label={t("pages.modelsAndEndpoints.costOutShort", { defaultValue: "OUT" })} value={formatPerSecondCost(perSecond)} />}
+          {showInput && (
+            <CostRow
+              label={t("pages.modelsAndEndpoints.costInShort", { defaultValue: "IN" })}
+              value={`¥${inputCost}`}
+            />
+          )}
+          {showOutput && (
+            <CostRow
+              label={t("pages.modelsAndEndpoints.costOutShort", { defaultValue: "OUT" })}
+              value={`¥${outputCost}`}
+            />
+          )}
+          {hasPerSecond && (
+            <CostRow
+              label={t("pages.modelsAndEndpoints.costOutShort", { defaultValue: "OUT" })}
+              value={formatPerSecondCost(perSecond)}
+            />
+          )}
         </div>
       }
     />
@@ -304,16 +346,26 @@ function ModelRowActions({
 
   const resolvePauseTooltip = (): string => {
     if (isConfigModel) {
-      return i18n.t("molecules.modelsColumns.configNoPause", { defaultValue: "Config models cannot be paused from the dashboard. Pause is DB-backed." });
+      return i18n.t("molecules.modelsColumns.configNoPause", {
+        defaultValue: "Config models cannot be paused from the dashboard. Pause is DB-backed.",
+      });
     }
     if (!isAdmin) {
-      return i18n.t("molecules.modelsColumns.nonAdminNoPause", { defaultValue: "Only proxy admins can pause or resume a model." });
+      return i18n.t("molecules.modelsColumns.nonAdminNoPause", {
+        defaultValue: "Only proxy admins can pause or resume a model.",
+      });
     }
-    return isBlocked ? i18n.t("molecules.modelsColumns.resumeTooltip", { defaultValue: "Resume model — restore normal routing." }) : i18n.t("molecules.modelsColumns.pauseTooltip", { defaultValue: "Pause model — stop routing requests until resumed." });
+    return isBlocked
+      ? i18n.t("molecules.modelsColumns.resumeTooltip", { defaultValue: "Resume model — restore normal routing." })
+      : i18n.t("molecules.modelsColumns.pauseTooltip", {
+          defaultValue: "Pause model — stop routing requests until resumed.",
+        });
   };
 
   const deleteTooltip = isConfigModel
-    ? i18n.t("molecules.modelsColumns.configNoDelete", { defaultValue: "Config model cannot be deleted on the dashboard. Please delete it from the config file." })
+    ? i18n.t("molecules.modelsColumns.configNoDelete", {
+        defaultValue: "Config model cannot be deleted on the dashboard. Please delete it from the config file.",
+      })
     : i18n.t("molecules.modelsColumns.deleteModel", { defaultValue: "Delete model" });
 
   return (
@@ -333,7 +385,11 @@ function ModelRowActions({
                   size="sm"
                   checked={!isBlocked}
                   disabled={!isPauseToggleable}
-                  aria-label={isBlocked ? i18n.t("molecules.modelsColumns.resumeModel", { defaultValue: "Resume model" }) : i18n.t("molecules.modelsColumns.pauseModel", { defaultValue: "Pause model" })}
+                  aria-label={
+                    isBlocked
+                      ? i18n.t("molecules.modelsColumns.resumeModel", { defaultValue: "Resume model" })
+                      : i18n.t("molecules.modelsColumns.pauseModel", { defaultValue: "Pause model" })
+                  }
                   data-testid={`model-pause-toggle-${modelId}`}
                   onCheckedChange={(nextChecked) => {
                     if (isPauseToggleable && onTogglePauseClick && modelId) {
@@ -414,8 +470,16 @@ export const getModelsTableColumns = ({
   {
     id: MODEL_NAME_COLUMN_ID,
     accessorFn: (row) => row.model_name ?? "",
-    meta: { title: i18n.t("molecules.modelsColumns.modelInformation", { defaultValue: "Model Information" }), skeleton: "twoLine" },
-    header: ({ column }) => <DataTableSortHeader column={column} title={i18n.t("molecules.modelsColumns.modelInformation", { defaultValue: "Model Information" })} />,
+    meta: {
+      title: i18n.t("molecules.modelsColumns.modelInformation", { defaultValue: "Model Information" }),
+      skeleton: "twoLine",
+    },
+    header: ({ column }) => (
+      <DataTableSortHeader
+        column={column}
+        title={i18n.t("molecules.modelsColumns.modelInformation", { defaultValue: "Model Information" })}
+      />
+    ),
     enableSorting: true,
     size: 280,
     minSize: 160,
@@ -445,7 +509,12 @@ export const getModelsTableColumns = ({
     id: CREATED_BY_COLUMN_ID,
     accessorFn: (row) => row.model_info.created_by ?? "",
     meta: { title: i18n.t("molecules.modelsColumns.createdBy", { defaultValue: "Created By" }), skeleton: "twoLine" },
-    header: ({ column }) => <DataTableSortHeader column={column} title={i18n.t("molecules.modelsColumns.createdBy", { defaultValue: "Created By" })} />,
+    header: ({ column }) => (
+      <DataTableSortHeader
+        column={column}
+        title={i18n.t("molecules.modelsColumns.createdBy", { defaultValue: "Created By" })}
+      />
+    ),
     enableSorting: true,
     size: 180,
     minSize: 110,
@@ -455,23 +524,27 @@ export const getModelsTableColumns = ({
     id: UPDATED_AT_COLUMN_ID,
     accessorFn: (row) => row.model_info.updated_at ?? "",
     meta: { title: i18n.t("common.updatedAt", { defaultValue: "Updated At" }) },
-    header: ({ column }) => <DataTableSortHeader column={column} title={i18n.t("common.updatedAt", { defaultValue: "Updated At" })} />,
+    header: ({ column }) => (
+      <DataTableSortHeader column={column} title={i18n.t("common.updatedAt", { defaultValue: "Updated At" })} />
+    ),
     enableSorting: true,
     size: 140,
     minSize: 100,
     cell: ({ row }) => (
-    <DateCell
-      value={row.original.model_info.updated_at ?? row.original.model_info.created_at}
-      precision="date"
-      fallback={i18n.t("common.emptyValue", { defaultValue: "暂无" })}
-    />
-  ),
+      <DateCell
+        value={row.original.model_info.updated_at ?? row.original.model_info.created_at}
+        precision="date"
+        fallback={i18n.t("common.emptyValue", { defaultValue: "暂无" })}
+      />
+    ),
   },
   {
     id: COSTS_COLUMN_ID,
     accessorFn: (row) => row.input_cost,
     meta: { title: i18n.t("molecules.modelsColumns.costs", { defaultValue: "Costs" }), numeric: true },
-    header: ({ column }) => <DataTableSortHeader column={column} title={i18n.t("molecules.modelsColumns.costs", { defaultValue: "Costs" })} />,
+    header: ({ column }) => (
+      <DataTableSortHeader column={column} title={i18n.t("molecules.modelsColumns.costs", { defaultValue: "Costs" })} />
+    ),
     enableSorting: true,
     size: 130,
     minSize: 90,
@@ -496,7 +569,10 @@ export const getModelsTableColumns = ({
   {
     id: ACCESS_GROUPS_COLUMN_ID,
     accessorFn: (row) => row.model_info.access_groups ?? [],
-    meta: { title: i18n.t("molecules.modelsColumns.modelAccessGroup", { defaultValue: "Model Access Group" }), skeleton: "chips" },
+    meta: {
+      title: i18n.t("molecules.modelsColumns.modelAccessGroup", { defaultValue: "Model Access Group" }),
+      skeleton: "chips",
+    },
     header: i18n.t("molecules.modelsColumns.modelAccessGroup", { defaultValue: "Model Access Group" }),
     enableSorting: false,
     size: 200,
@@ -507,7 +583,12 @@ export const getModelsTableColumns = ({
     id: STATUS_COLUMN_ID,
     accessorFn: (row) => row.model_info.db_model,
     meta: { title: i18n.t("molecules.modelsColumns.source", { defaultValue: "Source" }), skeleton: "badge" },
-    header: ({ column }) => <DataTableSortHeader column={column} title={i18n.t("molecules.modelsColumns.source", { defaultValue: "Source" })} />,
+    header: ({ column }) => (
+      <DataTableSortHeader
+        column={column}
+        title={i18n.t("molecules.modelsColumns.source", { defaultValue: "Source" })}
+      />
+    ),
     enableSorting: true,
     size: 140,
     minSize: 100,
@@ -515,12 +596,19 @@ export const getModelsTableColumns = ({
       row.original.model_info.db_model ? (
         <StatusBadge tone="info" label={i18n.t("molecules.modelsColumns.dbModel", { defaultValue: "DB Model" })} />
       ) : (
-        <StatusBadge tone="neutral" label={i18n.t("molecules.modelsColumns.configModel", { defaultValue: "Config Model" })} />
+        <StatusBadge
+          tone="neutral"
+          label={i18n.t("molecules.modelsColumns.configModel", { defaultValue: "Config Model" })}
+        />
       ),
   },
   {
     id: "actions",
-    meta: { title: i18n.t("common.actions", { defaultValue: "Actions" }), className: "text-right", headerClassName: "text-right" },
+    meta: {
+      title: i18n.t("common.actions", { defaultValue: "Actions" }),
+      className: "text-right",
+      headerClassName: "text-right",
+    },
     header: i18n.t("common.actions", { defaultValue: "Actions" }),
     enableSorting: false,
     enableHiding: false,

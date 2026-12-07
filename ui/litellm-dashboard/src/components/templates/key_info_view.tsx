@@ -15,6 +15,7 @@ import { Card } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { EntityLink } from "@/components/shared/EntityLink";
+import { modelLabel } from "@/lib/modelLabels";
 import { modelGroupHref, teamDetailHref } from "@/utils/entityLinks";
 import { BadgeLink } from "@/components/shared/BadgeLink";
 import { KeyInfoHeader } from "./KeyInfoHeader";
@@ -760,7 +761,7 @@ export default function KeyInfoView({
                   {currentKeyData.models && currentKeyData.models.length > 0 ? (
                     currentKeyData.models.map((model, index) => (
                       <BadgeLink key={index} href={modelGroupHref(model)} className="min-w-0 break-words">
-                        {model}
+                        {modelLabel(model)}
                       </BadgeLink>
                     ))
                   ) : (
@@ -1202,7 +1203,7 @@ export default function KeyInfoView({
                       {currentKeyData.models && currentKeyData.models.length > 0 ? (
                         currentKeyData.models.map((model, index) => (
                           <BadgeLink key={index} href={modelGroupHref(model)} className="min-w-0 break-words">
-                            {model}
+                            {modelLabel(model)}
                           </BadgeLink>
                         ))
                       ) : (

@@ -4,6 +4,7 @@ import { renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import useAuthorized from "./useAuthorized";
+import i18n from "@/lib/i18n";
 
 // Unmock useAuthorized to test the actual implementation
 vi.unmock("@/app/(dashboard)/hooks/useAuthorized");
@@ -102,7 +103,7 @@ describe("useAuthorized", () => {
     });
   });
 
-  afterEach(() => {
+  afterEach(async () => {
     Object.defineProperty(window, "location", {
       value: originalLocation,
       writable: true,
@@ -115,6 +116,7 @@ describe("useAuthorized", () => {
     checkTokenValidityMock.mockReset();
     buildLoginUrlWithReturnMock.mockClear();
     clearCookie();
+    await i18n.changeLanguage("en");
   });
 
   it("should decode the token and expose user details", async () => {
@@ -152,7 +154,7 @@ describe("useAuthorized", () => {
     expect(result.current.userId).toBe("user-1");
     expect(result.current.userEmail).toBe("user@example.com");
     expect(result.current.userRole).toBe("Admin");
-    expect(result.current.userRoleLabel).toBe("Admin");
+    expect(result.current.userRoleLabel).toBe("Proxy Admin");
     expect(result.current.isViewOnly).toBe(false);
     expect(result.current.premiumUser).toBe(true);
     expect(result.current.disabledPersonalKeyCreation).toBe(false);
@@ -197,6 +199,36 @@ describe("useAuthorized", () => {
     expect(result.current.isViewOnly).toBe(true);
     expect(replaceMock).not.toHaveBeenCalled();
     expect(clearTokenCookiesMock).not.toHaveBeenCalled();
+  });
+
+  it("localizes the account menu role label into Chinese", async () => {
+    await i18n.changeLanguage("zh-CN");
+    getUiConfigMock.mockResolvedValue({
+      server_root_path: "/",
+      proxy_base_url: null,
+      auto_redirect_to_sso: false,
+      admin_ui_disabled: false,
+      sso_configured: false,
+    });
+    const decodedPayload = {
+      key: "api-key-789",
+      user_id: "user-3",
+      user_email: "viewer@example.com",
+      user_role: "internal_user_viewer",
+      premium_user: false,
+      disabled_non_admin_personal_key_creation: false,
+      login_method: "username_password",
+    };
+    decodeTokenMock.mockReturnValue(decodedPayload);
+    checkTokenValidityMock.mockReturnValue(true);
+    const token = createJwt(decodedPayload);
+    document.cookie = `token=${token}; path=/;`;
+
+    const { result } = renderHook(() => useAuthorized(), { wrapper });
+
+    await waitFor(() => {
+      expect(result.current.userRoleLabel).toBe("内部查看者");
+    });
   });
 
   it("should clear cookies and redirect on an invalid token", async () => {

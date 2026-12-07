@@ -2,6 +2,7 @@
 import { HIDE_MODEL_TEAM_FIELD } from "@/lib/hiddenProductEntries";
 
 import i18n from "@/lib/i18n";
+import { MAX_AMOUNT_DECIMALS, MAX_LIMIT_DIGITS } from "@/lib/forms/rateLimitField";
 import { useTranslation } from "react-i18next";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CircleHelp } from "lucide-react";
@@ -38,6 +39,7 @@ import type { Tag } from "./tag_management/types";
 import VectorStoreSelector from "./vector_store_management/VectorStoreSelector";
 import { formatPtuUtcDisplay, utcIsoToPickerValue } from "../utils/ptuDatetime";
 import { isMaskedSecret } from "../utils/maskedSecretUtils";
+import { isValidAmountValue, isValidRateLimitValue } from "@/lib/forms/rateLimitField";
 import {
   MAX_COST_PER_PTU_PER_HOUR,
   MAX_PTU_COUNT,
@@ -88,6 +90,14 @@ const PTU_EDIT_FIELDS: PtuEditField[] = [
 ];
 
 export type TouchedPricingField = "input_cost" | "output_cost" | "cache_read_cost" | "cache_write_cost";
+
+const MAX_TIMEOUT_SECONDS = 86_400;
+
+const isBlank = (value: unknown): boolean => value === null || value === undefined || String(value).trim() === "";
+
+const RATE_LIMIT_FIELDS: readonly ModelEditFieldName[] = ["tpm", "rpm", "max_retries"];
+
+const TIMEOUT_FIELDS: readonly ModelEditFieldName[] = ["timeout", "stream_timeout"];
 
 const PRICING_FIELDS: readonly TouchedPricingField[] = [
   "input_cost",
@@ -196,7 +206,43 @@ const buildSchema = (ptuEnabled: boolean, isFieldTouched: (field: TouchedPricing
       );
     }
     if (values.litellm_extra_params && !isJson(values.litellm_extra_params)) {
-      reject("litellm_extra_params", i18n.t("modelInfoEditForm.invalidJson", { defaultValue: "Please enter valid JSON" }));
+      reject(
+        "litellm_extra_params",
+        i18n.t("modelInfoEditForm.invalidJson", { defaultValue: "Please enter valid JSON" }),
+      );
+    }
+
+    const rateLimitMessage = i18n.t("validation.rateLimitWholeNumber", {
+      defaultValue: "Enter a whole number from 0 to 1000000000, or leave empty for unlimited",
+    });
+    for (const field of RATE_LIMIT_FIELDS) {
+      if (!isValidRateLimitValue(values[field])) {
+        reject(field, rateLimitMessage);
+      }
+    }
+
+    const timeoutMessage = i18n.t("modelInfoEditForm.timeoutRange", {
+      defaultValue: "Enter whole seconds from 0 to {{max}}, or leave empty for the default",
+      max: MAX_TIMEOUT_SECONDS,
+    });
+    for (const field of TIMEOUT_FIELDS) {
+      const value = values[field];
+      if (isBlank(value)) {
+        continue;
+      }
+      const numeric = Number(value);
+      if (!isValidRateLimitValue(value) || numeric > MAX_TIMEOUT_SECONDS) {
+        reject(field, timeoutMessage);
+      }
+    }
+
+    const amountMessage = i18n.t("validation.amountRange", {
+      defaultValue: "Enter an amount from 0 to 1000000000 with at most six decimals, or leave empty for unlimited",
+    });
+    for (const field of PRICING_FIELDS) {
+      if (!isValidAmountValue(values[field])) {
+        reject(field, amountMessage);
+      }
     }
 
     // antd validates only mounted fields, and the PTU block does not render when the flag is off.
@@ -223,15 +269,24 @@ const buildSchema = (ptuEnabled: boolean, isFieldTouched: (field: TouchedPricing
       );
     }
     if (isFilledPtuValue(values.ptu_count) !== isFilledPtuValue(values.cost_per_ptu_per_hour)) {
-      const message = i18n.t("modelInfoEditForm.ptuFieldsTogether", { defaultValue: "PTU Count and Cost per PTU / Hour must be set together" });
+      const message = i18n.t("modelInfoEditForm.ptuFieldsTogether", {
+        defaultValue: "PTU Count and Cost per PTU / Hour must be set together",
+      });
       reject("ptu_count", message);
       reject("cost_per_ptu_per_hour", message);
     }
     if (isFilledPtuValue(values.ptu_count) && !isFilledPtuValue(values.ptu_effective_from)) {
-      reject("ptu_effective_from", i18n.t("modelInfoEditForm.ptuStartRequired", { defaultValue: "PTU Effective From is required when PTU Count is set" }));
+      reject(
+        "ptu_effective_from",
+        i18n.t("modelInfoEditForm.ptuStartRequired", {
+          defaultValue: "PTU Effective From is required when PTU Count is set",
+        }),
+      );
     }
     if (!ptuWindowIsOrdered(values.ptu_effective_from, values.ptu_effective_to)) {
-      const message = i18n.t("modelInfoEditForm.ptuWindowOrder", { defaultValue: "PTU Effective To must be after PTU Effective From" });
+      const message = i18n.t("modelInfoEditForm.ptuWindowOrder", {
+        defaultValue: "PTU Effective To must be after PTU Effective From",
+      });
       reject("ptu_effective_from", message);
       reject("ptu_effective_to", message);
     }
@@ -244,7 +299,12 @@ const buildSchema = (ptuEnabled: boolean, isFieldTouched: (field: TouchedPricing
         isFilledPtuValue(value) &&
         Number(value) !== 0
       ) {
-        reject(field, i18n.t("modelInfoEditForm.ptuCostMustBeZero", { defaultValue: "A PTU deployment bills by reserved capacity, so this cost must be 0 or blank" }));
+        reject(
+          field,
+          i18n.t("modelInfoEditForm.ptuCostMustBeZero", {
+            defaultValue: "A PTU deployment bills by reserved capacity, so this cost must be 0 or blank",
+          }),
+        );
       }
     }
   });
@@ -315,7 +375,9 @@ export const toModelEditFormValues = (localModelData: any, isWildcardModel: bool
 const displayCost = (localModelData: any, field: TouchedPricingField): string => {
   const { param, info } = COST_SOURCES[field];
   const rate = localModelData?.litellm_params?.[param] ?? localModelData?.model_info?.[info];
-  return rate != null ? (Number(rate) * 1_000_000).toFixed(4) : i18n.t("modelInfoView.notSet", { defaultValue: "Not Set" });
+  return rate != null
+    ? (Number(rate) * 1_000_000).toFixed(4)
+    : i18n.t("modelInfoView.notSet", { defaultValue: "Not Set" });
 };
 
 interface ModelInfoEditFormProps {
@@ -446,6 +508,14 @@ const ModelInfoEditForm: React.FC<ModelInfoEditFormProps> = ({
     onCancel();
   };
 
+  // Triggering validation synchronously reads the pre-edit value, so defer it
+  // until react-hook-form has committed the change.
+  const revalidateField = (name: ModelEditFieldName) => {
+    window.setTimeout(() => {
+      void form.trigger(name);
+    }, 0);
+  };
+
   const textField = (name: ModelEditFieldName, label: React.ReactNode, placeholder: string, stored: unknown) => {
     const required = REQUIRED_EDIT_FIELDS.has(name);
     return (
@@ -476,12 +546,17 @@ const ModelInfoEditForm: React.FC<ModelInfoEditFormProps> = ({
         <FieldLabel>{label}</FieldLabel>
         {isEditing ? (
           <FormField control={form.control} name={name}>
-            {({ value, ...control }) => (
+            {({ value, onChange, ...control }) => (
               <NumericalInput
                 {...control}
                 aria-required={required ? "true" : undefined}
                 value={value ?? ""}
                 placeholder={placeholder}
+                maxLength={MAX_LIMIT_DIGITS}
+                onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
+                  onChange(event);
+                  revalidateField(name);
+                }}
               />
             )}
           </FormField>
@@ -492,25 +567,26 @@ const ModelInfoEditForm: React.FC<ModelInfoEditFormProps> = ({
     );
   };
 
-  const pricingField = (
-    name: TouchedPricingField,
-    label: string,
-    placeholder: string,
-    description?: string,
-  ) =>
+  const pricingField = (name: TouchedPricingField, label: string, placeholder: string, description?: string) =>
     isEditing ? (
       <FormField control={form.control} name={name} label={withRequirement(label, false)} description={description}>
-        {({ value, onChange, ...control }) => (
-          <NumericalInput
-            {...control}
-            value={value ?? ""}
-            placeholder={placeholder}
-            onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
-              markTouched(name);
-              onChange(event);
-            }}
-          />
-        )}
+        {({ value, onChange, ...control }) => {
+          const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+            markTouched(name);
+            onChange(event);
+            revalidateField(name);
+          };
+          return (
+            <NumericalInput
+              {...control}
+              value={value ?? ""}
+              placeholder={placeholder}
+              maxLength={MAX_LIMIT_DIGITS}
+              maxDecimals={MAX_AMOUNT_DECIMALS}
+              onChange={handleChange}
+            />
+          );
+        }}
       </FormField>
     ) : (
       <div>
@@ -556,8 +632,16 @@ const ModelInfoEditForm: React.FC<ModelInfoEditFormProps> = ({
               localModelData.litellm_model_name,
             )}
 
-            {pricingField("input_cost", i18n.t("modelInfoView.fieldInputCost", { defaultValue: "Input Cost (per 1M tokens)" }), i18n.t("modelInfoView.placeholderInputCost", { defaultValue: "Enter input cost" }))}
-            {pricingField("output_cost", i18n.t("modelInfoView.fieldOutputCost", { defaultValue: "Output Cost (per 1M tokens)" }), i18n.t("modelInfoView.placeholderOutputCost", { defaultValue: "Enter output cost" }))}
+            {pricingField(
+              "input_cost",
+              i18n.t("modelInfoView.fieldInputCost", { defaultValue: "Input Cost (per 1M tokens)" }),
+              i18n.t("modelInfoView.placeholderInputCost", { defaultValue: "Enter input cost" }),
+            )}
+            {pricingField(
+              "output_cost",
+              i18n.t("modelInfoView.fieldOutputCost", { defaultValue: "Output Cost (per 1M tokens)" }),
+              i18n.t("modelInfoView.placeholderOutputCost", { defaultValue: "Enter output cost" }),
+            )}
 
             {ptuCostAttributionEnabled &&
               PTU_EDIT_FIELDS.map((ptuField) => (
@@ -570,11 +654,16 @@ const ModelInfoEditForm: React.FC<ModelInfoEditFormProps> = ({
                           <NumericalInput
                             {...control}
                             id={ptuField.name}
-                            onChange={onChange}
+                            onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
+                              onChange(event);
+                              revalidateField(ptuField.name as ModelEditFieldName);
+                            }}
                             value={value ?? ""}
                             placeholder={ptuField.placeholder}
                             step={ptuField.isCount ? 1 : undefined}
                             min={ptuField.isCount ? 1 : 0}
+                            maxLength={MAX_LIMIT_DIGITS}
+                            maxDecimals={ptuField.isCount ? undefined : MAX_AMOUNT_DECIMALS}
                           />
                         ) : (
                           <UtcDateTimeInput
@@ -590,7 +679,8 @@ const ModelInfoEditForm: React.FC<ModelInfoEditFormProps> = ({
                     <Display>
                       {(ptuField.input === "datetime"
                         ? formatPtuUtcDisplay(localModelData?.model_info?.[ptuField.name])
-                        : localModelData?.model_info?.[ptuField.name]) ?? i18n.t("modelInfoView.notSet", { defaultValue: "Not Set" })}
+                        : localModelData?.model_info?.[ptuField.name]) ??
+                        i18n.t("modelInfoView.notSet", { defaultValue: "Not Set" })}
                     </Display>
                   )}
                 </div>
@@ -600,13 +690,18 @@ const ModelInfoEditForm: React.FC<ModelInfoEditFormProps> = ({
               "cache_read_cost",
               i18n.t("modelInfoView.fieldCacheReadCost", { defaultValue: "Cache Read Cost (per 1M tokens)" }),
               i18n.t("modelInfoView.placeholderCacheReadCost", { defaultValue: "Defaults to Input Cost if blank" }),
-              i18n.t("modelInfoView.tooltipCacheReadCost", { defaultValue: "If left blank on save, defaults to Input Cost." }),
+              i18n.t("modelInfoView.tooltipCacheReadCost", {
+                defaultValue: "If left blank on save, defaults to Input Cost.",
+              }),
             )}
             {pricingField(
               "cache_write_cost",
               i18n.t("modelInfoView.fieldCacheWriteCost", { defaultValue: "Cache Write Cost (per 1M tokens)" }),
               i18n.t("modelInfoView.placeholderCacheReadCost", { defaultValue: "Defaults to Input Cost if blank" }),
-              i18n.t("modelInfoView.tooltipCacheWriteCost", { defaultValue: "If left blank on save, defaults to Input Cost (backend falls back to input_cost_per_token)." }),
+              i18n.t("modelInfoView.tooltipCacheWriteCost", {
+                defaultValue:
+                  "If left blank on save, defaults to Input Cost (backend falls back to input_cost_per_token).",
+              }),
             )}
 
             {textField(
@@ -628,10 +723,30 @@ const ModelInfoEditForm: React.FC<ModelInfoEditFormProps> = ({
               localModelData.litellm_params?.organization,
             )}
 
-            {numberField("tpm", i18n.t("modelInfoView.fieldTpm", { defaultValue: "TPM (Tokens per Minute)" }), i18n.t("modelInfoView.placeholderTpm", { defaultValue: "Enter TPM" }), localModelData.litellm_params?.tpm)}
-            {numberField("rpm", i18n.t("modelInfoView.fieldRpm", { defaultValue: "RPM (Requests per Minute)" }), i18n.t("modelInfoView.placeholderRpm", { defaultValue: "Enter RPM" }), localModelData.litellm_params?.rpm)}
-            {numberField("max_retries", i18n.t("modelInfoView.fieldMaxRetries", { defaultValue: "Max Retries" }), i18n.t("modelInfoView.placeholderMaxRetries", { defaultValue: "Enter max retries" }), localModelData.litellm_params?.max_retries)}
-            {numberField("timeout", i18n.t("modelInfoView.fieldTimeout", { defaultValue: "Timeout (seconds)" }), i18n.t("modelInfoView.placeholderTimeout", { defaultValue: "Enter timeout" }), localModelData.litellm_params?.timeout)}
+            {numberField(
+              "tpm",
+              i18n.t("modelInfoView.fieldTpm", { defaultValue: "TPM (Tokens per Minute)" }),
+              i18n.t("modelInfoView.placeholderTpm", { defaultValue: "Enter TPM" }),
+              localModelData.litellm_params?.tpm,
+            )}
+            {numberField(
+              "rpm",
+              i18n.t("modelInfoView.fieldRpm", { defaultValue: "RPM (Requests per Minute)" }),
+              i18n.t("modelInfoView.placeholderRpm", { defaultValue: "Enter RPM" }),
+              localModelData.litellm_params?.rpm,
+            )}
+            {numberField(
+              "max_retries",
+              i18n.t("modelInfoView.fieldMaxRetries", { defaultValue: "Max Retries" }),
+              i18n.t("modelInfoView.placeholderMaxRetries", { defaultValue: "Enter max retries" }),
+              localModelData.litellm_params?.max_retries,
+            )}
+            {numberField(
+              "timeout",
+              i18n.t("modelInfoView.fieldTimeout", { defaultValue: "Timeout (seconds)" }),
+              i18n.t("modelInfoView.placeholderTimeout", { defaultValue: "Enter timeout" }),
+              localModelData.litellm_params?.timeout,
+            )}
             {numberField(
               "stream_timeout",
               i18n.t("modelInfoView.fieldStreamTimeout", { defaultValue: "Stream Timeout (seconds)" }),
@@ -640,16 +755,23 @@ const ModelInfoEditForm: React.FC<ModelInfoEditFormProps> = ({
             )}
 
             <div>
-              <FieldLabel>{i18n.t("modelInfoView.fieldModelAccessGroups", { defaultValue: "Model Access Groups" })}</FieldLabel>
+              <FieldLabel>
+                {i18n.t("modelInfoView.fieldModelAccessGroups", { defaultValue: "Model Access Groups" })}
+              </FieldLabel>
               {isEditing ? (
                 tagsField(
                   "model_access_group",
                   (modelAccessGroups ?? []).map((group) => ({ value: group, label: group })),
-                  i18n.t("modelInfoView.placeholderModelAccessGroups", { defaultValue: "Select existing groups or type to create new ones" }),
+                  i18n.t("modelInfoView.placeholderModelAccessGroups", {
+                    defaultValue: "Select existing groups or type to create new ones",
+                  }),
                 )
               ) : (
                 <Display>
-                  <ChipList values={localModelData.model_info?.access_groups} emptyLabel={i18n.t("modelInfoView.noGroupsAssigned", { defaultValue: "No groups assigned" })} />
+                  <ChipList
+                    values={localModelData.model_info?.access_groups}
+                    emptyLabel={i18n.t("modelInfoView.noGroupsAssigned", { defaultValue: "No groups assigned" })}
+                  />
                 </Display>
               )}
             </div>
@@ -658,26 +780,41 @@ const ModelInfoEditForm: React.FC<ModelInfoEditFormProps> = ({
               <FieldLabel>
                 {i18n.t("modelInfoView.fieldGuardrails", { defaultValue: "Guardrails" })}
                 <DocsHint
-                  text={i18n.t("modelInfoView.tooltipGuardrails", { defaultValue: "Apply safety guardrails to this model to filter content or enforce policies" })}
+                  text={i18n.t("modelInfoView.tooltipGuardrails", {
+                    defaultValue: "Apply safety guardrails to this model to filter content or enforce policies",
+                  })}
                 />
               </FieldLabel>
               {isEditing ? (
                 tagsField(
                   "guardrails",
                   guardrailsList.map((name) => ({ value: name, label: name })),
-                  i18n.t("modelInfoView.placeholderGuardrails", { defaultValue: "Select existing guardrails or type to create new ones" }),
+                  i18n.t("modelInfoView.placeholderGuardrails", {
+                    defaultValue: "Select existing guardrails or type to create new ones",
+                  }),
                 )
               ) : (
                 <Display>
-                  <ChipList values={localModelData.litellm_params?.guardrails} emptyLabel={i18n.t("modelInfoView.noGuardrailsAssigned", { defaultValue: "No guardrails assigned" })} />
+                  <ChipList
+                    values={localModelData.litellm_params?.guardrails}
+                    emptyLabel={i18n.t("modelInfoView.noGuardrailsAssigned", {
+                      defaultValue: "No guardrails assigned",
+                    })}
+                  />
                 </Display>
               )}
             </div>
 
             <div>
               <FieldLabel>
-                {i18n.t("modelInfoEditForm.attached-knowledge-bases-rag", { defaultValue: "Attached Knowledge Bases (RAG)" })}<DocsHint
-                  text={i18n.t("modelInfoView.tooltipKnowledgeBases", { defaultValue: "Vector stores used for RAG. Every request to this model will automatically retrieve context from these knowledge bases." })}
+                {i18n.t("modelInfoEditForm.attached-knowledge-bases-rag", {
+                  defaultValue: "Attached Knowledge Bases (RAG)",
+                })}
+                <DocsHint
+                  text={i18n.t("modelInfoView.tooltipKnowledgeBases", {
+                    defaultValue:
+                      "Vector stores used for RAG. Every request to this model will automatically retrieve context from these knowledge bases.",
+                  })}
                 />
               </FieldLabel>
               {isEditing ? (
@@ -687,7 +824,9 @@ const ModelInfoEditForm: React.FC<ModelInfoEditFormProps> = ({
                       value={value as string[] | undefined}
                       onChange={onChange}
                       accessToken={accessToken || ""}
-                      placeholder={i18n.t("modelInfoView.placeholderKnowledgeBases", { defaultValue: "Select knowledge bases (optional)" })}
+                      placeholder={i18n.t("modelInfoView.placeholderKnowledgeBases", {
+                        defaultValue: "Select knowledge bases (optional)",
+                      })}
                     />
                   )}
                 </FormField>
@@ -695,7 +834,9 @@ const ModelInfoEditForm: React.FC<ModelInfoEditFormProps> = ({
                 <Display>
                   <ChipList
                     values={localModelData.litellm_params?.vector_store_ids}
-                    emptyLabel={i18n.t("modelInfoView.noKnowledgeBasesAttached", { defaultValue: "No knowledge bases attached" })}
+                    emptyLabel={i18n.t("modelInfoView.noKnowledgeBasesAttached", {
+                      defaultValue: "No knowledge bases attached",
+                    })}
                   />
                 </Display>
               )}
@@ -707,24 +848,33 @@ const ModelInfoEditForm: React.FC<ModelInfoEditFormProps> = ({
                 tagsField(
                   "tags",
                   Object.values(tagsList).map((tag: Tag) => ({ value: tag.name, label: tag.name })),
-                  i18n.t("modelInfoView.placeholderTags", { defaultValue: "Select existing tags or type to create new ones" }),
+                  i18n.t("modelInfoView.placeholderTags", {
+                    defaultValue: "Select existing tags or type to create new ones",
+                  }),
                 )
               ) : (
                 <Display>
-                  <ChipList values={localModelData.litellm_params?.tags} emptyLabel={i18n.t("modelInfoView.noTagsAssigned", { defaultValue: "No tags assigned" })} />
+                  <ChipList
+                    values={localModelData.litellm_params?.tags}
+                    emptyLabel={i18n.t("modelInfoView.noTagsAssigned", { defaultValue: "No tags assigned" })}
+                  />
                 </Display>
               )}
             </div>
 
             <div>
-              <FieldLabel>{i18n.t("modelInfoView.fieldExistingCredentials", { defaultValue: "Existing Credentials" })}</FieldLabel>
+              <FieldLabel>
+                {i18n.t("modelInfoView.fieldExistingCredentials", { defaultValue: "Existing Credentials" })}
+              </FieldLabel>
               {isEditing ? (
                 <FormField control={form.control} name="litellm_credential_name">
                   {({ id, value, onChange }) => (
                     <>
                       <SearchSelect
                         inputId={id}
-                        placeholder={i18n.t("modelInfoView.placeholderCredentials", { defaultValue: "Select or search for existing credentials" })}
+                        placeholder={i18n.t("modelInfoView.placeholderCredentials", {
+                          defaultValue: "Select or search for existing credentials",
+                        })}
                         options={credentialOptions(credentialsList)}
                         value={(value as string | null) ?? ""}
                         allowClear={false}
@@ -751,7 +901,9 @@ const ModelInfoEditForm: React.FC<ModelInfoEditFormProps> = ({
 
             {isWildcardModel && (
               <div>
-                <FieldLabel>{i18n.t("modelInfoView.fieldHealthCheckModel", { defaultValue: "Health Check Model" })}</FieldLabel>
+                <FieldLabel>
+                  {i18n.t("modelInfoView.fieldHealthCheckModel", { defaultValue: "Health Check Model" })}
+                </FieldLabel>
                 {isEditing ? (
                   <FormField control={form.control} name="health_check_model">
                     {({ id, value, onChange, onBlur }) => (
@@ -761,7 +913,11 @@ const ModelInfoEditForm: React.FC<ModelInfoEditFormProps> = ({
                         onValueChange={onChange}
                       >
                         <SelectTrigger id={id} className="w-full" onBlur={onBlur}>
-                          <SelectValue placeholder={i18n.t("modelInfoView.placeholderHealthCheckModel", { defaultValue: "Select existing health check model" })} />
+                          <SelectValue
+                            placeholder={i18n.t("modelInfoView.placeholderHealthCheckModel", {
+                              defaultValue: "Select existing health check model",
+                            })}
+                          />
                         </SelectTrigger>
                         <SelectContent>
                           <SelectItem value={null}>{i18n.t("common.none", { defaultValue: "None" })}</SelectItem>
@@ -775,7 +931,10 @@ const ModelInfoEditForm: React.FC<ModelInfoEditFormProps> = ({
                     )}
                   </FormField>
                 ) : (
-                  <Display>{localModelData.model_info?.health_check_model || i18n.t("modelInfoView.notSet", { defaultValue: "Not Set" })}</Display>
+                  <Display>
+                    {localModelData.model_info?.health_check_model ||
+                      i18n.t("modelInfoView.notSet", { defaultValue: "Not Set" })}
+                  </Display>
                 )}
               </div>
             )}
@@ -883,8 +1042,12 @@ const ModelInfoEditForm: React.FC<ModelInfoEditFormProps> = ({
 
             <div>
               <FieldLabel>
-                {i18n.t("modelInfoEditForm.litellm-params", { defaultValue: "网关参数" })}<DocsHint
-                  text={i18n.t("modelInfoView.tooltipLitellmParams", { defaultValue: "Optional litellm params used for making a litellm.completion() call. Some params are automatically added by LiteLLM." })}
+                {i18n.t("modelInfoEditForm.litellm-params", { defaultValue: "网关参数" })}
+                <DocsHint
+                  text={i18n.t("modelInfoView.tooltipLitellmParams", {
+                    defaultValue:
+                      "Optional litellm params used for making a litellm.completion() call. Some params are automatically added by LiteLLM.",
+                  })}
                 />
               </FieldLabel>
               {isEditing ? (
@@ -909,7 +1072,9 @@ const ModelInfoEditForm: React.FC<ModelInfoEditFormProps> = ({
 
             {!HIDE_MODEL_TEAM_FIELD && (
               <div>
-                <FieldLabel>{withRequirement(i18n.t("modelInfoView.fieldTeam", { defaultValue: "Team" }), false)}</FieldLabel>
+                <FieldLabel>
+                  {withRequirement(i18n.t("modelInfoView.fieldTeam", { defaultValue: "Team" }), false)}
+                </FieldLabel>
                 {isEditing ? (
                   <FormField control={form.control} name="team_id">
                     {({ id, value, onChange, onBlur }) => {

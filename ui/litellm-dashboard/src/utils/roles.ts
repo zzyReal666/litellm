@@ -1,4 +1,5 @@
 import { Member, Organization, Team } from "@/components/networking";
+import { roleLabel } from "./roleLabels";
 
 const ORG_ADMIN_MEMBERSHIP_ROLE = "org_admin";
 
@@ -100,6 +101,9 @@ export const formatUserRole = (userRole: string): string => {
       return "Unknown Role";
   }
 };
+
+export const formatUserRoleLabel = (userRole: string | null | undefined): string =>
+  roleLabel(userRole, formatUserRole(userRole ?? ""));
 
 export const isOrgAdminSessionRole = (userRole?: string | null): boolean =>
   userRole === ORG_ADMIN_MEMBERSHIP_ROLE || userRole === formatUserRole(ORG_ADMIN_MEMBERSHIP_ROLE);

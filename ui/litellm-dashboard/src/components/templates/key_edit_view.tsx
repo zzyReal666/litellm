@@ -63,6 +63,7 @@ import { TagsInput } from "@/app/(dashboard)/guardrails/_components/content_filt
 import { Tag } from "../tag_management/types";
 import EditLoggingSettings from "../team/EditLoggingSettings";
 import { useZodForm } from "@/lib/forms/useZodForm";
+import { modelLabel } from "@/lib/modelLabels";
 import VectorStoreSelector from "../vector_store_management/VectorStoreSelector";
 
 interface KeyEditViewProps {
@@ -95,10 +96,7 @@ const parseNonNegativeNumber = (raw: unknown): number | null => {
 };
 
 const isInvalidNonNegative = (raw: unknown): boolean =>
-  raw !== null &&
-  raw !== undefined &&
-  String(raw).trim() !== "" &&
-  parseNonNegativeNumber(raw) === null;
+  raw !== null && raw !== undefined && String(raw).trim() !== "" && parseNonNegativeNumber(raw) === null;
 
 const JSON_OBJECT_FIELDS = ["model_tpm_limit", "model_rpm_limit"] as const;
 
@@ -421,7 +419,7 @@ export function KeyEditView({
     ...modelSentinelOptions(keyData.team_id, team != null),
     ...availableModels.map((model) => ({
       value: model,
-      label: model,
+      label: modelLabel(model),
       disabled: hasAllModelsSentinel(selectedModels),
     })),
   ];

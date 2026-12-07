@@ -1,6 +1,7 @@
 import i18n from "@/lib/i18n";
 import { useModelCostMap } from "@/app/(dashboard)/hooks/models/useModelCostMap";
 import { useModelHub, useModelsInfo } from "@/app/(dashboard)/hooks/models/useModels";
+import { useUserEmailLookup } from "@/app/(dashboard)/hooks/users/useUsers";
 import { useQueryClient } from "@tanstack/react-query";
 import { transformModelData } from "@/app/(dashboard)/models-and-endpoints/utils/modelDataTransformer";
 import { KeyIcon, RefreshIcon, TrashIcon } from "@heroicons/react/outline";
@@ -121,6 +122,15 @@ export default function ModelInfoView({
   // Keep modelData variable name for backwards compatibility
   const modelData = transformedModelData;
   const auditModelInfo = localModelData?.model_info ?? modelData?.model_info;
+  const creatorId: string | null =
+    (auditModelInfo?.created_by as string | null | undefined) ??
+    (auditModelInfo?.updated_by as string | null | undefined) ??
+    null;
+  const { data: creatorEmailById } = useUserEmailLookup(creatorId ? [creatorId] : []);
+  const creatorDisplay =
+    (creatorId ? creatorEmailById?.[creatorId] : undefined) ??
+    creatorId ??
+    i18n.t("modelInfoView.notSet", { defaultValue: "Not Set" });
 
   const aliasForTeam = (teamId: string | null | undefined): string | null =>
     teams?.find((team) => team.team_id === teamId)?.team_alias || null;
@@ -146,7 +156,9 @@ export default function ModelInfoView({
   // Broader than the editor check: adaptive and quality routers equally have no upstream
   // credential, so the credential actions are meaningless for every auto-router strategy.
   const isAnyAutoRouter = isAutoRouterDeployment(modelData?.litellm_params);
-  const deleteLabel = isAnyAutoRouter ? i18n.t("modelInfoView.deleteAutoRouter", { defaultValue: "Delete Auto-Router" }) : i18n.t("modelInfoView.deleteModel", { defaultValue: "Delete Model" });
+  const deleteLabel = isAnyAutoRouter
+    ? i18n.t("modelInfoView.deleteAutoRouter", { defaultValue: "Delete Auto-Router" })
+    : i18n.t("modelInfoView.deleteModel", { defaultValue: "Delete Model" });
   const isComplexityRouterModel = isComplexityRouterParams(modelData?.litellm_params);
 
   const usingExistingCredential =
@@ -437,7 +449,9 @@ export default function ModelInfoView({
         onModelUpdate(updatedModelData);
       }
 
-      toast.success(i18n.t("modelInfoView.modelSettingsUpdateSuccess", { defaultValue: "Model settings updated successfully" }));
+      toast.success(
+        i18n.t("modelInfoView.modelSettingsUpdateSuccess", { defaultValue: "Model settings updated successfully" }),
+      );
       setIsEditing(false);
     } catch (error) {
       console.error("Error updating model:", error);
@@ -487,7 +501,11 @@ export default function ModelInfoView({
     if (isComplexityRouterModel) {
       const targets = buildComplexityRouterTestTargets(localModelData ?? modelData);
       if (targets.length === 0) {
-        toast.warning(i18n.t("modelInfoView.noComplexityTiers", { defaultValue: "No complexity tiers are configured yet, so there is nothing to test." }));
+        toast.warning(
+          i18n.t("modelInfoView.noComplexityTiers", {
+            defaultValue: "No complexity tiers are configured yet, so there is nothing to test.",
+          }),
+        );
         return;
       }
       setAutoRouterTestTargets(targets);
@@ -557,7 +575,10 @@ export default function ModelInfoView({
             <ArrowLeft className="size-4" />
             {i18n.t("modelInfoView.backToModels", { defaultValue: "Back to Models" })}
           </Button>
-          <h2 className="text-xl font-semibold">{i18n.t("modelInfoView.public-model-name", { defaultValue: "Public Model Name:" })}{" "}{getDisplayModelName(modelData)}</h2>
+          <h2 className="text-xl font-semibold">
+            {i18n.t("modelInfoView.public-model-name", { defaultValue: "Public Model Name:" })}{" "}
+            {getDisplayModelName(modelData)}
+          </h2>
           <div className="flex items-center cursor-pointer">
             <span className="text-sm text-muted-foreground font-mono">{modelData.model_info.id}</span>
             <Button
@@ -644,13 +665,22 @@ export default function ModelInfoView({
                 <p className="text-sm">{i18n.t("modelInfoView.provider", { defaultValue: "Provider" })}</p>
                 <div className="mt-2 flex items-center space-x-2">
                   {modelData.provider && <Logo provider={modelData.provider} className="w-4 h-4" />}
-                  <h3 className="text-lg font-medium">{modelData.provider || i18n.t("modelInfoView.notSet", { defaultValue: "Not Set" })}</h3>
+                  <h3 className="text-lg font-medium">
+                    {modelData.provider || i18n.t("modelInfoView.notSet", { defaultValue: "Not Set" })}
+                  </h3>
                 </div>
               </Card>
               <Card className="block p-6">
-                <p className="text-sm">{i18n.t("modelInfoView.litellmModel", { defaultValue: "中安云科 AI 安全网关模型" })}</p>
+                <p className="text-sm">
+                  {i18n.t("modelInfoView.litellmModel", { defaultValue: "中安云科 AI 安全网关模型" })}
+                </p>
                 <div className="mt-2 overflow-hidden">
-                  <SimpleTooltip content={modelData.litellm_model_name || i18n.t("modelInfoView.notSet", { defaultValue: "Not Set" })} className="w-full min-w-0">
+                  <SimpleTooltip
+                    content={
+                      modelData.litellm_model_name || i18n.t("modelInfoView.notSet", { defaultValue: "Not Set" })
+                    }
+                    className="w-full min-w-0"
+                  >
                     <div className="break-all text-sm font-medium leading-relaxed cursor-pointer">
                       {modelData.litellm_model_name || i18n.t("modelInfoView.notSet", { defaultValue: "Not Set" })}
                     </div>
@@ -692,10 +722,7 @@ export default function ModelInfoView({
                     d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
                   />
                 </svg>
-                {i18n.t("modelInfoView.created-by", { defaultValue: "Created By" })}{" "}
-                {auditModelInfo?.created_by ||
-                  (auditModelInfo as (typeof auditModelInfo & { updated_by?: string | null }) | undefined)?.updated_by ||
-                  i18n.t("modelInfoView.notSet", { defaultValue: "Not Set" })}
+                {i18n.t("modelInfoView.created-by", { defaultValue: "Created By" })} {creatorDisplay}
               </div>
               <div data-testid="model-updated-at" className="flex items-center gap-x-2">
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -720,7 +747,9 @@ export default function ModelInfoView({
             {/* Settings Card */}
             <Card className="block p-6">
               <div className="flex justify-between items-center mb-4">
-                <h3 className="text-lg font-medium">{i18n.t("modelInfoView.modelSettings", { defaultValue: "Model Settings" })}</h3>
+                <h3 className="text-lg font-medium">
+                  {i18n.t("modelInfoView.modelSettings", { defaultValue: "Model Settings" })}
+                </h3>
                 <div className="flex gap-2">
                   {isAutoRouterModel && canEditRouter && !isEditing && (
                     <Button onClick={() => setIsAutoRouterModalOpen(true)} className="flex items-center">
@@ -734,7 +763,12 @@ export default function ModelInfoView({
                       </Button>
                     )
                   ) : (
-                    <SimpleTooltip content={i18n.t("modelInfoView.editTooltip", { defaultValue: "Only DB models can be edited. You must be an admin or the creator of the model to edit it." })}>
+                    <SimpleTooltip
+                      content={i18n.t("modelInfoView.editTooltip", {
+                        defaultValue:
+                          "Only DB models can be edited. You must be an admin or the creator of the model to edit it.",
+                      })}
+                    >
                       <Info className="size-4 text-muted-foreground" />
                     </SimpleTooltip>
                   )}
@@ -786,9 +820,13 @@ export default function ModelInfoView({
             ? i18n.t("modelInfoView.deleteAutoRouterMessage", {
                 defaultValue: "Are you sure you want to delete this auto-router?",
               })
-            : i18n.t("modelInfoView.deleteModalMessage", { defaultValue: "Are you sure you want to delete this model?" })
+            : i18n.t("modelInfoView.deleteModalMessage", {
+                defaultValue: "Are you sure you want to delete this model?",
+              })
         }
-        resourceInformationTitle={i18n.t("modelInfoView.deleteModalResourceTitle", { defaultValue: "Model Information" })}
+        resourceInformationTitle={i18n.t("modelInfoView.deleteModalResourceTitle", {
+          defaultValue: "Model Information",
+        })}
         resourceInformation={[
           {
             label: i18n.t("modelInfoView.fieldModelName", { defaultValue: "Model Name" }),
@@ -804,7 +842,7 @@ export default function ModelInfoView({
           },
           {
             label: i18n.t("molecules.modelsColumns.createdBy", { defaultValue: "Created By" }),
-            value: modelData?.model_info?.created_by || i18n.t("modelInfoView.notSet", { defaultValue: "Not Set" }),
+            value: creatorDisplay,
           },
         ]}
         onCancel={() => setIsDeleteModalOpen(false)}
@@ -824,7 +862,9 @@ export default function ModelInfoView({
         <Dialog open={isCredentialModalOpen} onOpenChange={(open) => !open && setIsCredentialModalOpen(false)}>
           <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
             <DialogHeader>
-              <DialogTitle>{i18n.t("modelInfoView.usingExistingCredentialTitle", { defaultValue: "Using Existing Credential" })}</DialogTitle>
+              <DialogTitle>
+                {i18n.t("modelInfoView.usingExistingCredentialTitle", { defaultValue: "Using Existing Credential" })}
+              </DialogTitle>
             </DialogHeader>
             <CredentialIdentity
               className="text-sm"
@@ -868,7 +908,9 @@ export default function ModelInfoView({
       <Dialog open={isAutoRouterTestModalOpen} onOpenChange={(open) => !open && setIsAutoRouterTestModalOpen(false)}>
         <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-[700px]">
           <DialogHeader>
-            <DialogTitle>{i18n.t("addModel.addModelForm.connectionTestResultsTitle", { defaultValue: "Connection Test Results" })}</DialogTitle>
+            <DialogTitle>
+              {i18n.t("addModel.addModelForm.connectionTestResultsTitle", { defaultValue: "Connection Test Results" })}
+            </DialogTitle>
           </DialogHeader>
           {isAutoRouterTestModalOpen && accessToken && (
             <AutoRouterConnectionTest

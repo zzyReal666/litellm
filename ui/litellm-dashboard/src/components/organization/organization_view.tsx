@@ -11,6 +11,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { formatNumberWithCommas } from "@/utils/dataUtils";
 import { teamDetailHref } from "@/utils/entityLinks";
+import { modelLabel } from "@/lib/modelLabels";
+import { roleLabel } from "@/utils/roleLabels";
 import { createTeamAliasMap } from "@/utils/teamUtils";
 import { BadgeLink } from "@/components/shared/BadgeLink";
 import { ArrowLeft } from "lucide-react";
@@ -157,7 +159,9 @@ const OrganizationInfoView: React.FC<OrganizationInfoProps> = ({
 
   const orgExtraColumns: MemberTableColumn[] = [
     {
-      title: t("organization.organizationView.spendColumnTitle", { defaultValue: i18n.t("organization.organizationView.spendColumnTitle", { defaultValue: "Spend (CNY)" }) }),
+      title: t("organization.organizationView.spendColumnTitle", {
+        defaultValue: i18n.t("organization.organizationView.spendColumnTitle", { defaultValue: "Spend (CNY)" }),
+      }),
       key: "spend",
       numeric: true,
       sortValue: (record: Member) => orgMemberFor(record)?.spend ?? null,
@@ -307,7 +311,7 @@ const OrganizationInfoView: React.FC<OrganizationInfoProps> = ({
                       {t("organization.organizationView.allProxyModels", { defaultValue: "All proxy models" })}
                     </BadgeLink>
                   ) : (
-                    orgData.models.map((model, index) => <BadgeLink key={index}>{model}</BadgeLink>)
+                    orgData.models.map((model, index) => <BadgeLink key={index}>{modelLabel(model)}</BadgeLink>)
                   )}
                 </div>
               </CardContent>
@@ -410,7 +414,7 @@ const OrganizationInfoView: React.FC<OrganizationInfoProps> = ({
                     </p>
                     <div className="mt-1 flex flex-wrap gap-2">
                       {orgData.models.map((model, index) => (
-                        <BadgeLink key={index}>{model}</BadgeLink>
+                        <BadgeLink key={index}>{modelLabel(model)}</BadgeLink>
                       ))}
                     </div>
                   </div>
@@ -479,21 +483,21 @@ const OrganizationInfoView: React.FC<OrganizationInfoProps> = ({
         title={t("organization.organizationView.addMemberTitle", { defaultValue: "Add Organization Member" })}
         roles={[
           {
-            label: "org_admin",
+            label: roleLabel("org_admin"),
             value: "org_admin",
             description: t("organization.organizationView.roleOrgAdminDesc", {
               defaultValue: "Can add and remove members, and change their roles.",
             }),
           },
           {
-            label: "internal_user",
+            label: roleLabel("internal_user"),
             value: "internal_user",
             description: t("organization.organizationView.roleInternalUserDesc", {
               defaultValue: "Can view/create keys for themselves within organization.",
             }),
           },
           {
-            label: "internal_user_viewer",
+            label: roleLabel("internal_user_viewer"),
             value: "internal_user_viewer",
             description: t("organization.organizationView.roleInternalUserViewerDesc", {
               defaultValue: "Can only view their keys within organization.",
@@ -514,17 +518,15 @@ const OrganizationInfoView: React.FC<OrganizationInfoProps> = ({
           showUserId: true,
           roleOptions: [
             {
-              label: t("organization.organizationView.roleOrgAdmin", { defaultValue: "Org Admin" }),
+              label: roleLabel("org_admin"),
               value: "org_admin",
             },
             {
-              label: t("organization.organizationView.roleInternalUser", { defaultValue: "Internal User" }),
+              label: roleLabel("internal_user"),
               value: "internal_user",
             },
             {
-              label: t("organization.organizationView.roleInternalUserViewer", {
-                defaultValue: "Internal User Viewer",
-              }),
+              label: roleLabel("internal_user_viewer"),
               value: "internal_user_viewer",
             },
           ],

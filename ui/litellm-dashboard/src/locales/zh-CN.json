@@ -282,7 +282,8 @@
       "configNoDelete": "配置模型无法在仪表盘上删除。请从配置文件中删除。",
       "deleteModel": "删除模型",
       "source": "来源",
-      "adminActor": "管理员"
+      "adminActor": "管理员",
+      "costPerMTokensAndSecond": "每百万 Token 费用；/s 表示每秒输出费用"
     },
     "notificationsManager": {
       "authenticationError": "认证错误",
@@ -9717,8 +9718,8 @@
       "failedToAddMember": "添加团队成员失败",
       "memberUpdatedSuccess": "团队成员更新成功",
       "failedToUpdateMember": "更新团队成员失败",
-      "memberRemovedSuccess": "团队成员移除成功",
-      "failedToRemoveMember": "移除团队成员失败",
+      "memberRemovedSuccess": "团队成员删除成功",
+      "failedToRemoveMember": "删除团队成员失败",
       "invalidMetadataJson": "元数据字段中的 JSON 无效",
       "invalidSecretManagerJson": "密钥管理器设置中的 JSON 无效",
       "teamSettingsUpdatedSuccess": "团队设置更新成功",
@@ -9874,8 +9875,8 @@
       "allowedModelsTooltip": "此成员在该团队内可访问的模型，留空则继承所有团队模型。",
       "allowedModelsPlaceholder": "留空则继承所有团队模型",
       "deleteMemberTitle": "删除团队成员",
-      "deleteMemberAlert": "移除团队成员将同时删除该成员创建的或为其创建的所有密钥。",
-      "deleteMemberMessage": "确定要将此成员从团队中移除吗？此操作无法撤销。",
+      "deleteMemberAlert": "删除团队成员将同时删除该成员创建的或为其创建的所有密钥。",
+      "deleteMemberMessage": "确定要将此成员从团队中删除吗？此操作无法撤销。",
       "deleteMemberInfoTitle": "团队成员信息",
       "userIdLabel": "用户 ID",
       "emailLabel": "邮箱",
@@ -13075,7 +13076,8 @@
     "fieldPtuStart": "PTU 生效开始时间（UTC）",
     "fieldPtuEnd": "PTU 生效结束时间（UTC）",
     "modelNameRequired": "模型名称为必填项",
-    "litellmModelNameRequired": "网关模型名称为必填项"
+    "litellmModelNameRequired": "网关模型名称为必填项",
+    "timeoutRange": "请输入 0 到 {{max}} 之间的整数秒数，留空表示使用默认值"
   },
   "noRedisWarning": {
     "title": "未配置 Redis，强烈建议配置",
@@ -14398,7 +14400,10 @@
     "new-api-key": "新 API 密钥",
     "enter-the-new-api-key": "输入新的 API 密钥",
     "update-api-key-2": "更新 API 密钥",
-    "onlyApiKeyRotated": "此处仅轮换 API 密钥。使用 Azure AD Token、AWS 凭据或 Vertex 服务账号 JSON 认证的模型暂不支持，请暂时在模型的中安云科 AI 安全网关参数中更新。"
+    "onlyApiKeyRotated": "此处仅轮换 API 密钥。使用 Azure AD Token、AWS 凭据或 Vertex 服务账号 JSON 认证的模型暂不支持，请暂时在模型的中安云科 AI 安全网关参数中更新。",
+    "enter-a-new-api-key": "请输入新的 API 密钥",
+    "api-key-updated": "API 密钥已更新",
+    "failed-to-update-api-key": "更新 API 密钥失败"
   },
   "evidence": {
     "this-evidence-is-no-longer-available": "该证据已不可用。",
@@ -14945,7 +14950,11 @@
   "modelPricingSummary": {
     "follows-the-model-cost-map": "遵循模型成本表",
     "custom-pricing": "自定义价格",
-    "overridesFor": "覆盖以下模型的价格表：{{models}}"
+    "overridesFor": "覆盖以下模型的价格表：{{models}}",
+    "inputCostPerMillionTokens": "输入：¥{{cost}}/1M tokens",
+    "outputCostPerMillionTokens": "输出：¥{{cost}}/1M tokens",
+    "outputCostPerSecond": "输出：{{cost}}",
+    "outputCostPerSecondTier": "输出（{{resolution}}）：{{cost}}"
   },
   "budgetModal": {
     "max-tokens-per-day-batch": "每日最大 Token 数（批量）",
@@ -15670,5 +15679,16 @@
       "number": "包含数字",
       "specialCharacter": "包含特殊字符"
     }
+  },
+  "modelLabels": {
+    "allProxyModels": "所有代理模型",
+    "noDefaultModels": "无默认模型",
+    "allTeamModels": "所有团队模型",
+    "allProviderModels": "所有 {{provider}} 模型"
+  },
+  "roleLabels": {
+    "orgAdmin": "组织管理员",
+    "team": "团队",
+    "customer": "客户"
   }
 }

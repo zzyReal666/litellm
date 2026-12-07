@@ -282,7 +282,8 @@
       "configNoDelete": "Config model cannot be deleted on the dashboard. Please delete it from the config file.",
       "deleteModel": "Delete model",
       "source": "Source",
-      "adminActor": "Administrator"
+      "adminActor": "Administrator",
+      "costPerMTokensAndSecond": "Cost per 1M tokens; /s is cost per second of output"
     },
     "notificationsManager": {
       "authenticationError": "Authentication Error",
@@ -9717,8 +9718,8 @@
       "failedToAddMember": "Failed to add team member",
       "memberUpdatedSuccess": "Team member updated successfully",
       "failedToUpdateMember": "Failed to update team member",
-      "memberRemovedSuccess": "Team member removed successfully",
-      "failedToRemoveMember": "Failed to remove team member",
+      "memberRemovedSuccess": "Team member deleted successfully",
+      "failedToRemoveMember": "Failed to delete team member",
       "invalidMetadataJson": "Invalid JSON in metadata field",
       "invalidSecretManagerJson": "Invalid JSON in secret manager settings",
       "teamSettingsUpdatedSuccess": "Team settings updated successfully",
@@ -9874,8 +9875,8 @@
       "allowedModelsTooltip": "Models this member can access within this team. Leave empty to inherit all team models.",
       "allowedModelsPlaceholder": "Leave empty to inherit all team models",
       "deleteMemberTitle": "Delete Team Member",
-      "deleteMemberAlert": "Removing team members will also delete any keys created by or created for this member.",
-      "deleteMemberMessage": "Are you sure you want to remove this member from the team? This action cannot be undone.",
+      "deleteMemberAlert": "Deleting team members will also delete any keys created by or created for this member.",
+      "deleteMemberMessage": "Are you sure you want to delete this member from the team? This action cannot be undone.",
       "deleteMemberInfoTitle": "Team Member Information",
       "userIdLabel": "User ID",
       "emailLabel": "Email",
@@ -13075,7 +13076,8 @@
     "fieldPtuStart": "PTU Effective From (UTC)",
     "fieldPtuEnd": "PTU Effective To (UTC)",
     "modelNameRequired": "Model name is required",
-    "litellmModelNameRequired": "LiteLLM model name is required"
+    "litellmModelNameRequired": "LiteLLM model name is required",
+    "timeoutRange": "Enter whole seconds from 0 to {{max}}, or leave empty for the default"
   },
   "noRedisWarning": {
     "title": "No Redis configured. Redis is highly recommended",
@@ -14398,7 +14400,10 @@
     "new-api-key": "New API Key",
     "enter-the-new-api-key": "Enter the new API key",
     "update-api-key-2": "Update API Key",
-    "onlyApiKeyRotated": "Only the API key is rotated here. Models that authenticate with an Azure AD token, AWS credentials, or a Vertex service-account JSON aren't supported yet; update those from the model's 网关参数 for now."
+    "onlyApiKeyRotated": "Only the API key is rotated here. Models that authenticate with an Azure AD token, AWS credentials, or a Vertex service-account JSON aren't supported yet; update those from the model's 网关参数 for now.",
+    "enter-a-new-api-key": "Enter a new API key",
+    "api-key-updated": "API key updated",
+    "failed-to-update-api-key": "Failed to update API key"
   },
   "evidence": {
     "this-evidence-is-no-longer-available": "This evidence is no longer available.",
@@ -14945,7 +14950,11 @@
   "modelPricingSummary": {
     "follows-the-model-cost-map": "Follows the model cost map",
     "custom-pricing": "Custom pricing",
-    "overridesFor": "Overrides the model cost map for {{models}}"
+    "overridesFor": "Overrides the model cost map for {{models}}",
+    "inputCostPerMillionTokens": "Input: ¥{{cost}}/1M tokens",
+    "outputCostPerMillionTokens": "Output: ¥{{cost}}/1M tokens",
+    "outputCostPerSecond": "Output: {{cost}}",
+    "outputCostPerSecondTier": "Output ({{resolution}}): {{cost}}"
   },
   "budgetModal": {
     "max-tokens-per-day-batch": "Max Tokens per day (batch)",
@@ -15670,5 +15679,16 @@
       "number": "a number",
       "specialCharacter": "a special character"
     }
+  },
+  "modelLabels": {
+    "allProxyModels": "All Proxy Models",
+    "noDefaultModels": "No Default Models",
+    "allTeamModels": "All Team Models",
+    "allProviderModels": "All {{provider}} models"
+  },
+  "roleLabels": {
+    "orgAdmin": "Org Admin",
+    "team": "Team",
+    "customer": "Customer"
   }
 }

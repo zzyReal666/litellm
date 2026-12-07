@@ -8,6 +8,6 @@ describe("getModelDisplayName", () => {
   });
 
   it("should return provider-wide label for wildcard models", () => {
-    expect(getModelDisplayName("openai/*")).toBe("All openai models");
+    expect(getModelDisplayName("openai/*")).toBe("All Openai models");
   });
 });

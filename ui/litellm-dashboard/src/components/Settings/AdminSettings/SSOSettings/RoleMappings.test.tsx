@@ -1,6 +1,7 @@
 import type { RoleMappings as RoleMappingsType } from "@/app/(dashboard)/hooks/sso/useSSOSettings";
-import { screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { cleanup, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
+import i18n from "@/lib/i18n";
 import { renderWithProviders } from "../../../../../tests/test-utils";
 import RoleMappings from "./RoleMappings";
 
@@ -33,7 +34,7 @@ describe("RoleMappings", () => {
     const testCases: Array<{ role: RoleMappingsType["default_role"]; displayName: string; groupClaim: string }> = [
       { role: "internal_user_viewer", displayName: "Internal Viewer", groupClaim: "custom-groups-1" },
       { role: "internal_user", displayName: "Internal User", groupClaim: "custom-groups-2" },
-      { role: "proxy_admin_viewer", displayName: "Proxy Admin Viewer", groupClaim: "custom-groups-3" },
+      { role: "proxy_admin_viewer", displayName: "Admin Viewer", groupClaim: "custom-groups-3" },
       { role: "proxy_admin", displayName: "Proxy Admin", groupClaim: "custom-groups-4" },
     ];
 
@@ -79,7 +80,7 @@ describe("RoleMappings", () => {
     expect(screen.getByText("Role")).toBeInTheDocument();
     expect(screen.getByText("Mapped Groups")).toBeInTheDocument();
     expect(screen.getAllByText("Proxy Admin").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("Proxy Admin Viewer").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Admin Viewer").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Internal User").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Internal Viewer").length).toBeGreaterThan(0);
     expect(screen.getByText("admin-group-1")).toBeInTheDocument();
@@ -89,4 +90,31 @@ describe("RoleMappings", () => {
     expect(screen.getByText("user-group")).toBeInTheDocument();
     expect(screen.getByText("No groups mapped")).toBeInTheDocument();
   });
+
+  it("renders the role names in Chinese instead of leaking the English permission names", async () => {
+    await i18n.changeLanguage("zh-CN");
+    const roleMappings: RoleMappingsType = {
+      provider: "generic",
+      group_claim: "groups",
+      default_role: "proxy_admin_viewer",
+      roles: {
+        proxy_admin: [],
+        proxy_admin_viewer: [],
+        internal_user: [],
+        internal_user_viewer: [],
+      },
+    };
+
+    renderWithProviders(<RoleMappings roleMappings={roleMappings} />);
+
+    expect(screen.getAllByText("管理查看者").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("内部查看者").length).toBeGreaterThan(0);
+    expect(screen.queryByText("Internal Viewer")).not.toBeInTheDocument();
+    expect(screen.queryByText("Proxy Admin Viewer")).not.toBeInTheDocument();
+  });
+});
+
+afterEach(async () => {
+  cleanup();
+  await i18n.changeLanguage("en");
 });

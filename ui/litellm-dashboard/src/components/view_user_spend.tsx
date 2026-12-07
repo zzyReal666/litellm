@@ -1,7 +1,6 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import i18n from "@/lib/i18n";
-import { modelAvailableCall } from "./networking";
 import { formatNumberWithCommas } from "@/utils/dataUtils";
 import useAuthorized from "@/app/(dashboard)/hooks/useAuthorized";
 
@@ -12,7 +11,7 @@ interface ViewUserSpendProps {
   selectedTeam: any | null;
 }
 const ViewUserSpend: React.FC<ViewUserSpendProps> = ({ userSpend, userMaxBudget, selectedTeam }) => {
-  const { accessToken, userRole, userId: userID } = useAuthorized();
+  const { userId: userID } = useAuthorized();
   let [spend, setSpend] = useState(userSpend !== null ? userSpend : 0.0);
   const [maxBudget, setMaxBudget] = useState(
     selectedTeam ? Number(formatNumberWithCommas(selectedTeam.max_budget, 4)) : null,
@@ -60,53 +59,11 @@ const ViewUserSpend: React.FC<ViewUserSpendProps> = ({ userSpend, userMaxBudget,
       setMaxBudget(userMaxBudget);
     }
   }, [selectedTeam, userMaxBudget]);
-  const [userModels, setUserModels] = useState([]);
-  useEffect(() => {
-    const fetchData = async () => {
-      if (!accessToken || !userID || !userRole) {
-        return;
-      }
-    };
-    const fetchUserModels = async () => {
-      try {
-        if (userID === null || userRole === null) {
-          return;
-        }
-
-        if (accessToken !== null) {
-          const model_available = await modelAvailableCall(accessToken, userID, userRole);
-          let available_model_names = model_available["data"].map((element: { id: string }) => element.id);
-          setUserModels(available_model_names);
-        }
-      } catch (error) {
-        console.error("Error fetching user models:", error);
-      }
-    };
-
-    fetchUserModels();
-    fetchData();
-  }, [userRole, accessToken, userID]);
-
   useEffect(() => {
     if (userSpend !== null) {
       setSpend(userSpend);
     }
   }, [userSpend]);
-
-  // logic to decide what models to display
-  let modelsToDisplay = [];
-  if (selectedTeam && selectedTeam.models) {
-    modelsToDisplay = selectedTeam.models;
-  }
-
-  // check if "all-proxy-models" is in modelsToDisplay
-  if (modelsToDisplay && modelsToDisplay.includes("all-proxy-models")) {
-    modelsToDisplay = userModels;
-  } else if (modelsToDisplay && modelsToDisplay.includes("all-team-models")) {
-    modelsToDisplay = selectedTeam.models;
-  } else if (modelsToDisplay && modelsToDisplay.length === 0) {
-    modelsToDisplay = userModels;
-  }
 
   const displayMaxBudget = maxBudget !== null ? `¥${formatNumberWithCommas(Number(maxBudget), 4)} limit` : "No limit";
 
@@ -116,28 +73,18 @@ const ViewUserSpend: React.FC<ViewUserSpendProps> = ({ userSpend, userMaxBudget,
     <div className="flex items-center">
       <div className="flex justify-between gap-x-6">
         <div>
-          <p className="text-sm text-muted-foreground">{i18n.t("viewUserSpend.total-spend", { defaultValue: "Total Spend" })}</p>
+          <p className="text-sm text-muted-foreground">
+            {i18n.t("viewUserSpend.total-spend", { defaultValue: "Total Spend" })}
+          </p>
           <p className="text-2xl font-semibold text-foreground">¥{roundedSpend}</p>
         </div>
         <div>
-          <p className="text-sm text-muted-foreground">{i18n.t("viewUserSpend.max-budget", { defaultValue: "Max Budget" })}</p>
+          <p className="text-sm text-muted-foreground">
+            {i18n.t("viewUserSpend.max-budget", { defaultValue: "Max Budget" })}
+          </p>
           <p className="text-2xl font-semibold text-foreground">{displayMaxBudget}</p>
         </div>
       </div>
-      {/* <div className="ml-auto">
-          <Accordion>
-            <AccordionHeader><Text>Team Models</Text></AccordionHeader>
-            <AccordionBody className="absolute right-0 z-floating bg-card p-2 shadow-lg max-w-xs">
-              <List>
-                {modelsToDisplay.map((model: string) => (
-                  <ListItem key={model}>
-                    <Text>{model}</Text>
-                  </ListItem>
-                ))}
-              </List>
-            </AccordionBody>
-          </Accordion>
-        </div> */}
     </div>
   );
 };

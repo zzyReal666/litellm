@@ -1,3 +1,4 @@
+import { modelLabel } from "@/lib/modelLabels";
 import { modelAvailableCall } from "../networking";
 
 export const fetchAvailableModelsForTeamOrKey = async (
@@ -41,16 +42,7 @@ export const excludeProxyWideSentinel = (models: string[]): string[] =>
 export const hasAllModelsSentinel = (models: string[]): boolean =>
   models.includes("all-proxy-models") || models.includes("all-team-models");
 
-export const getModelDisplayName = (model: string) => {
-  if (model === "all-proxy-models") {
-    return "All Proxy Models";
-  }
-  if (model.endsWith("/*")) {
-    const provider = model.replace("/*", "");
-    return `All ${provider} models`;
-  }
-  return model;
-};
+export const getModelDisplayName = (model: string): string => modelLabel(model);
 
 export const unfurlWildcardModelsInList = (teamModels: string[], allModels: string[]): string[] => {
   const wildcardDisplayNames: string[] = [];

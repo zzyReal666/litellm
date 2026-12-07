@@ -31,6 +31,7 @@ import {
 import { toast } from "@/lib/toast";
 import TeamDropdown from "@/components/common_components/team_dropdown";
 import { useRegisterGuardrail } from "@/app/(dashboard)/hooks/guardrails/useRegisterGuardrail";
+import { useAllTeams } from "@/app/(dashboard)/hooks/teams/useTeams";
 import useAuthorized from "@/app/(dashboard)/hooks/useAuthorized";
 import { isProxyAdminRole } from "@/utils/roles";
 import { FieldGroup } from "@/components/ui/field";
@@ -212,7 +213,9 @@ const getStatusConfig = (
   t: TFunction,
 ): Record<GuardrailStatus, { label: string; bg: string; text: string; dot: string }> => ({
   active: {
-    label: t("guardrails.teamGuardrailsTab.statusActive", { defaultValue: i18n.t("teamPage.teamInfo.activeStatus", { defaultValue: "Active" }) }),
+    label: t("guardrails.teamGuardrailsTab.statusActive", {
+      defaultValue: i18n.t("teamPage.teamInfo.activeStatus", { defaultValue: "Active" }),
+    }),
     bg: "bg-success/10",
     text: "text-success",
     dot: "bg-success",
@@ -789,9 +792,7 @@ function DetailPanel({
                 i18nKey="guardrails.teamGuardrailsTab.guardrailInfoNote"
                 defaults="This guardrail runs on a separate instance. It receives the user request and forwards the result to the next step in the pipeline. See <docsLink>中安云科 AI 安全网关 Generic Guardrail API docs</docsLink> for configuration details."
                 components={{
-                  docsLink: (
-                    <span />
-                  ),
+                  docsLink: <span />,
                 }}
               />
             </p>
@@ -934,6 +935,35 @@ export function TeamGuardrailsTab({ accessToken }: TeamGuardrailsTabProps) {
   const submitForm = useZodForm(submitGuardrailSchema, { defaultValues: EMPTY_SUBMIT_VALUES });
   const guardrailModeItems = getGuardrailModeItems(t);
   const registerGuardrail = useRegisterGuardrail();
+  const { data: teams } = useAllTeams();
+  const teamLabelById = useMemo(() => {
+    const labels = new Map<string, string>();
+    for (const team of teams ?? []) {
+      const alias = team.team_alias?.trim();
+      labels.set(team.team_id, alias ? alias : team.team_id);
+    }
+    return labels;
+  }, [teams]);
+  const statusFilterItems = useMemo(
+    () => [
+      { value: "all", label: t("guardrails.teamGuardrailsTab.filterAllStatus", { defaultValue: "All Status" }) },
+      {
+        value: "pending",
+        label: t("guardrails.teamGuardrailsTab.statusPendingReview", { defaultValue: "Pending Review" }),
+      },
+      {
+        value: "active",
+        label: t("guardrails.teamGuardrailsTab.statusActive", {
+          defaultValue: t("teamPage.teamInfo.activeStatus", { defaultValue: "Active" }),
+        }),
+      },
+      {
+        value: "rejected",
+        label: t("guardrails.teamGuardrailsTab.statusRejected", { defaultValue: "Rejected" }),
+      },
+    ],
+    [t],
+  );
 
   const fetchSubmissions = useCallback(async () => {
     if (!accessToken) {
@@ -992,8 +1022,12 @@ export function TeamGuardrailsTab({ accessToken }: TeamGuardrailsTabProps) {
     }
   });
 
-  const filtered = guardrails;
-  const selected = guardrails.find((g) => g.id === selectedId) ?? null;
+  const displayGuardrails = useMemo(
+    () => guardrails.map((g) => ({ ...g, team: teamLabelById.get(g.team) ?? g.team })),
+    [guardrails, teamLabelById],
+  );
+  const filtered = displayGuardrails;
+  const selected = displayGuardrails.find((g) => g.id === selectedId) ?? null;
   const totalCount = summary.total;
   const pendingCount = summary.pending_review;
   const activeCount = summary.active;
@@ -1128,7 +1162,9 @@ export function TeamGuardrailsTab({ accessToken }: TeamGuardrailsTabProps) {
             color="text-warning"
           />
           <StatCard
-            label={t("guardrails.teamGuardrailsTab.statusActive", { defaultValue: t("teamPage.teamInfo.activeStatus", { defaultValue: "Active" }) })}
+            label={t("guardrails.teamGuardrailsTab.statusActive", {
+              defaultValue: t("teamPage.teamInfo.activeStatus", { defaultValue: "Active" }),
+            })}
             value={activeCount}
             color="text-success"
           />
@@ -1151,23 +1187,27 @@ export function TeamGuardrailsTab({ accessToken }: TeamGuardrailsTabProps) {
               className="w-full pl-9 pr-4 py-2 border border-border rounded-md text-sm text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-1 focus:ring-ring focus:border-info"
             />
           </div>
-          <select
-            aria-label={t("guardrails.teamGuardrailsTab.statusFilterAriaLabel", { defaultValue: "Filter by status" })}
+          <Select
+            items={statusFilterItems}
             value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)}
-            className="border border-border rounded-md px-3 py-2 text-sm text-foreground focus:outline-hidden focus:ring-1 focus:ring-ring focus:border-info bg-background"
+            onValueChange={(value) => setStatusFilter(value as typeof statusFilter)}
           >
-            <option value="all">
-              {t("guardrails.teamGuardrailsTab.filterAllStatus", { defaultValue: "All Status" })}
-            </option>
-            <option value="pending">
-              {t("guardrails.teamGuardrailsTab.statusPendingReview", { defaultValue: "Pending Review" })}
-            </option>
-            <option value="active">{t("guardrails.teamGuardrailsTab.statusActive", { defaultValue: t("teamPage.teamInfo.activeStatus", { defaultValue: "Active" }) })}</option>
-            <option value="rejected">
-              {t("guardrails.teamGuardrailsTab.statusRejected", { defaultValue: "Rejected" })}
-            </option>
-          </select>
+            <SelectTrigger
+              aria-label={t("guardrails.teamGuardrailsTab.statusFilterAriaLabel", {
+                defaultValue: "Filter by status",
+              })}
+              className="w-40"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {statusFilterItems.map((item) => (
+                <SelectItem key={item.value} value={item.value} title={item.label}>
+                  {item.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
           <button
             type="button"
             onClick={() => setIsSubmitModalOpen(true)}

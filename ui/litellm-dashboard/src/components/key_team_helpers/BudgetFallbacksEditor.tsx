@@ -1,3 +1,4 @@
+import { modelLabel } from "@/lib/modelLabels";
 import { MultiSelect } from "@/components/shared/MultiSelect";
 import { SearchSelect } from "@/components/shared/SearchSelect";
 import { Button } from "@/components/ui/button";
@@ -104,7 +105,7 @@ export function BudgetFallbacksEditor({ value, onChange, availableModels }: Budg
                 {t("settingsPages.fallbackGroupConfig.primaryModelLabel", { defaultValue: "Primary Model" })}
               </label>
               <SearchSelect
-                options={availablePrimaryOptions.map((m) => ({ label: m, value: m }))}
+                options={availablePrimaryOptions.map((m) => ({ label: modelLabel(m), value: m }))}
                 value={entry.primaryModel}
                 onValueChange={(v) => {
                   const newFallbacks = entry.fallbackModels.filter((m) => m !== v);
@@ -127,7 +128,7 @@ export function BudgetFallbacksEditor({ value, onChange, availableModels }: Budg
                 {t("keyTeamHelpers.budgetFallbacks.fallbackModelsLabel", { defaultValue: "Fallback Models" })}
               </label>
               <MultiSelect
-                options={availableFallbackOptions.map((m) => ({ label: m, value: m }))}
+                options={availableFallbackOptions.map((m) => ({ label: modelLabel(m), value: m }))}
                 value={entry.fallbackModels}
                 onValueChange={(values) => updateEntry(entry.id, { fallbackModels: values })}
                 placeholder={

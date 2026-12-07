@@ -16,11 +16,14 @@ const AUTH = "(?:\\S+(?::\\S*)?@)?";
 const HOST = "(?:(?:[a-z\\u00a1-\\uffff0-9][-_]*)*[a-z\\u00a1-\\uffff0-9]+)";
 const DOMAIN = "(?:\\.(?:[a-z\\u00a1-\\uffff0-9]-*)*[a-z\\u00a1-\\uffff0-9]+)*";
 const TLD = "(?:\\.(?:[a-z\\u00a1-\\uffff]{2,}))";
+// Bare single-label hosts ("headroom", "guardrail-svc") address containers and
+// internal services that have no TLD. Dotted hosts still need a TLD.
+const HOSTNAME = `(?:${HOST}(?:${DOMAIN}${TLD})?)`;
 const PORT = "(?::\\d{2,5})?";
 const PATH = '(?:[/?#][^\\s"]*)?';
 
 export const URL_REGEX = new RegExp(
-  `(?:^(?:${PROTOCOL}|www\\.)${AUTH}(?:localhost|${V4}|${V6}|${HOST}${DOMAIN}${TLD})${PORT}${PATH}$)`,
+  `(?:^(?:${PROTOCOL}|www\\.)${AUTH}(?:localhost|${V4}|${V6}|${HOSTNAME})${PORT}${PATH}$)`,
   "i",
 );
 

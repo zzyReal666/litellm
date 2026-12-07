@@ -465,27 +465,30 @@ describe("KeyInfoView", () => {
     expect(await screen.findByRole("menuitem", { name: /delete key/i })).toBeInTheDocument();
   });
 
-  it.skipIf(HIDE_REGENERATE_KEY_BUTTON)("keeps Regenerate Key enabled when the user has no premium license", async () => {
-    vi.mocked(useTeams).mockReturnValue({ teams: [], setTeams: vi.fn() });
-    vi.mocked(useAuthorized).mockReturnValue({
-      ...baseUseAuthorizedMock,
-      userId: "proxy-admin-user",
-      userRole: "proxy_admin",
-      premiumUser: false,
-    });
+  it.skipIf(HIDE_REGENERATE_KEY_BUTTON)(
+    "keeps Regenerate Key enabled when the user has no premium license",
+    async () => {
+      vi.mocked(useTeams).mockReturnValue({ teams: [], setTeams: vi.fn() });
+      vi.mocked(useAuthorized).mockReturnValue({
+        ...baseUseAuthorizedMock,
+        userId: "proxy-admin-user",
+        userRole: "proxy_admin",
+        premiumUser: false,
+      });
 
-    renderWithProviders(
-      <KeyInfoView
-        keyData={MOCK_KEY_DATA}
-        onClose={() => {}}
-        keyId={"test-key-id"}
-        onKeyDataUpdate={() => {}}
-        teams={[]}
-      />,
-    );
+      renderWithProviders(
+        <KeyInfoView
+          keyData={MOCK_KEY_DATA}
+          onClose={() => {}}
+          keyId={"test-key-id"}
+          onKeyDataUpdate={() => {}}
+          teams={[]}
+        />,
+      );
 
-    expect(await screen.findByRole("button", { name: /regenerate key/i })).toBeEnabled();
-  });
+      expect(await screen.findByRole("button", { name: /regenerate key/i })).toBeEnabled();
+    },
+  );
 
   it.skipIf(HIDE_REGENERATE_KEY_BUTTON)("should allow team admin to modify key", async () => {
     const teamId = "test-team-id";
@@ -727,7 +730,7 @@ describe("KeyInfoView", () => {
         "href",
         expect.stringContaining("/models-and-endpoints?model_group=gpt-4.1"),
       );
-      expect(screen.getByRole("link", { name: "anthropic/*" })).toHaveAttribute(
+      expect(screen.getByRole("link", { name: "All Anthropic models" })).toHaveAttribute(
         "href",
         expect.stringContaining("/models-and-endpoints?model_group=anthropic%2F*"),
       );
@@ -770,8 +773,8 @@ describe("KeyInfoView", () => {
         <KeyInfoView keyData={keyData} onClose={() => {}} keyId="test-key-id" onKeyDataUpdate={() => {}} teams={[]} />,
       );
 
-      expect((await screen.findAllByText("all-proxy-models")).length).toBeGreaterThan(0);
-      expect(screen.queryByRole("link", { name: "all-proxy-models" })).not.toBeInTheDocument();
+      expect((await screen.findAllByText("All Proxy Models")).length).toBeGreaterThan(0);
+      expect(screen.queryByRole("link", { name: "All Proxy Models" })).not.toBeInTheDocument();
     });
 
     it("renders no team link when the key has no team", async () => {

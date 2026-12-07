@@ -1,6 +1,7 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import i18n from "@/lib/i18n";
 import { renderWithProviders } from "../../../tests/test-utils";
 import { TeamData } from "./TeamInfo";
 import TeamMembersComponent, { seedMemberBudgetFields } from "./TeamMemberTab";
@@ -119,6 +120,45 @@ describe("TeamMembersComponent", () => {
       disabledPersonalKeyCreation: null,
       showSSOBanner: false,
     });
+  });
+
+  afterEach(async () => {
+    await i18n.changeLanguage("en");
+  });
+
+  it("renders the model scope sentinels with their Chinese names", async () => {
+    await i18n.changeLanguage("zh-CN");
+    const base = createMockTeamData();
+    const teamData = createMockTeamData({
+      team_memberships: [
+        {
+          ...base.team_memberships[0],
+          litellm_budget_table: {
+            ...base.team_memberships[0].litellm_budget_table,
+            allowed_models: ["all-proxy-models", "all-team-models", "gpt-4o"],
+          },
+        },
+        ...base.team_memberships.slice(1),
+      ],
+    });
+
+    renderWithProviders(
+      <TeamMembersComponent
+        teamData={teamData}
+        canEditTeam={false}
+        handleMemberDelete={mockHandleMemberDelete}
+        onMemberSpendReset={mockOnMemberSpendReset}
+        onMemberBudgetReset={mockOnMemberBudgetReset}
+        setSelectedEditMember={mockSetSelectedEditMember}
+        setIsEditMemberModalVisible={mockSetIsEditMemberModalVisible}
+        setIsAddMemberModalVisible={mockSetIsAddMemberModalVisible}
+      />,
+    );
+
+    const memberRow = screen.getByRole("row", { name: /user1@test\.com/ });
+    expect(within(memberRow).getByText("所有代理模型")).toBeInTheDocument();
+    expect(within(memberRow).getByText("所有团队模型")).toBeInTheDocument();
+    expect(within(memberRow).queryByText("all-proxy-models")).not.toBeInTheDocument();
   });
 
   it("should render", () => {

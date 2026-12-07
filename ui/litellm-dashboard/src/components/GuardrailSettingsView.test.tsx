@@ -23,6 +23,14 @@ describe("GuardrailSettingsView", () => {
     expect(screen.queryByText("global-two")).not.toBeInTheDocument();
   });
 
+  it("keeps the full guardrail name available when the badge cannot fit it", () => {
+    const longName = "a-very-long-guardrail-name-that-would-not-fit-in-the-badge";
+
+    renderWithProviders(<GuardrailSettingsView globalGuardrailNames={new Set([longName])} />);
+
+    expect(screen.getByTitle(longName)).toHaveTextContent(longName);
+  });
+
   it("should show when global guardrails are bypassed", () => {
     renderWithProviders(<GuardrailSettingsView globalGuardrailNames={new Set(["global-one"])} killSwitchOn />);
 

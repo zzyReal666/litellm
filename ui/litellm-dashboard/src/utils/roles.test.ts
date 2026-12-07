@@ -1,7 +1,9 @@
-import { describe, it, expect } from "vitest";
+import { afterEach, beforeEach, describe, it, expect } from "vitest";
+import i18n from "@/lib/i18n";
 import {
   all_admin_roles,
   effectiveSessionRole,
+  formatUserRoleLabel,
   hasProxyWideSpendView,
   isAdminRole,
   spendScopeUserId,
@@ -388,5 +390,31 @@ describe("roles", () => {
 
       expect(scopedByAllAdminRoles).toEqual(["org_admin"]);
     });
+  });
+});
+
+describe("formatUserRoleLabel", () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage("en");
+  });
+
+  afterEach(async () => {
+    await i18n.changeLanguage("en");
+  });
+
+  it("renders the Chinese names for the roles the proxy can hand the dashboard", async () => {
+    await i18n.changeLanguage("zh-CN");
+
+    expect(formatUserRoleLabel("proxy_admin")).toBe("代理管理员");
+    expect(formatUserRoleLabel("proxy_admin_viewer")).toBe("管理查看者");
+    expect(formatUserRoleLabel("internal_user")).toBe("内部用户");
+    expect(formatUserRoleLabel("internal_user_viewer")).toBe("内部查看者");
+    expect(formatUserRoleLabel("org_admin")).toBe("组织管理员");
+  });
+
+  it("falls back to the canonical English label for roles the display mapping does not know", () => {
+    expect(formatUserRoleLabel("app_owner")).toBe("App Owner");
+    expect(formatUserRoleLabel("app_user")).toBe("App User");
+    expect(formatUserRoleLabel(undefined)).toBe("Undefined Role");
   });
 });

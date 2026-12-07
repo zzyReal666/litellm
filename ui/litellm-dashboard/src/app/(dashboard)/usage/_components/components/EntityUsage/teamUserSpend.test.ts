@@ -71,7 +71,7 @@ describe("teamUserSpend", () => {
   it("writes one CSV line per (team, user) with the team kept on every line", () => {
     const lines = buildTeamUserSpendCsv(response).split(/\r?\n/);
     expect(lines[0]).toBe(
-      "Start Date,End Date,Team,Team ID,User,User ID,User Email,Spend (CNY),Requests,Successful,Failed,Prompt Tokens,Completion Tokens,Total Tokens",
+      "Start date,End date,Team,Team ID,User,User ID,User Email,Spend (CNY),Requests,Successful,Failed,Prompt Tokens,Completion Tokens,Total Tokens",
     );
     expect(lines.slice(1)).toEqual([
       "2026-09-01,2026-09-04,Team Alpha,team-alpha,alice@example.com,alice@example.com,alice@example.com,0.5,3,2,1,10,5,15",
@@ -93,6 +93,18 @@ describe("teamUserSpend", () => {
     await i18n.changeLanguage("zh-CN");
     try {
       expect(teamUserSpendCsvFileName(response)).toBe("团队用户花费_2026-09-01_2026-09-04.csv");
+    } finally {
+      await i18n.changeLanguage("en");
+    }
+  });
+
+  it("writes the CSV column headers in the UI language", async () => {
+    await i18n.changeLanguage("zh-CN");
+    try {
+      const [headerLine] = buildTeamUserSpendCsv(response).split(/\r?\n/);
+      expect(headerLine).toBe(
+        "开始日期,结束日期,团队,团队 ID,用户,用户 ID,用户邮箱,花费（元）,请求数,成功,失败,输入 Token,输出 Token,总 Token 数",
+      );
     } finally {
       await i18n.changeLanguage("en");
     }

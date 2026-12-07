@@ -35,13 +35,17 @@ vi.mock("../object_permissions_view", () => ({
   __esModule: true,
   default: () => <div data-testid="object-permissions-view" />,
 }));
-vi.mock("../team/edit_membership", () => ({
+vi.mock("../team/EditMembership", () => ({
   __esModule: true,
-  default: () => null,
+  default: ({ config }: { config?: { roleOptions?: Array<{ label: string }> } }) => (
+    <div data-testid="edit-member-role-labels">{config?.roleOptions?.map((option) => option.label).join("|")}</div>
+  ),
 }));
 vi.mock("../common_components/user_search_modal", () => ({
   __esModule: true,
-  default: () => null,
+  default: ({ roles }: { roles?: Array<{ label: string }> }) => (
+    <div data-testid="add-member-role-labels">{roles?.map((role) => role.label).join("|")}</div>
+  ),
 }));
 
 vi.mock("@/app/(dashboard)/hooks/teams/useTeams", () => ({
@@ -128,6 +132,28 @@ describe("OrganizationInfoView in Chinese", () => {
 
     const overview = screen.getByRole("tabpanel", { name: "概览" });
     expect(within(overview).getByText("所有代理模型")).toBeInTheDocument();
+  });
+
+  it("translates org model names and member role options into Chinese", async () => {
+    await i18n.changeLanguage("zh-CN");
+    mockUseOrganization.mockReturnValue({
+      data: { ...mockOrg, models: ["all-proxy-models", "gpt-4o-mini"] },
+      isLoading: false,
+    } as unknown as ReturnType<typeof useOrganization>);
+    renderOrgView();
+
+    const overview = screen.getByRole("tabpanel", { name: "概览" });
+    expect(within(overview).getByText("所有代理模型")).toBeInTheDocument();
+    expect(within(overview).getByText("gpt-4o-mini")).toBeInTheDocument();
+
+    expect(screen.getByTestId("add-member-role-labels")).toHaveTextContent("组织管理员|内部用户|内部查看者");
+    expect(screen.getByTestId("edit-member-role-labels")).toHaveTextContent("组织管理员|内部用户|内部查看者");
+
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole("tab", { name: "设置" }));
+    const settings = screen.getByRole("tabpanel", { name: "设置" });
+    expect(within(settings).getByText("所有代理模型")).toBeInTheDocument();
+    expect(within(settings).getByText("gpt-4o-mini")).toBeInTheDocument();
   });
 
   it("renders an unlimited budget and a never-resetting budget in Chinese", async () => {

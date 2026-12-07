@@ -29,6 +29,10 @@ vi.mock("@/components/common_components/team_dropdown", () => ({
 
 vi.mock("@/app/(dashboard)/hooks/useAuthorized", () => ({ default: vi.fn() }));
 
+vi.mock("@/app/(dashboard)/hooks/teams/useTeams", () => ({
+  useAllTeams: () => ({ data: [] }),
+}));
+
 const authorized = {
   isLoading: false,
   isAuthorized: true,
@@ -186,6 +190,17 @@ describe("TeamGuardrailsTab submit payload", () => {
       expect(visibleErrors()).toStrictEqual(["Select a team", "Enter a guardrail name", "Must be a valid URL"]),
     );
     expect(mutateAsync).not.toHaveBeenCalled();
+  });
+
+  it("accepts an internal single-label host with a port, as used by self-hosted guardrails", async () => {
+    const user = userEvent.setup();
+    await openSubmitModal(user);
+
+    await fillRequiredFields(user, "http://headroom:8787");
+    await submit(user);
+
+    await vi.waitFor(() => expect(mutateAsync).toHaveBeenCalledTimes(1));
+    expect(registeredPayload().litellm_params.api_base).toBe("http://headroom:8787");
   });
 
   it("rejects a non-object extra params value and unparsable guardrail info", async () => {

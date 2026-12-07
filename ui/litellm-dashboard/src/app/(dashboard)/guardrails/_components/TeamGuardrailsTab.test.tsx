@@ -26,7 +26,12 @@ vi.mock("@/app/(dashboard)/hooks/useAuthorized", () => ({
   default: vi.fn(),
 }));
 
+vi.mock("@/app/(dashboard)/hooks/teams/useTeams", () => ({
+  useAllTeams: vi.fn(() => ({ data: [] })),
+}));
+
 import { listGuardrailSubmissions } from "@/components/networking";
+import { useAllTeams } from "@/app/(dashboard)/hooks/teams/useTeams";
 
 const pendingSubmission = {
   guardrail_id: "guard-1",
@@ -60,6 +65,7 @@ describe("TeamGuardrailsTab — approve/reject role gate", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.mocked(useAllTeams).mockReturnValue({ data: [] } as unknown as ReturnType<typeof useAllTeams>);
     vi.mocked(listGuardrailSubmissions).mockResolvedValue({
       submissions: [pendingSubmission],
       summary: { total: 1, pending_review: 1, active: 0, rejected: 0 },
@@ -138,5 +144,29 @@ describe("TeamGuardrailsTab — approve/reject role gate", () => {
     expect(screen.getAllByRole("button", { name: "Add" })).toHaveLength(2);
     expect(screen.getByLabelText("Remove X-API-Key")).toBeInTheDocument();
     expect(screen.getByLabelText("Remove x-request-id")).toBeInTheDocument();
+  });
+
+  it("shows the team alias for a submission and falls back to its team id, in both the card and the detail panel", async () => {
+    mockUseAuthorized.mockReturnValue({ ...baseAuth, userRole: "Admin" });
+    vi.mocked(useAllTeams).mockReturnValue({
+      data: [{ team_id: "team-1", team_alias: "Platform Team" }],
+    } as unknown as ReturnType<typeof useAllTeams>);
+    vi.mocked(listGuardrailSubmissions).mockResolvedValue({
+      submissions: [
+        pendingSubmission,
+        { ...pendingSubmission, guardrail_id: "guard-2", guardrail_name: "other-guardrail", team_id: "team-2" },
+      ],
+      summary: { total: 2, pending_review: 2, active: 0, rejected: 0 },
+    });
+
+    renderWithProviders(<TeamGuardrailsTab accessToken="test-token" />);
+
+    expect(await screen.findByText("Team: Platform Team")).toBeInTheDocument();
+    expect(screen.getByText("Team: team-2")).toBeInTheDocument();
+
+    fireEvent.click(screen.getAllByRole("button", { name: "Review" })[0]);
+    await screen.findByText("Forward gateway API key");
+
+    expect(screen.getAllByText("Team: Platform Team")).toHaveLength(2);
   });
 });

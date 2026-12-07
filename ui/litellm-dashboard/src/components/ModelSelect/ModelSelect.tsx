@@ -21,38 +21,10 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import type { Team } from "@/components/key_team_helpers/key_list";
+import { modelLabel } from "@/lib/modelLabels";
 import { splitWildcardModels } from "./modelUtils";
 
-const MODEL_SELECT_ALL_PROXY_MODELS_SPECIAL_VALUE = {
-  label: "All Proxy Models",
-  value: "all-proxy-models",
-} as const;
-
-const MODEL_SELECT_NO_DEFAULT_MODELS_SPECIAL_VALUE = {
-  label: "No Default Models",
-  value: "no-default-models",
-} as const;
-
-export const MODEL_SENTINEL_OPTIONS = [
-  MODEL_SELECT_ALL_PROXY_MODELS_SPECIAL_VALUE,
-  MODEL_SELECT_NO_DEFAULT_MODELS_SPECIAL_VALUE,
-] as const;
-
-const MODEL_SENTINEL_LABEL_KEYS: Readonly<Record<string, { key: string; label: string }>> = {
-  [MODEL_SELECT_ALL_PROXY_MODELS_SPECIAL_VALUE.value]: {
-    key: "modelSelect.modelSelect.allProxyModels",
-    label: "All Proxy Models",
-  },
-  [MODEL_SELECT_NO_DEFAULT_MODELS_SPECIAL_VALUE.value]: {
-    key: "modelSelect.modelSelect.noDefaultModels",
-    label: "No Default Models",
-  },
-};
-
-const modelSentinelLabel = (value: string): string => {
-  const entry = MODEL_SENTINEL_LABEL_KEYS[value];
-  return entry === undefined ? value : i18n.t(entry.key, { defaultValue: entry.label });
-};
+export const MODEL_SENTINEL_OPTIONS = [{ value: "all-proxy-models" }, { value: "no-default-models" }] as const;
 
 const MAX_VISIBLE_MODEL_CHIPS = 5;
 
@@ -93,7 +65,7 @@ type FilterContextArgs = {
 };
 
 const isUncappedModelCeiling = (organizationModels: string[]) =>
-  organizationModels.length === 0 || organizationModels.includes(MODEL_SELECT_ALL_PROXY_MODELS_SPECIAL_VALUE.value);
+  organizationModels.length === 0 || organizationModels.includes("all-proxy-models");
 
 // useTeam seeds from the team list, which omits organization_models; /team/info is the only source of the org ceiling.
 const isAwaitingOrganizationModels = (team: Team | undefined, isFetchingTeam: boolean) =>
@@ -208,22 +180,16 @@ export const ModelSelect = (props: ModelSelectProps) => {
               ...(shouldShowAllProxyModels
                 ? [
                     {
-                      label: modelSentinelLabel(MODEL_SELECT_ALL_PROXY_MODELS_SPECIAL_VALUE.value),
-                      value: MODEL_SELECT_ALL_PROXY_MODELS_SPECIAL_VALUE.value,
-                      disabled:
-                        value.length > 0 &&
-                        value.some(
-                          (v) => isSpecialOption(v) && v !== MODEL_SELECT_ALL_PROXY_MODELS_SPECIAL_VALUE.value,
-                        ),
+                      label: modelLabel("all-proxy-models"),
+                      value: "all-proxy-models",
+                      disabled: value.length > 0 && value.some((v) => isSpecialOption(v) && v !== "all-proxy-models"),
                     },
                   ]
                 : []),
               {
-                label: modelSentinelLabel(MODEL_SELECT_NO_DEFAULT_MODELS_SPECIAL_VALUE.value),
-                value: MODEL_SELECT_NO_DEFAULT_MODELS_SPECIAL_VALUE.value,
-                disabled:
-                  value.length > 0 &&
-                  value.some((v) => isSpecialOption(v) && v !== MODEL_SELECT_NO_DEFAULT_MODELS_SPECIAL_VALUE.value),
+                label: modelLabel("no-default-models"),
+                value: "no-default-models",
+                disabled: value.length > 0 && value.some((v) => isSpecialOption(v) && v !== "no-default-models"),
               },
             ],
           },
@@ -233,19 +199,11 @@ export const ModelSelect = (props: ModelSelectProps) => {
       ? [
           {
             label: i18n.t("modelSelect.modelSelect.wildcardOptions", { defaultValue: "Wildcard Options" }),
-            items: wildcard.map((model) => {
-              const provider = model.replace("/*", "");
-              const capitalizedProvider = provider.charAt(0).toUpperCase() + provider.slice(1);
-
-              return {
-                label: i18n.t("modelSelect.modelSelect.allProviderModels", {
-                  provider: capitalizedProvider,
-                  defaultValue: "All {{provider}} models",
-                }),
-                value: model,
-                disabled: hasSpecialOptionSelected,
-              };
-            }),
+            items: wildcard.map((model) => ({
+              label: modelLabel(model),
+              value: model,
+              disabled: hasSpecialOptionSelected,
+            })),
           },
         ]
       : []),
@@ -260,7 +218,7 @@ export const ModelSelect = (props: ModelSelectProps) => {
   ];
 
   const offeredByValue = new Map(offeredGroups.flatMap((group) => group.items).map((option) => [option.value, option]));
-  const selectedOptions = value.map((v) => offeredByValue.get(v) ?? { label: v, value: v });
+  const selectedOptions = value.map((v) => offeredByValue.get(v) ?? { label: modelLabel(v), value: v });
   const groups: ModelOptionGroup[] = [
     ...unavailableGroups(
       selectedOptions,
@@ -298,7 +256,7 @@ export const ModelSelect = (props: ModelSelectProps) => {
                         defaultValue: "+{{count}} more",
                       })}
                     </TooltipTrigger>
-                    <TooltipContent>{overflowOptions.map((option) => option.value).join(", ")}</TooltipContent>
+                    <TooltipContent>{overflowOptions.map((option) => option.label).join(", ")}</TooltipContent>
                   </Tooltip>
                 )}
               </>

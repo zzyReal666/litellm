@@ -1,3 +1,4 @@
+import { modelLabel } from "@/lib/modelLabels";
 import { SearchSelect } from "@/components/shared/SearchSelect";
 import { clampAmountText, isValidAmountValue, MAX_LIMIT_DIGITS } from "@/lib/forms/rateLimitField";
 import i18n from "@/lib/i18n";
@@ -163,7 +164,7 @@ export function ModelMaxBudgetEditor({
                 {t("agents.colModel", { defaultValue: "Model" })}
               </label>
               <SearchSelect
-                options={modelOptions.map((model) => ({ label: model, value: model }))}
+                options={modelOptions.map((model) => ({ label: modelLabel(model), value: model }))}
                 value={entry.model}
                 onValueChange={(model) => updateEntry(entry.id, { model })}
                 placeholder={t("addModel.routerConfigBuilder.modelPlaceholder", { defaultValue: "Select model" })}

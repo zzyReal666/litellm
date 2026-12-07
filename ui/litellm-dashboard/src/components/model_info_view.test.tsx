@@ -42,6 +42,13 @@ vi.mock("@/app/(dashboard)/hooks/models/useModelCostMap", () => ({
   useModelCostMap: (...args: any[]) => mockUseModelCostMap(...args),
 }));
 
+const mockUseUserEmailLookup = vi.fn();
+vi.mock("@/app/(dashboard)/hooks/users/useUsers", () => ({
+  useUserEmailLookup: (...args: any[]) => mockUseUserEmailLookup(...args),
+  useUserLookup: vi.fn(),
+  useInfiniteUsers: vi.fn(),
+}));
+
 const mockUseTeams = vi.fn();
 vi.mock("@/app/(dashboard)/hooks/teams/useTeams", () => ({
   useTeams: () => mockUseTeams(),
@@ -108,6 +115,7 @@ describe("ModelInfoView", () => {
     vi.clearAllMocks();
     mockUsePtuCostAttributionEnabled.mockReturnValue(false);
     mockUseTeams.mockReturnValue({ data: undefined, isLoading: false, error: null });
+    mockUseUserEmailLookup.mockReturnValue({ data: undefined });
 
     mockUseModelsInfo.mockReturnValue({
       data: {
@@ -353,7 +361,9 @@ describe("ModelInfoView", () => {
       "Connection to gpt-4 successful!",
     );
     expect(within(dialog).getByTestId("connection-duration")).toBeInTheDocument();
-    expect(within(dialog).getByTestId("connection-credential")).toHaveTextContent("Credential used: selected-credential");
+    expect(within(dialog).getByTestId("connection-credential")).toHaveTextContent(
+      "Credential used: selected-credential",
+    );
   });
 
   it("surfaces the credential used when the connection test fails", async () => {
@@ -367,9 +377,7 @@ describe("ModelInfoView", () => {
     await user.click(await screen.findByTestId("test-connection-button"));
 
     const dialog = await screen.findByRole("dialog", { name: "Connection Test Results" });
-    expect(await within(dialog).findByTestId("connection-failure-msg")).toHaveTextContent(
-      "Connection to gpt-4 failed",
-    );
+    expect(await within(dialog).findByTestId("connection-failure-msg")).toHaveTextContent("Connection to gpt-4 failed");
     expect(within(dialog).getByTestId("connection-issue-title")).toHaveTextContent("Authentication failed");
   });
 
@@ -1462,6 +1470,34 @@ describe("ModelInfoView", () => {
       expect(screen.getByText(/Created At/)).toBeInTheDocument();
       expect(screen.getByText(/Created By/)).toBeInTheDocument();
     });
+  });
+
+  it("shows the creator's account email instead of the user id", async () => {
+    const creatorId = "8f14e45f-ceea-467f-a1b2-3c4d5e6f7a8b";
+    mockUseModelsInfo.mockReturnValue({
+      data: {
+        data: [{ ...defaultModelData, model_info: { ...defaultModelData.model_info, created_by: creatorId } }],
+      },
+      isLoading: false,
+      error: null,
+    });
+    mockUseUserEmailLookup.mockReturnValue({ data: { [creatorId]: "owner@example.com" } });
+
+    render(<ModelInfoView {...DEFAULT_ADMIN_PROPS} />, { wrapper });
+
+    const createdBy = await screen.findByText(/Created By/);
+    expect(createdBy).toHaveTextContent("owner@example.com");
+    expect(createdBy).not.toHaveTextContent(creatorId);
+    expect(mockUseUserEmailLookup).toHaveBeenCalledWith([creatorId]);
+  });
+
+  it("falls back to the creator's user id when no email can be resolved", async () => {
+    mockUseUserEmailLookup.mockReturnValue({ data: {} });
+
+    render(<ModelInfoView {...DEFAULT_ADMIN_PROPS} />, { wrapper });
+
+    const createdBy = await screen.findByText(/Created By/);
+    expect(createdBy).toHaveTextContent("Created By 123");
   });
 
   describe("team alias", () => {

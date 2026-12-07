@@ -969,7 +969,7 @@ const TeamInfoView: React.FC<TeamInfoProps> = ({
       await teamMemberDeleteCall(accessToken, teamId, memberToDelete);
 
       toast.success(
-        i18n.t("teamPage.teamInfo.memberRemovedSuccess", { defaultValue: "Team member removed successfully" }),
+        i18n.t("teamPage.teamInfo.memberRemovedSuccess", { defaultValue: "Team member deleted successfully" }),
       );
 
       // Fetch updated team info
@@ -980,9 +980,9 @@ const TeamInfoView: React.FC<TeamInfoProps> = ({
       onUpdate(updatedTeamData);
     } catch (error) {
       toast.fromError(
-        i18n.t("teamPage.teamInfo.failedToRemoveMember", { defaultValue: "Failed to remove team member" }),
+        i18n.t("teamPage.teamInfo.failedToRemoveMember", { defaultValue: "Failed to delete team member" }),
       );
-      console.error("Error removing team member:", error);
+      console.error("Error deleting team member:", error);
     } finally {
       setIsDeleting(false);
       setIsDeleteModalOpen(false);
@@ -3177,10 +3177,10 @@ const TeamInfoView: React.FC<TeamInfoProps> = ({
         isOpen={isDeleteModalOpen}
         title={i18n.t("teamPage.teamInfo.deleteMemberTitle", { defaultValue: "Delete Team Member" })}
         alertMessage={i18n.t("teamPage.teamInfo.deleteMemberAlert", {
-          defaultValue: "Removing team members will also delete any keys created by or created for this member.",
+          defaultValue: "Deleting team members will also delete any keys created by or created for this member.",
         })}
         message={i18n.t("teamPage.teamInfo.deleteMemberMessage", {
-          defaultValue: "Are you sure you want to remove this member from the team? This action cannot be undone.",
+          defaultValue: "Are you sure you want to delete this member from the team? This action cannot be undone.",
         })}
         resourceInformationTitle={i18n.t("teamPage.teamInfo.deleteMemberInfoTitle", {
           defaultValue: "Team Member Information",
