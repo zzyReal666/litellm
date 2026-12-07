@@ -4,6 +4,7 @@ litellm.Router Types - includes RouterConfig, UpdateRouterConfig, ModelInfo etc
 
 import datetime
 import enum
+import math
 from collections.abc import Container, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import (
@@ -456,6 +457,39 @@ def holds_secret_pointer(param_name: str) -> bool:
     return param_name in _WIF_POINTER_FIELDS
 
 
+MAX_RETRY_COUNT: Final = 2**31 - 1
+
+
+def coerce_retry_count(value: object) -> int | None:
+    """Return a retry count the router can honour, or None when the stored value is unusable.
+
+    Deployments persisted by older builds can carry values a retry loop cannot use, such as
+    ``1.1e62`` or a non-integral float. Pydantic then rejects the whole deployment row, which
+    takes down every endpoint that reads the model list (delete, info, auth), so one bad field
+    is treated as "unset" instead of invalidating the deployment.
+    """
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, int):
+        return value if 0 <= value <= MAX_RETRY_COUNT else None
+    if isinstance(value, float):
+        if not math.isfinite(value) or not value.is_integer():
+            return None
+        return coerce_retry_count(int(value))
+    if isinstance(value, str):
+        text: Final = value.strip()
+        if text == "":
+            return None
+        try:
+            return coerce_retry_count(int(text))
+        except ValueError:
+            try:
+                return coerce_retry_count(float(text))
+            except ValueError:
+                return None
+    return None
+
+
 _RESERVED_INIT_KEYS: Final = frozenset({"self", "params", "__class__"})
 
 
@@ -566,12 +600,17 @@ class GenericLiteLLMParams(CredentialLiteLLMParams, CustomPricingLiteLLMParams):
         Pre-process input data before validation:
         1. Filter out reserved Python keywords ('self', 'params', '__class__') to prevent
            'got multiple values for argument' errors when user data contains these keys.
-        2. Convert max_retries from string to int if needed.
+        2. Convert max_retries to a retry count the router can use, or unset it.
         """
         if isinstance(data, dict):
             filtered: Final = {k: v for k, v in data.items() if k not in _RESERVED_INIT_KEYS}
-            if "max_retries" in filtered and isinstance(filtered["max_retries"], str):
-                filtered["max_retries"] = int(filtered["max_retries"])
+            if "max_retries" in filtered:
+                raw_retries: Final = filtered["max_retries"]
+                filtered["max_retries"] = coerce_retry_count(raw_retries)
+                if raw_retries is not None and filtered["max_retries"] is None:
+                    verbose_logger.warning(
+                        "Ignoring unusable max_retries=%r on deployment; treating it as unset", raw_retries
+                    )
             return filtered
         return data
 

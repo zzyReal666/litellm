@@ -5,6 +5,7 @@ from pydantic import ValidationError
 
 from litellm.types.router import (
     SPECIAL_MODEL_INFO_PARAMS,
+    coerce_retry_count,
     CredentialLiteLLMParams,
     Deployment,
     GenericLiteLLMParams,
@@ -345,3 +346,49 @@ def test_server_owned_wif_fields_present_reports_openai_fields():
 def test_reject_server_owned_wif_params_names_each_openai_field(param_name: str):
     with pytest.raises(ValueError, match=param_name):
         reject_server_owned_wif_params({param_name: "client-supplied"})
+
+
+@pytest.mark.parametrize(
+    "stored,expected",
+    [
+        (3, 3),
+        ("5", 5),
+        (2.0, 2),
+        ("  7 ", 7),
+        (0, 0),
+        (1.1111111111111112e62, None),
+        ("1" * 63, None),
+        (2.5, None),
+        (-1, None),
+        (float("inf"), None),
+        (float("nan"), None),
+        ("abc", None),
+        ("", None),
+        (True, None),
+        (None, None),
+    ],
+)
+def test_coerce_retry_count_keeps_usable_counts_and_unset_the_rest(stored: object, expected: int | None) -> None:
+    assert coerce_retry_count(stored) == expected
+
+
+def test_deployment_survives_an_unusable_stored_max_retries():
+    """A row persisted with a float like 1.1e62 must still load; otherwise the whole model list
+    (and every endpoint reading it, including delete) fails validation."""
+    deployment = Deployment(
+        model_name="broken-row",
+        litellm_params={"model": "openai/broken-row", "max_retries": 1.1111111111111112e62},
+        model_info={"id": "broken-row"},
+    )
+
+    assert deployment.litellm_params.max_retries is None
+
+
+def test_deployment_keeps_an_explicit_max_retries():
+    deployment = Deployment(
+        model_name="healthy-row",
+        litellm_params={"model": "openai/healthy-row", "max_retries": "4"},
+        model_info={"id": "healthy-row"},
+    )
+
+    assert deployment.litellm_params.max_retries == 4
