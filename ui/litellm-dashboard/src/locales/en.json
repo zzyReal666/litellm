@@ -2027,7 +2027,8 @@
       "templateExternalApi": "External API Check (async)",
       "actionUpdate": "update",
       "actionCreate": "create",
-      "testFailed": "Failed to test custom code"
+      "testFailed": "Failed to test custom code",
+      "duplicateName": "A guardrail with this name already exists. Choose a different name and try again."
     },
     "editGuardrailForm": {
       "modalTitle": "Edit Guardrail",
@@ -11776,6 +11777,15 @@
       "modelTpmLimits": "Model TPM Limits: {{value}}",
       "modelRpmLimits": "Model RPM Limits: {{value}}",
       "fieldMetadata": "Metadata"
+    },
+    "estimatedOutputTokens": {
+      "invalidPerModel": "Enter a JSON object of positive integers, e.g. {\"gpt-4\": 4096}",
+      "adminOnly": "Only a proxy admin can change this. It sets how many output tokens the rate limiter reserves for a request that omits max_tokens, which is charged against the team and organization TPM windows.",
+      "estimate": "Expected output tokens reserved for TPM limiting when a request omits max_tokens. Overrides the built-in estimate for this {{entity}}.",
+      "perModel": "Per-model expected output tokens reserved for TPM limiting when a request omits max_tokens. Takes precedence over the {{entity}}-wide estimate.",
+      "entityKey": "key",
+      "entityTeam": "team",
+      "positiveInteger": "Enter a positive integer"
     }
   },
   "deletedKeys": {
@@ -12174,7 +12184,8 @@
       "revoked": "Revoked (blocked)",
       "allStatuses": "All statuses",
       "lifetimeSpend": "Lifetime Spend",
-      "lifetimeSpendHint": "Cumulative spend across every budget period. Budget resets do not touch this value. Lifetime tracking started with 中安云科 AI 安全网关 v1.103.0 on September 19, 2026, so keys created earlier only count spend since that upgrade."
+      "lifetimeSpendHint": "Cumulative spend across every budget period. Budget resets do not touch this value. Lifetime tracking started with 中安云科 AI 安全网关 v1.103.0 on September 19, 2026, so keys created earlier only count spend since that upgrade.",
+      "noBudgetReset": "No reset"
     }
   },
   "editAutoRouter": {

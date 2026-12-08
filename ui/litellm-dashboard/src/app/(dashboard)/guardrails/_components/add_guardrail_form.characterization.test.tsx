@@ -84,7 +84,7 @@ describe("AddGuardrailForm create payload characterization", () => {
       litellm_params: {
         guardrail: "bedrock",
         mode: "pre_call",
-        default_on: false,
+        default_on: true,
         guardrailIdentifier: "gr-123",
       },
       guardrail_info: {},
@@ -278,7 +278,7 @@ describe("AddGuardrailForm create payload characterization", () => {
     await waitFor(() => expect(networking.createGuardrailCall).toHaveBeenCalledTimes(1));
     expect(payload()).toEqual({
       guardrail_name: "my-bedrock",
-      litellm_params: { guardrail: "bedrock", mode: "pre_call", default_on: false },
+      litellm_params: { guardrail: "bedrock", mode: "pre_call", default_on: true },
       guardrail_info: {},
     });
   });
@@ -316,7 +316,7 @@ describe("AddGuardrailForm create payload characterization", () => {
       litellm_params: {
         guardrail: "llm_as_a_judge",
         mode: "post_call",
-        default_on: false,
+        default_on: true,
         judge_model: "gpt-5",
         overall_threshold: 80,
         on_failure: "block",

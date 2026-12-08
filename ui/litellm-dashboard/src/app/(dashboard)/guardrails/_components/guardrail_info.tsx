@@ -426,7 +426,10 @@ const GuardrailInfoView: React.FC<GuardrailInfoProps> = ({
               </Card>
 
               <GuardrailModeCard litellmParams={guardrailData.litellm_params} />
-              <GuardrailStreamScopeCaption raw={guardrailData.litellm_params?.stream_scope} />
+              <GuardrailStreamScopeCaption
+                raw={guardrailData.litellm_params?.stream_scope}
+                modes={toModeArray(guardrailData.litellm_params?.mode)}
+              />
 
               <Card className="block p-6">
                 <p>{t("guardrails.guardrailInfo.createdAt", { defaultValue: "Created At" })}</p>

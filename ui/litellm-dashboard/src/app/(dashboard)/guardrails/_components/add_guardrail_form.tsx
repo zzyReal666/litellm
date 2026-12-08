@@ -182,7 +182,7 @@ type SkipMessageChoice = "inherit" | "yes" | "no";
 
 const INITIAL_VALUES: GuardrailFormValues = {
   mode: "pre_call",
-  default_on: false,
+  default_on: true,
   logging_only_scope_choice: "default",
   logging_only_continue_on_input_failure: false,
   skip_system_message_choice: "inherit",
@@ -247,7 +247,11 @@ const AddGuardrailForm: React.FC<AddGuardrailFormProps> = ({ visible, onClose, a
     { label: t("common.yes", { defaultValue: "Yes" }), value: true },
     { label: t("common.no", { defaultValue: "No" }), value: false },
   ];
-  const form = useForm<GuardrailFormValues>({ defaultValues: INITIAL_VALUES });
+  const form = useForm<GuardrailFormValues>({
+    defaultValues: INITIAL_VALUES,
+    mode: "onTouched",
+    reValidateMode: "onChange",
+  });
   const watchedMode = useWatch({ control: form.control, name: "mode" });
   const [loading, setLoading] = useState(false);
   const [selectedProvider, setSelectedProvider] = useState<string | null>(null);

@@ -370,7 +370,10 @@ export function TeamVirtualKeysTable({ teamId, teamAlias, organization }: TeamVi
         size: 130,
         enableSorting: false,
         cell: (info) => (
-          <DateCell value={info.getValue() as string | null} fallback={t("common.never", { defaultValue: "Never" })} />
+          <DateCell
+            value={info.getValue() as string | null}
+            fallback={t("virtualKeys.virtualKeysTable.noBudgetReset", { defaultValue: "No reset" })}
+          />
         ),
       },
       {

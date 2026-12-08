@@ -2027,7 +2027,8 @@
       "templateExternalApi": "外部 API 校验（异步）",
       "actionUpdate": "更新",
       "actionCreate": "创建",
-      "testFailed": "测试自定义代码失败"
+      "testFailed": "测试自定义代码失败",
+      "duplicateName": "已存在同名护栏，请更换名称后重试"
     },
     "editGuardrailForm": {
       "modalTitle": "编辑护栏",
@@ -11776,6 +11777,15 @@
       "modelTpmLimits": "模型 TPM 限制：{{value}}",
       "modelRpmLimits": "模型 RPM 限制：{{value}}",
       "fieldMetadata": "元数据"
+    },
+    "estimatedOutputTokens": {
+      "invalidPerModel": "请输入正整数 JSON 对象，例如 {\"gpt-4\": 4096}",
+      "adminOnly": "仅代理管理员可修改。用于设置限流器在请求未提供 max_tokens 时为输出 Token 预留的数量，会计入团队和组织的 TPM 限额。",
+      "estimate": "当请求未提供 max_tokens 时，限流器为输出 Token 预留的数量。会覆盖该{{entity}}的内置估算值。",
+      "perModel": "按模型设置的输出 Token 预留数量，用于请求未提供 max_tokens 时的 TPM 限流，优先于{{entity}}级估算值。",
+      "entityKey": "密钥",
+      "entityTeam": "团队",
+      "positiveInteger": "请输入正整数"
     }
   },
   "deletedKeys": {
@@ -12174,7 +12184,8 @@
       "revoked": "已撤销（已封禁）",
       "allStatuses": "全部状态",
       "lifetimeSpend": "累计消费",
-      "lifetimeSpendHint": "跨所有预算周期的累计消费，预算重置不影响此值。累计追踪自中安云科 AI 安全网关 v1.103.0（2026 年 9 月 19 日）开始，因此更早创建的密钥只统计自该升级以来的消费。"
+      "lifetimeSpendHint": "跨所有预算周期的累计消费，预算重置不影响此值。累计追踪自中安云科 AI 安全网关 v1.103.0（2026 年 9 月 19 日）开始，因此更早创建的密钥只统计自该升级以来的消费。",
+      "noBudgetReset": "不重置"
     }
   },
   "editAutoRouter": {
@@ -12617,7 +12628,7 @@
       "failedRequestsByErrorCode": "按错误码统计的失败请求：{{callType}}",
       "hoverHint": "将鼠标悬停在柱状图上，可查看该错误码对应的错误类别。"
     },
-    "analyticsDescription": "中安云科 AI 安全网关的提示缓存分析（例如 Redis / 内存缓存）：由缓存直接返回而未调用 LLM 提供商的请求。提供商侧的提示缓存（来自 Anthropic、OpenAI 等的缓存输入 Token）不在此显示；请查看 Usage 页面的「Prompt Caching Metrics」或 Logs 页面中的单条请求。"
+    "analyticsDescription": "中安云科 AI 安全网关的提示缓存分析（例如 Redis / 内存缓存）：由缓存直接返回而未调用 LLM 提供商的请求。提供商侧的提示缓存（来自 Anthropic、OpenAI 等的缓存输入 Token）不在此显示；请查看「用量」页面中的「提示词缓存指标」，或「日志」页面中的单条请求。"
   },
   "costOptimization": {
     "autoRouterBenchmarks": {

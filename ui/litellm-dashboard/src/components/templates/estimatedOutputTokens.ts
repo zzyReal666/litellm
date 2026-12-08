@@ -1,3 +1,5 @@
+import i18n from "@/lib/i18n";
+
 type Metadata = Record<string, unknown> | null | undefined;
 
 type FormValues = Record<string, unknown>;
@@ -5,7 +7,10 @@ type FormValues = Record<string, unknown>;
 const ESTIMATE_FIELD = "default_estimated_output_tokens";
 const PER_MODEL_FIELD = "default_estimated_output_tokens_per_model";
 
-const INVALID_PER_MODEL_MESSAGE = 'Enter a JSON object of positive integers, e.g. {"gpt-4": 4096}';
+const invalidPerModelMessage = (): string =>
+  i18n.t("templates.estimatedOutputTokens.invalidPerModel", {
+    defaultValue: 'Enter a JSON object of positive integers, e.g. {"gpt-4": 4096}',
+  });
 
 const perModelEstimateToText = (value: unknown): string =>
   value != null && typeof value === "object" ? JSON.stringify(value) : "";
@@ -31,29 +36,45 @@ export const estimateFields = (metadata: Metadata) => ({
   [PER_MODEL_FIELD]: perModelEstimateToText(metadata?.[PER_MODEL_FIELD]),
 });
 
-const ADMIN_ONLY_TOOLTIP =
-  "Only a proxy admin can change this. It sets how many output tokens the rate limiter reserves for a request " +
-  "that omits max_tokens, which is charged against the team and organization TPM windows.";
+const adminOnlyTooltip = (): string =>
+  i18n.t("templates.estimatedOutputTokens.adminOnly", {
+    defaultValue:
+      "Only a proxy admin can change this. It sets how many output tokens the rate limiter reserves for a request that omits max_tokens, which is charged against the team and organization TPM windows.",
+  });
 
-export const estimateTooltips = (canEdit: boolean, entity: "key" | "team" = "key") => ({
-  estimate: canEdit
-    ? `Expected output tokens reserved for TPM limiting when a request omits max_tokens. Overrides the built-in estimate for this ${entity}.`
-    : ADMIN_ONLY_TOOLTIP,
-  perModel: canEdit
-    ? `Per-model expected output tokens reserved for TPM limiting when a request omits max_tokens. Takes precedence over the ${entity}-wide estimate.`
-    : ADMIN_ONLY_TOOLTIP,
-});
+export const estimateTooltips = (canEdit: boolean, entity: "key" | "team" = "key") => {
+  const entityName =
+    entity === "team"
+      ? i18n.t("templates.estimatedOutputTokens.entityTeam", { defaultValue: "team" })
+      : i18n.t("templates.estimatedOutputTokens.entityKey", { defaultValue: "key" });
+  return {
+    estimate: canEdit
+      ? i18n.t("templates.estimatedOutputTokens.estimate", {
+          defaultValue:
+            "Expected output tokens reserved for TPM limiting when a request omits max_tokens. Overrides the built-in estimate for this {{entity}}.",
+          entity: entityName,
+        })
+      : adminOnlyTooltip(),
+    perModel: canEdit
+      ? i18n.t("templates.estimatedOutputTokens.perModel", {
+          defaultValue:
+            "Per-model expected output tokens reserved for TPM limiting when a request omits max_tokens. Takes precedence over the {{entity}}-wide estimate.",
+          entity: entityName,
+        })
+      : adminOnlyTooltip(),
+  };
+};
 
 export const estimateChecks = {
   perModel: {
     isValid: (value: unknown): boolean =>
       typeof value !== "string" || value.trim() === "" ? true : parsePerModelEstimates(value) !== null,
-    message: INVALID_PER_MODEL_MESSAGE,
+    message: invalidPerModelMessage(),
   },
   positive: {
     isValid: (value: unknown): boolean =>
       value === "" || value === null || value === undefined ? true : isPositiveInteger(Number(value)),
-    message: "Enter a positive integer",
+    message: i18n.t("templates.estimatedOutputTokens.positiveInteger", { defaultValue: "Enter a positive integer" }),
   },
 };
 

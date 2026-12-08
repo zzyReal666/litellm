@@ -47,7 +47,10 @@ export const KEY_TABLE_SORT_FIELDS: readonly string[] = [
 const getKeyStatus = (key: KeyResponse): KeyStatus => {
   if (key.deleted_at) {
     const deletedBy = key.deleted_by
-      ? i18n.t("virtualKeys.virtualKeysTable.deletedBySuffix", { name: key.deleted_by, defaultValue: ` by ${key.deleted_by}` })
+      ? i18n.t("virtualKeys.virtualKeysTable.deletedBySuffix", {
+          name: key.deleted_by,
+          defaultValue: ` by ${key.deleted_by}`,
+        })
       : "";
     return {
       tone: "neutral",
@@ -55,7 +58,8 @@ const getKeyStatus = (key: KeyResponse): KeyStatus => {
       tooltip: i18n.t("virtualKeys.virtualKeysTable.deletedReason", {
         deletedAt: new Date(key.deleted_at).toLocaleString(),
         deletedBy,
-        defaultValue: "Deleted {{deletedAt}}{{deletedBy}}. Kept for audit and spend history; requests using this key are rejected.",
+        defaultValue:
+          "Deleted {{deletedAt}}{{deletedBy}}. Kept for audit and spend history; requests using this key are rejected.",
       }),
     };
   }
@@ -78,13 +82,17 @@ const getKeyStatus = (key: KeyResponse): KeyStatus => {
     return {
       tone: "warning",
       label: i18n.t("virtualKeys.virtualKeysTable.expired", { defaultValue: "Expired" }),
-      tooltip: i18n.t("virtualKeys.virtualKeysTable.expiredReason", { defaultValue: "This key has passed its expiry date." }),
+      tooltip: i18n.t("virtualKeys.virtualKeysTable.expiredReason", {
+        defaultValue: "This key has passed its expiry date.",
+      }),
     };
   }
   return {
     tone: "success",
     label: i18n.t("teamPage.teamInfo.activeStatus", { defaultValue: "Active" }),
-    tooltip: i18n.t("virtualKeys.virtualKeysTable.activeReason", { defaultValue: "This key is not blocked and has not expired." }),
+    tooltip: i18n.t("virtualKeys.virtualKeysTable.activeReason", {
+      defaultValue: "This key is not blocked and has not expired.",
+    }),
   };
 };
 
@@ -127,7 +135,11 @@ export const getKeyTableColumns = ({
       ),
     },
     header: ({ column }) => (
-      <DataTableSortHeader column={column} title={i18n.t("virtualKeys.virtualKeysTable.key", { defaultValue: "Key" })} variant="header-cycle" />
+      <DataTableSortHeader
+        column={column}
+        title={i18n.t("virtualKeys.virtualKeysTable.key", { defaultValue: "Key" })}
+        variant="header-cycle"
+      />
     ),
     size: 260,
     enableSorting: true,
@@ -155,7 +167,11 @@ export const getKeyTableColumns = ({
     accessorKey: "token",
     meta: { title: i18n.t("virtualKeys.virtualKeysTable.keyId", { defaultValue: "Key ID" }) },
     header: ({ column }) => (
-      <DataTableSortHeader column={column} title={i18n.t("virtualKeys.virtualKeysTable.keyId", { defaultValue: "Key ID" })} variant="header-cycle" />
+      <DataTableSortHeader
+        column={column}
+        title={i18n.t("virtualKeys.virtualKeysTable.keyId", { defaultValue: "Key ID" })}
+        variant="header-cycle"
+      />
     ),
     size: 120,
     enableSorting: true,
@@ -232,7 +248,11 @@ export const getKeyTableColumns = ({
     accessorKey: "created_at",
     meta: { title: i18n.t("common.createdAt", { defaultValue: "Created At" }) },
     header: ({ column }) => (
-      <DataTableSortHeader column={column} title={i18n.t("common.createdAt", { defaultValue: "Created At" })} variant="header-cycle" />
+      <DataTableSortHeader
+        column={column}
+        title={i18n.t("common.createdAt", { defaultValue: "Created At" })}
+        variant="header-cycle"
+      />
     ),
     size: 120,
     enableSorting: true,
@@ -264,11 +284,21 @@ export const getKeyTableColumns = ({
     accessorKey: "updated_at",
     meta: { title: i18n.t("common.updatedAt", { defaultValue: "Updated At" }) },
     header: ({ column }) => (
-      <DataTableSortHeader column={column} title={i18n.t("common.updatedAt", { defaultValue: "Updated At" })} variant="header-cycle" />
+      <DataTableSortHeader
+        column={column}
+        title={i18n.t("common.updatedAt", { defaultValue: "Updated At" })}
+        variant="header-cycle"
+      />
     ),
     size: 120,
     enableSorting: true,
-    cell: (info) => <DateCell value={info.getValue() as string | null} precision="date" fallback={i18n.t("common.never", { defaultValue: "Never" })} />,
+    cell: (info) => (
+      <DateCell
+        value={info.getValue() as string | null}
+        precision="date"
+        fallback={i18n.t("common.never", { defaultValue: "Never" })}
+      />
+    ),
   },
   {
     id: "last_active",
@@ -284,7 +314,13 @@ export const getKeyTableColumns = ({
     ),
     size: 130,
     enableSorting: false,
-    cell: (info) => <DateCell value={info.getValue() as string | null} precision="date" fallback={i18n.t("common.unknown", { defaultValue: "Unknown" })} />,
+    cell: (info) => (
+      <DateCell
+        value={info.getValue() as string | null}
+        precision="date"
+        fallback={i18n.t("common.unknown", { defaultValue: "Unknown" })}
+      />
+    ),
   },
   {
     id: "expires",
@@ -293,12 +329,22 @@ export const getKeyTableColumns = ({
     header: i18n.t("virtualKeys.virtualKeysTable.expires", { defaultValue: "Expires" }),
     size: 120,
     enableSorting: false,
-    cell: (info) => <DateCell value={info.getValue() as string | null} precision="date" fallback={i18n.t("common.never", { defaultValue: "Never" })} />,
+    cell: (info) => (
+      <DateCell
+        value={info.getValue() as string | null}
+        precision="date"
+        fallback={i18n.t("common.never", { defaultValue: "Never" })}
+      />
+    ),
   },
   {
     id: "spend",
     accessorKey: "spend",
-    meta: { title: i18n.t("virtualKeys.virtualKeysTable.spendBudget", { defaultValue: "Spend / Budget" }), skeleton: "meter", numeric: true },
+    meta: {
+      title: i18n.t("virtualKeys.virtualKeysTable.spendBudget", { defaultValue: "Spend / Budget" }),
+      skeleton: "meter",
+      numeric: true,
+    },
     header: ({ table }) => <DataTableMultiSortHeader table={table} fields={SPEND_BUDGET_SORT_FIELDS} />,
     size: 180,
     enableSorting: true,
@@ -343,7 +389,12 @@ export const getKeyTableColumns = ({
     header: i18n.t("virtualKeys.virtualKeysTable.budgetReset", { defaultValue: "Budget Reset" }),
     size: 130,
     enableSorting: false,
-    cell: (info) => <DateCell value={info.getValue() as string | null} fallback={i18n.t("common.never", { defaultValue: "Never" })} />,
+    cell: (info) => (
+      <DateCell
+        value={info.getValue() as string | null}
+        fallback={i18n.t("virtualKeys.virtualKeysTable.noBudgetReset", { defaultValue: "No reset" })}
+      />
+    ),
   },
   {
     id: "models",
@@ -371,8 +422,16 @@ export const getKeyTableColumns = ({
       const unlimited = i18n.t("virtualKeys.virtualKeysTable.unlimited", { defaultValue: "Unlimited" });
       return (
         <div className="text-xs">
-          <div>{i18n.t("virtualKeys.virtualKeysTable.tpmLimit", { value: key.tpm_limit !== null ? key.tpm_limit : unlimited })}</div>
-          <div>{i18n.t("virtualKeys.virtualKeysTable.rpmLimit", { value: key.rpm_limit !== null ? key.rpm_limit : unlimited })}</div>
+          <div>
+            {i18n.t("virtualKeys.virtualKeysTable.tpmLimit", {
+              value: key.tpm_limit !== null ? key.tpm_limit : unlimited,
+            })}
+          </div>
+          <div>
+            {i18n.t("virtualKeys.virtualKeysTable.rpmLimit", {
+              value: key.rpm_limit !== null ? key.rpm_limit : unlimited,
+            })}
+          </div>
         </div>
       );
     },

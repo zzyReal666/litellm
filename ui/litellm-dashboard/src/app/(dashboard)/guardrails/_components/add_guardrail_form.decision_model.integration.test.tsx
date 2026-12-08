@@ -500,7 +500,7 @@ describe("AddGuardrailForm decision model create flow", () => {
       litellm_params: {
         guardrail: "decision_model",
         mode: "pre_call",
-        default_on: false,
+        default_on: true,
         decision_model: "jev-latest",
         checks: [
           {

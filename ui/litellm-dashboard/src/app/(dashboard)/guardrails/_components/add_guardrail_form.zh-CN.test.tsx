@@ -137,7 +137,7 @@ describe("AddGuardrailForm zh-CN", () => {
   it("renders the always-on tri-state select as 是/否 instead of True/False", () => {
     renderForm();
 
-    expect(screen.getByLabelText("始终启用")).toHaveTextContent("否");
+    expect(screen.getByLabelText("始终启用")).toHaveTextContent("是");
     expect(screen.queryByText("No")).not.toBeInTheDocument();
     expect(screen.queryByText("True")).not.toBeInTheDocument();
   });

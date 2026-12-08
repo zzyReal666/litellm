@@ -5,6 +5,7 @@ import { guardrailModeLabel } from "./guardrail_display_labels";
 import {
   formatGuardrailStreamScope,
   getStreamScopeOptions,
+  streamScopeByModeFromConfig,
   type GuardrailStreamScope,
   isGuardrailStreamScope,
 } from "./guardrail_info_helpers";
@@ -87,14 +88,30 @@ export const StreamScopeFormField = ({ control, modes }: { control: GuardrailFor
   </GuardrailField>
 );
 
-export const GuardrailStreamScopeCaption = ({ raw }: { raw: unknown }) => {
-  const label = formatGuardrailStreamScope(raw);
+export const GuardrailStreamScopeCaption = ({ raw, modes = [] }: { raw: unknown; modes?: string[] }) => {
+  const label =
+    modes.length > 0 && !isGuardrailStreamScope(raw)
+      ? modes
+          .map(
+            (mode) =>
+              `${guardrailModeLabel(mode)}: ${formatGuardrailStreamScope(streamScopeByModeFromConfig(raw, [mode])[mode])}`,
+          )
+          .join(", ")
+      : formatGuardrailStreamScope(raw);
   if (!label) return null;
   return <p className="mt-1 text-sm text-muted-foreground">{label}</p>;
 };
 
-export const GuardrailStreamScopeDetail = ({ raw }: { raw: unknown }) => {
-  const label = formatGuardrailStreamScope(raw);
+export const GuardrailStreamScopeDetail = ({ raw, modes = [] }: { raw: unknown; modes?: string[] }) => {
+  const label =
+    modes.length > 0 && !isGuardrailStreamScope(raw)
+      ? modes
+          .map(
+            (mode) =>
+              `${guardrailModeLabel(mode)}: ${formatGuardrailStreamScope(streamScopeByModeFromConfig(raw, [mode])[mode])}`,
+          )
+          .join(", ")
+      : formatGuardrailStreamScope(raw);
   if (!label) return null;
   return (
     <div>

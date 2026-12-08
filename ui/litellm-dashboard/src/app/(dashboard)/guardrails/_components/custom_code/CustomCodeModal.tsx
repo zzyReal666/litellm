@@ -141,7 +141,7 @@ const CustomCodeModal: React.FC<CustomCodeModalProps> = ({ visible, onClose, onS
         setStreamScopeByMode({});
         setLoggingOnlyScopeChoice("default");
         setLoggingOnlyContinue(false);
-        setDefaultOn(false);
+        setDefaultOn(true);
         setSelectedTemplate("empty");
         setCode(CODE_TEMPLATES.empty.code);
       }
@@ -264,14 +264,20 @@ const CustomCodeModal: React.FC<CustomCodeModalProps> = ({ visible, onClose, onS
       onClose();
     } catch (error) {
       console.error("Failed to save guardrail:", error);
+      const detail = error instanceof Error ? error.message : String(error);
+      const duplicateName = /unique constraint|already exists|duplicate/i.test(detail);
       toast.fromError(
-        i18n.t("guardrails.customCodeModal.saveFailed", {
-          defaultValue: "Failed to {{action}} guardrail: {{error}}",
-          action: isEditMode
-            ? i18n.t("guardrails.customCodeModal.actionUpdate", { defaultValue: "update" })
-            : i18n.t("guardrails.customCodeModal.actionCreate", { defaultValue: "create" }),
-          error: error instanceof Error ? error.message : String(error),
-        }),
+        duplicateName
+          ? i18n.t("guardrails.customCodeModal.duplicateName", {
+              defaultValue: "A guardrail with this name already exists. Choose a different name and try again.",
+            })
+          : i18n.t("guardrails.customCodeModal.saveFailed", {
+              defaultValue: "Failed to {{action}} guardrail: {{error}}",
+              action: isEditMode
+                ? i18n.t("guardrails.customCodeModal.actionUpdate", { defaultValue: "update" })
+                : i18n.t("guardrails.customCodeModal.actionCreate", { defaultValue: "create" }),
+              error: detail,
+            }),
       );
     } finally {
       setIsSaving(false);

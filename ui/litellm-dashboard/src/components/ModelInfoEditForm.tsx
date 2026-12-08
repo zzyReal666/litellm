@@ -946,8 +946,14 @@ const ModelInfoEditForm: React.FC<ModelInfoEditFormProps> = ({
                   name="cache_control"
                   label={
                     <>
-                      {CACHE_CONTROL_LABEL}
-                      <Hint text={CACHE_CONTROL_TOOLTIP} />
+                      {i18n.t("addModel.cacheControlSettings.injectionPointsLabel", {
+                        defaultValue: CACHE_CONTROL_LABEL,
+                      })}
+                      <Hint
+                        text={i18n.t("addModel.cacheControlSettings.injectionPointsTooltip", {
+                          defaultValue: CACHE_CONTROL_TOOLTIP,
+                        })}
+                      />
                     </>
                   }
                   orientation="horizontal"

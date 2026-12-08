@@ -154,7 +154,7 @@ describe("CustomCodeModal", () => {
     expect(token).toBe("test-token");
     expect(payload).toMatchObject({
       guardrail_name: "block-pii",
-      litellm_params: { guardrail: "custom_code", mode: ["pre_call"], default_on: false },
+      litellm_params: { guardrail: "custom_code", mode: ["pre_call"], default_on: true },
     });
     await waitFor(() => {
       expect(onSuccess).toHaveBeenCalled();
