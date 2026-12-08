@@ -18,10 +18,14 @@ const credential = (credential_name: string, display_name?: string | null): Cred
 });
 
 describe("credentialOptions", () => {
-  it("leads with the None option whose value is the empty string", () => {
-    const options = credentialOptions([]);
-    expect(options[0]).toEqual({ label: "None", value: "" });
+  it("lists only real credentials by default so the picker clears through its clear button", () => {
+    expect(credentialOptions([])).toEqual([]);
     expect(NO_CREDENTIAL_OPTION.value).toBe("");
+  });
+
+  it("can still prepend the None option for callers that need it", () => {
+    const options = credentialOptions([credential("a")], { includeNone: true });
+    expect(options.map((option) => option.value)).toEqual(["", "a"]);
   });
 
   it("shows the display name as the label and keeps the credential name as value and sublabel", () => {
@@ -41,10 +45,10 @@ describe("credentialOptions", () => {
     expect(credentialLabel(credential("plain", displayName))).toBe("plain");
   });
 
-  it("maps every credential after the None option", () => {
+  it("maps every credential in order", () => {
     const options = credentialOptions([credential("a"), credential("b", "Bee")]);
-    expect(options.map((option) => option.value)).toEqual(["", "a", "b"]);
-    expect(options.map((option) => option.label)).toEqual(["None", "a", "Bee"]);
+    expect(options.map((option) => option.value)).toEqual(["a", "b"]);
+    expect(options.map((option) => option.label)).toEqual(["a", "Bee"]);
   });
 
   it("indexes labels by credential name", () => {

@@ -100,7 +100,7 @@ describe("TeamAdminSettingsForm", () => {
 });
 
 describe("TeamAdminSettingsForm numeric limits", () => {
-  it("caps TPM and RPM at ten digits", () => {
+  it("caps TPM at eleven digits and RPM at seven digits", () => {
     renderForm(new Set(["tpm_limit", "rpm_limit"]));
 
     const tpm = screen.getByLabelText("Tokens per minute Limit (TPM)");
@@ -108,18 +108,18 @@ describe("TeamAdminSettingsForm numeric limits", () => {
     fireEvent.change(tpm, { target: { value: "11111111111" } });
     fireEvent.change(rpm, { target: { value: "22222222222" } });
 
-    expect(tpm).toHaveValue(1111111111);
-    expect(rpm).toHaveValue(2222222222);
+    expect(tpm).toHaveValue(11111111111);
+    expect(rpm).toHaveValue(2222222);
   });
 
   it("shows the whole-number error while an over-limit TPM is still being typed", async () => {
     renderForm(new Set(["tpm_limit"]));
 
     fireEvent.change(screen.getByLabelText("Tokens per minute Limit (TPM)"), {
-      target: { value: "1111111111" },
+      target: { value: "11111111111" },
     });
 
-    expect(await screen.findByText(/Enter a whole number from 0 to 1000000000/)).toBeInTheDocument();
+    expect(await screen.findByText(/10000000000 for TPM/)).toBeInTheDocument();
   });
 
   it("shows the amount range error for an over-limit budget while still typing", async () => {
@@ -130,18 +130,35 @@ describe("TeamAdminSettingsForm numeric limits", () => {
     expect(await screen.findByText(/Enter an amount from 0 to 1000000000/)).toBeInTheDocument();
   });
 
-  it("saves 1000000000 as the inclusive TPM upper bound and refuses to save an invalid value", async () => {
+  it("saves 10000000000 as the inclusive TPM upper bound and refuses one above it", async () => {
     const user = userEvent.setup();
     const { onSave } = renderForm(new Set(["tpm_limit"]));
 
     const tpmInput = screen.getByLabelText("Tokens per minute Limit (TPM)");
-    fireEvent.change(tpmInput, { target: { value: "1000000000" } });
+    fireEvent.change(tpmInput, { target: { value: "10000000000" } });
     await user.click(screen.getByRole("button", { name: /save changes/i }));
 
-    await waitFor(() => expect(onSave).toHaveBeenCalledWith({ tpm_limit: 1000000000 }));
+    await waitFor(() => expect(onSave).toHaveBeenCalledWith({ tpm_limit: 10000000000 }));
 
-    fireEvent.change(tpmInput, { target: { value: "2000000000" } });
-    expect(await screen.findByText(/Enter a whole number from 0 to 1000000000/)).toBeInTheDocument();
+    fireEvent.change(tpmInput, { target: { value: "10000000001" } });
+    expect(await screen.findByText(/10000000000 for TPM/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /save changes/i }));
+
+    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+  });
+
+  it("saves 1000000 as the inclusive RPM upper bound and refuses one above it", async () => {
+    const user = userEvent.setup();
+    const { onSave } = renderForm(new Set(["rpm_limit"]));
+
+    const rpmInput = screen.getByLabelText("Requests per minute Limit (RPM)");
+    fireEvent.change(rpmInput, { target: { value: "1000000" } });
+    await user.click(screen.getByRole("button", { name: /save changes/i }));
+
+    await waitFor(() => expect(onSave).toHaveBeenCalledWith({ rpm_limit: 1000000 }));
+
+    fireEvent.change(rpmInput, { target: { value: "1000001" } });
+    expect(await screen.findByText(/1000000 for RPM/)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /save changes/i }));
 
     await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));

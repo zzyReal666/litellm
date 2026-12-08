@@ -1,11 +1,11 @@
 import React, { useEffect, useMemo, useState } from "react";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
-import { z } from "zod/v4";
+import { z } from "zod";
 import {
+  boundedLimitInputField,
   isValidAmountValue,
   isValidRateLimitValue,
-  MAX_AMOUNT_DECIMALS,
   MAX_LIMIT_DIGITS,
 } from "@/lib/forms/rateLimitField";
 import NumericalInput from "../shared/numerical_input";
@@ -53,6 +53,7 @@ const memberFieldSchema = z.union([z.string(), z.number(), z.null(), z.array(z.s
 
 const numericFieldSchema = (field: MemberAdditionalField, t: TFunction) => {
   if (field.validation === undefined) return memberFieldSchema;
+  if (field.bounds !== undefined) return boundedLimitInputField(t, field.bounds);
   const message =
     field.validation === "amount"
       ? t("validation.amountRange", {
@@ -149,7 +150,7 @@ const MemberModal = <T extends BaseMember>({
                 id={id}
                 step={field.step || 1}
                 min={field.min || 0}
-                maxLength={field.validation === "rateLimit" ? MAX_LIMIT_DIGITS : undefined}
+                maxLength={field.validation === "rateLimit" ? field.bounds?.maxDigits ?? MAX_LIMIT_DIGITS : undefined}
                 style={{ width: "100%" }}
                 placeholder={
                   field.placeholder ||

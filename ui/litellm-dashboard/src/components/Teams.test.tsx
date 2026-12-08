@@ -1155,7 +1155,7 @@ describe("Teams - which fields reach the create payload depends on the open sect
 
   const toggleAdditionalSettings = () => fireEvent.click(screen.getByText("Additional Settings"));
 
-  it("caps the team limit inputs at ten digits and validates the TPM limit while typing", async () => {
+  it("caps TPM at eleven digits, RPM at seven digits and TPD at ten digits while validating the TPM limit", async () => {
     await openCreateModal();
 
     const tpm = screen.getByLabelText("Tokens per minute Limit (TPM)");
@@ -1165,10 +1165,11 @@ describe("Teams - which fields reach the create payload depends on the open sect
     fireEvent.change(rpm, { target: { value: "22222222222" } });
     fireEvent.change(tpd, { target: { value: "33333333333" } });
 
-    expect(tpm).toHaveValue(1111111111);
-    expect(rpm).toHaveValue(2222222222);
+    expect(tpm).toHaveValue(11111111111);
+    expect(rpm).toHaveValue(2222222);
     expect(tpd).toHaveValue(3333333333);
-    expect(await screen.findAllByText(/Enter a whole number from 0 to 1000000000/)).toHaveLength(3);
+    expect(await screen.findByText(/10000000000 for TPM/)).toBeInTheDocument();
+    expect(await screen.findByText(/1000000 for RPM/)).toBeInTheDocument();
   });
 
   it("shows the amount range error for an over-limit max budget while still typing", async () => {
@@ -1182,23 +1183,87 @@ describe("Teams - which fields reach the create payload depends on the open sect
   it("refuses to create a team while a numeric limit is invalid", async () => {
     await openCreateModal();
     fireEvent.change(screen.getByLabelText(/team name/i), { target: { value: "Invalid Limit Team" } });
-    fireEvent.change(screen.getByLabelText("Tokens per minute Limit (TPM)"), { target: { value: "2000000000" } });
+    fireEvent.change(screen.getByLabelText("Tokens per minute Limit (TPM)"), { target: { value: "20000000000" } });
 
     const buttons = screen.getAllByRole("button", { name: /create team/i });
     fireEvent.click(buttons[buttons.length - 1]);
 
-    expect(await screen.findByText(/Enter a whole number from 0 to 1000000000/)).toBeInTheDocument();
+    expect(await screen.findByText(/10000000000 for TPM/)).toBeInTheDocument();
     expect(teamCreateCall).not.toHaveBeenCalled();
   });
 
-  it("accepts 1000000000 as the inclusive TPM upper bound", async () => {
+  it("accepts 10000000000 as the inclusive TPM upper bound and rejects one above it", async () => {
     await openCreateModal();
     fireEvent.change(screen.getByLabelText(/team name/i), { target: { value: "Upper Bound Team" } });
-    fireEvent.change(screen.getByLabelText("Tokens per minute Limit (TPM)"), { target: { value: "1000000000" } });
+    fireEvent.change(screen.getByLabelText("Tokens per minute Limit (TPM)"), { target: { value: "10000000000" } });
 
     const payload = await submit();
 
-    expect(payload.tpm_limit).toBe("1000000000");
+    expect(payload.tpm_limit).toBe("10000000000");
+  });
+
+  it("blocks the create on 10000000001, one above the TPM upper bound", async () => {
+    await openCreateModal();
+    fireEvent.change(screen.getByLabelText(/team name/i), { target: { value: "Over Bound Team" } });
+    fireEvent.change(screen.getByLabelText("Tokens per minute Limit (TPM)"), { target: { value: "10000000001" } });
+
+    const buttons = screen.getAllByRole("button", { name: /create team/i });
+    fireEvent.click(buttons[buttons.length - 1]);
+
+    expect(await screen.findByText(/10000000000 for TPM/)).toBeInTheDocument();
+    expect(teamCreateCall).not.toHaveBeenCalled();
+  });
+
+  it("accepts 1000000 as the inclusive RPM upper bound and rejects one above it", async () => {
+    await openCreateModal();
+    fireEvent.change(screen.getByLabelText(/team name/i), { target: { value: "RPM Bound Team" } });
+    fireEvent.change(screen.getByLabelText("Requests per minute Limit (RPM)"), { target: { value: "1000000" } });
+
+    const payload = await submit();
+
+    expect(payload.rpm_limit).toBe("1000000");
+  });
+
+  it("blocks the create on 1000001, one above the RPM upper bound", async () => {
+    await openCreateModal();
+    fireEvent.change(screen.getByLabelText(/team name/i), { target: { value: "RPM Over Bound Team" } });
+    fireEvent.change(screen.getByLabelText("Requests per minute Limit (RPM)"), { target: { value: "1000001" } });
+
+    const buttons = screen.getAllByRole("button", { name: /create team/i });
+    fireEvent.click(buttons[buttons.length - 1]);
+
+    expect(await screen.findByText(/1000000 for RPM/)).toBeInTheDocument();
+    expect(teamCreateCall).not.toHaveBeenCalled();
+  });
+
+  it("applies the TPM and RPM bounds to the team member defaults too", async () => {
+    await openCreateModal();
+    fireEvent.change(screen.getByLabelText(/team name/i), { target: { value: "Member Limit Team" } });
+    toggleAdditionalSettings();
+    await screen.findByLabelText("Team Member TPM Limit");
+
+    fireEvent.change(screen.getByLabelText("Team Member TPM Limit"), { target: { value: "10000000000" } });
+    fireEvent.change(screen.getByLabelText("Team Member RPM Limit"), { target: { value: "1000000" } });
+
+    const payload = await submit();
+
+    expect(payload.team_member_tpm_limit).toBe("10000000000");
+    expect(payload.team_member_rpm_limit).toBe("1000000");
+  });
+
+  it("blocks the create when a team member default limit is one above its cap", async () => {
+    await openCreateModal();
+    fireEvent.change(screen.getByLabelText(/team name/i), { target: { value: "Member Limit Over Team" } });
+    toggleAdditionalSettings();
+    await screen.findByLabelText("Team Member TPM Limit");
+
+    fireEvent.change(screen.getByLabelText("Team Member TPM Limit"), { target: { value: "10000000001" } });
+
+    const buttons = screen.getAllByRole("button", { name: /create team/i });
+    fireEvent.click(buttons[buttons.length - 1]);
+
+    expect(await screen.findByText(/10000000000 for TPM/)).toBeInTheDocument();
+    expect(teamCreateCall).not.toHaveBeenCalled();
   });
 
   it("sends only the always-visible fields when every section is left closed", async () => {

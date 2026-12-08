@@ -30,6 +30,7 @@ interface SearchSelectProps {
   className?: string;
   inputId?: string;
   allowClear?: boolean;
+  onClear?: () => void;
   "aria-label"?: string;
 }
 
@@ -49,6 +50,7 @@ export function SearchSelect({
   className,
   inputId,
   allowClear = true,
+  onClear,
   "aria-label": ariaLabel,
 }: SearchSelectProps) {
   const { t } = useTranslation();
@@ -74,6 +76,8 @@ export function SearchSelect({
         aria-label={ariaLabel}
         placeholder={resolvedPlaceholder}
         showClear={allowClear && value != null && value !== ""}
+        clearAriaLabel={t("common.clear", { defaultValue: "Clear" })}
+        onClear={onClear}
         className={`h-8 w-full text-sm ${className ?? ""}`}
       />
       <ComboboxContent side="bottom" collisionAvoidance={{ side: "shift", align: "shift", fallbackAxisSide: "none" }}>

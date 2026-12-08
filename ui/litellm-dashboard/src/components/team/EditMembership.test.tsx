@@ -1,5 +1,6 @@
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { RPM_BOUNDS, TPM_BOUNDS } from "@/lib/forms/rateLimitField";
 import { renderWithProviders } from "../../../tests/test-utils";
 import EditMembership from "./EditMembership";
 
@@ -89,6 +90,16 @@ describe("EditMembership numeric validation", () => {
         step: 1,
         min: 0,
         validation: "rateLimit" as const,
+        bounds: TPM_BOUNDS,
+      },
+      {
+        name: "rpm_limit",
+        label: "Team Member RPM Limit",
+        type: "numerical" as const,
+        step: 1,
+        min: 0,
+        validation: "rateLimit" as const,
+        bounds: RPM_BOUNDS,
       },
       {
         name: "max_budget_in_team",
@@ -114,8 +125,8 @@ describe("EditMembership numeric validation", () => {
     const tpm = screen.getByLabelText("Team Member TPM Limit");
     fireEvent.change(tpm, { target: { value: "11111111111" } });
 
-    expect(await screen.findByText(/Enter a whole number from 0 to 1000000000/)).toBeInTheDocument();
-    expect(tpm).toHaveValue(1111111111);
+    expect(await screen.findByText(/10000000000 for TPM/)).toBeInTheDocument();
+    expect(tpm).toHaveValue(11111111111);
   });
 
   it("shows the amount range error for an over-limit member budget", async () => {
@@ -129,11 +140,37 @@ describe("EditMembership numeric validation", () => {
   it("blocks the submit while the member TPM is out of range", async () => {
     const onSubmit = renderNumericForm();
 
-    fireEvent.change(screen.getByLabelText("Team Member TPM Limit"), { target: { value: "2000000000" } });
+    fireEvent.change(screen.getByLabelText("Team Member TPM Limit"), { target: { value: "20000000000" } });
     fireEvent.change(screen.getByLabelText("Email"), { target: { value: "test@example.com" } });
     fireEvent.click(screen.getByRole("button", { name: "Add Member" }));
 
-    expect(await screen.findByText(/Enter a whole number from 0 to 1000000000/)).toBeInTheDocument();
+    expect(await screen.findByText(/10000000000 for TPM/)).toBeInTheDocument();
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it("accepts the inclusive TPM and RPM upper bounds", async () => {
+    const onSubmit = renderNumericForm();
+
+    fireEvent.change(screen.getByLabelText("Team Member TPM Limit"), { target: { value: "10000000000" } });
+    fireEvent.change(screen.getByLabelText("Team Member RPM Limit"), { target: { value: "1000000" } });
+    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "test@example.com" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add Member" }));
+
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+    expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ tpm_limit: "10000000000", rpm_limit: "1000000" }));
+  });
+
+  it.each([
+    ["Team Member TPM Limit", "10000000001", /10000000000 for TPM/],
+    ["Team Member RPM Limit", "1000001", /1000000 for RPM/],
+  ])("blocks the submit when %s is one above its cap", async (label, value, message) => {
+    const onSubmit = renderNumericForm();
+
+    fireEvent.change(screen.getByLabelText(label), { target: { value } });
+    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "test@example.com" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add Member" }));
+
+    expect(await screen.findByText(message)).toBeInTheDocument();
     expect(onSubmit).not.toHaveBeenCalled();
   });
 });

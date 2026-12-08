@@ -1,5 +1,15 @@
 import i18n from "@/lib/i18n";
-import { boundedAmountField, MAX_AMOUNT_DECIMALS, MAX_LIMIT_DIGITS, rateLimitField } from "@/lib/forms/rateLimitField";
+import {
+  boundedAmountField,
+  boundedLimitInputField,
+  MAX_AMOUNT_DECIMALS,
+  MAX_LIMIT_DIGITS,
+  rateLimitField,
+  RPM_BOUNDS,
+  RPM_LIMIT_DIGITS,
+  TPM_BOUNDS,
+  TPM_LIMIT_DIGITS,
+} from "@/lib/forms/rateLimitField";
 import useAuthorized from "@/app/(dashboard)/hooks/useAuthorized";
 import type { components } from "@/lib/http/schema";
 import useCan from "@/app/(dashboard)/hooks/useCan";
@@ -361,6 +371,13 @@ const SUPPRESSED_BY_DESCRIPTION = "";
 
 const numericInputSchema = z.union([z.string(), z.number()]).nullish();
 
+const toNullableNumber = (value: string | number | null | undefined): number | null | undefined => {
+  if (value === undefined) {
+    return undefined;
+  }
+  return String(value).trim() === "" ? null : Number(value);
+};
+
 const teamUpdateFieldsSchema = z.object({
   team_alias: z
     .string()
@@ -373,8 +390,8 @@ const teamUpdateFieldsSchema = z.object({
   team_member_budget: boundedAmountField(i18n),
   team_member_budget_duration: z.string().nullish(),
   team_member_key_duration: z.string().optional(),
-  team_member_tpm_limit: rateLimitField(i18n),
-  team_member_rpm_limit: rateLimitField(i18n),
+  team_member_tpm_limit: boundedLimitInputField(i18n, TPM_BOUNDS).transform(toNullableNumber),
+  team_member_rpm_limit: boundedLimitInputField(i18n, RPM_BOUNDS).transform(toNullableNumber),
   team_member_max_budget_alert_emails: z
     .array(z.object({ threshold: z.number().nullable(), emails: z.string() }))
     .superRefine((rows, ctx) => {
@@ -388,8 +405,8 @@ const teamUpdateFieldsSchema = z.object({
     })
     .optional(),
   budget_duration: z.string().nullish(),
-  tpm_limit: rateLimitField(i18n),
-  rpm_limit: rateLimitField(i18n),
+  tpm_limit: boundedLimitInputField(i18n, TPM_BOUNDS).transform(toNullableNumber),
+  rpm_limit: boundedLimitInputField(i18n, RPM_BOUNDS).transform(toNullableNumber),
   tpd_limit: rateLimitField(i18n),
   modelLimits: z
     .array(
@@ -401,8 +418,8 @@ const teamUpdateFieldsSchema = z.object({
             (model) => Boolean(model),
             i18n.t("teamPage.teamInfo.missingModel", { defaultValue: "Missing model" }),
           ),
-        tpm: rateLimitField(i18n),
-        rpm: rateLimitField(i18n),
+        tpm: boundedLimitInputField(i18n, TPM_BOUNDS).transform(toNullableNumber),
+        rpm: boundedLimitInputField(i18n, RPM_BOUNDS).transform(toNullableNumber),
       }),
     )
     .superRefine((rows, ctx) => {
@@ -1881,7 +1898,7 @@ const TeamInfoView: React.FC<TeamInfoProps> = ({
                               ref={ref}
                               value={value ?? ""}
                               step={1}
-                              maxLength={MAX_LIMIT_DIGITS}
+                              maxLength={TPM_LIMIT_DIGITS}
                               placeholder={i18n.t("teamPage.teamInfo.defaultTpmLimitPlaceholder", {
                                 defaultValue: "e.g., 1000",
                               })}
@@ -1909,7 +1926,7 @@ const TeamInfoView: React.FC<TeamInfoProps> = ({
                               ref={ref}
                               value={value ?? ""}
                               step={1}
-                              maxLength={MAX_LIMIT_DIGITS}
+                              maxLength={RPM_LIMIT_DIGITS}
                               placeholder={i18n.t("teamPage.teamInfo.defaultRpmLimitPlaceholder", {
                                 defaultValue: "e.g., 100",
                               })}
@@ -2043,7 +2060,7 @@ const TeamInfoView: React.FC<TeamInfoProps> = ({
                         ref={ref}
                         value={value ?? ""}
                         step={1}
-                        maxLength={MAX_LIMIT_DIGITS}
+                        maxLength={TPM_LIMIT_DIGITS}
                         onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
                           onChange(event);
                           revalidateField("tpm_limit");
@@ -2065,7 +2082,7 @@ const TeamInfoView: React.FC<TeamInfoProps> = ({
                         ref={ref}
                         value={value ?? ""}
                         step={1}
-                        maxLength={MAX_LIMIT_DIGITS}
+                        maxLength={RPM_LIMIT_DIGITS}
                         onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
                           onChange(event);
                           revalidateField("rpm_limit");
@@ -2152,7 +2169,7 @@ const TeamInfoView: React.FC<TeamInfoProps> = ({
                               {...field}
                               ref={ref}
                               value={value ?? ""}
-                              maxLength={MAX_LIMIT_DIGITS}
+                              maxLength={TPM_LIMIT_DIGITS}
                               onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
                                 field.onChange(event.target.value === "" ? null : Number(event.target.value));
                                 revalidateField(`modelLimits.${index}.tpm`);
@@ -2171,7 +2188,7 @@ const TeamInfoView: React.FC<TeamInfoProps> = ({
                               {...field}
                               ref={ref}
                               value={value ?? ""}
-                              maxLength={MAX_LIMIT_DIGITS}
+                              maxLength={RPM_LIMIT_DIGITS}
                               onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
                                 field.onChange(event.target.value === "" ? null : Number(event.target.value));
                                 revalidateField(`modelLimits.${index}.rpm`);
@@ -3112,6 +3129,7 @@ const TeamInfoView: React.FC<TeamInfoProps> = ({
               step: 1,
               min: 0,
               validation: "rateLimit" as const,
+              bounds: TPM_BOUNDS,
               placeholder: i18n.t("teamPage.teamInfo.teamMemberTpmPlaceholder", {
                 defaultValue: "Tokens per minute limit for this member in this team",
               }),
@@ -3135,6 +3153,7 @@ const TeamInfoView: React.FC<TeamInfoProps> = ({
               step: 1,
               min: 0,
               validation: "rateLimit" as const,
+              bounds: RPM_BOUNDS,
               placeholder: i18n.t("teamPage.teamInfo.teamMemberRpmPlaceholder", {
                 defaultValue: "Requests per minute limit for this member in this team",
               }),

@@ -1,6 +1,15 @@
 import { z } from "zod";
 import i18n from "@/lib/i18n";
-import { boundedAmountInputField, rateLimitInputField } from "@/lib/forms/rateLimitField";
+import {
+  boundedAmountInputField,
+  boundedLimitInputField,
+  isValidBoundedLimitValue,
+  PARALLEL_REQUESTS_BOUNDS,
+  rateLimitInputField,
+  RPM_BOUNDS,
+  TPM_BOUNDS,
+  type LimitBounds,
+} from "@/lib/forms/rateLimitField";
 
 import { KeyResponse } from "../key_team_helpers/key_list";
 import { extractLoggingSettings, formatMetadataForDisplay, stripTagsFromMetadata } from "../key_info_utils";
@@ -67,6 +76,25 @@ const readMetadata = (keyData: KeyResponse, key: string): unknown =>
     ? (keyData.metadata as Record<string, unknown>)[key]
     : undefined;
 
+const readRateLimitType = (keyData: KeyResponse, key: "tpm_limit_type" | "rpm_limit_type"): string | null => {
+  const topLevel = (keyData as unknown as Record<string, unknown>)[key];
+  if (typeof topLevel === "string") {
+    return topLevel;
+  }
+  const stored = readMetadata(keyData, key);
+  return typeof stored === "string" ? stored : null;
+};
+
+const readModelLimit = (keyData: KeyResponse, key: "model_tpm_limit" | "model_rpm_limit"): string | undefined => {
+  const asText = (value: unknown): string | undefined => {
+    if (typeof value === "string") {
+      return value;
+    }
+    return value != null && typeof value === "object" ? JSON.stringify(value) : undefined;
+  };
+  return asText((keyData as unknown as Record<string, unknown>)[key]) ?? asText(readMetadata(keyData, key));
+};
+
 export const toKeyEditFormValues = (keyData: KeyResponse): KeyEditFormValues => ({
   key_alias: keyData.key_alias,
   models: keyData.models,
@@ -77,15 +105,15 @@ export const toKeyEditFormValues = (keyData: KeyResponse): KeyEditFormValues => 
     (keyData.litellm_budget_table as { soft_budget?: number | null } | null | undefined)?.soft_budget ?? null,
   budget_duration: canonicalBudgetDuration(keyData.budget_duration),
   tpm_limit: keyData.tpm_limit,
-  tpm_limit_type: (keyData as { tpm_limit_type?: string | null }).tpm_limit_type ?? null,
+  tpm_limit_type: readRateLimitType(keyData, "tpm_limit_type"),
   rpm_limit: keyData.rpm_limit,
-  rpm_limit_type: (keyData as { rpm_limit_type?: string | null }).rpm_limit_type ?? null,
+  rpm_limit_type: readRateLimitType(keyData, "rpm_limit_type"),
   tpd_limit: keyData.tpd_limit,
   throttle_on_budget_exceeded: Boolean(readMetadata(keyData, "throttle_on_budget_exceeded")),
   enable_prompt_caching: Boolean(readMetadata(keyData, "enable_prompt_caching")),
   max_parallel_requests: keyData.max_parallel_requests,
-  model_tpm_limit: (keyData as { model_tpm_limit?: string }).model_tpm_limit,
-  model_rpm_limit: (keyData as { model_rpm_limit?: string }).model_rpm_limit,
+  model_tpm_limit: readModelLimit(keyData, "model_tpm_limit"),
+  model_rpm_limit: readModelLimit(keyData, "model_rpm_limit"),
   ...(estimateFields(keyData.metadata as Record<string, unknown> | null | undefined) as {
     default_estimated_output_tokens?: number | string | null;
     default_estimated_output_tokens_per_model?: string;
@@ -123,6 +151,44 @@ export const toKeyEditFormValues = (keyData: KeyResponse): KeyEditFormValues => 
   rotation_interval: keyData.rotation_interval,
 });
 
+const isNonBlankModelLimit = (value: unknown, bounds: LimitBounds): boolean =>
+  value !== null && value !== undefined && String(value).trim() !== "" && isValidBoundedLimitValue(value, bounds);
+
+const modelLimitError = (raw: string | undefined, bounds: LimitBounds): string | undefined => {
+  const text = raw?.trim() ?? "";
+  if (text === "") {
+    return undefined;
+  }
+  const invalidJsonMessage = i18n.t("templates.keyEditView.invalidJsonObject", {
+    defaultValue: 'Enter a valid JSON object, for example {"gpt-4": 1000}',
+  });
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    return invalidJsonMessage;
+  }
+  if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) {
+    return invalidJsonMessage;
+  }
+  const values = Object.values(parsed);
+  if (values.every((value) => isNonBlankModelLimit(value, bounds))) {
+    return undefined;
+  }
+  return i18n.t(bounds.messageKey, { defaultValue: bounds.defaultMessage, max: bounds.max });
+};
+
+const modelLimitField = (bounds: LimitBounds) =>
+  z
+    .custom<string | undefined>()
+    .optional()
+    .superRefine((raw, ctx) => {
+      const message = modelLimitError(raw, bounds);
+      if (message !== undefined) {
+        ctx.addIssue({ code: "custom", message });
+      }
+    });
+
 export const keyEditFormSchema = z.object({
   key_alias: z.custom<string | undefined>().optional(),
   models: z.custom<string[] | undefined>().optional(),
@@ -130,16 +196,16 @@ export const keyEditFormSchema = z.object({
   max_budget: boundedAmountInputField(i18n),
   soft_budget: boundedAmountInputField(i18n),
   budget_duration: z.custom<string | null | undefined>().optional(),
-  tpm_limit: rateLimitInputField(i18n),
+  tpm_limit: boundedLimitInputField(i18n, TPM_BOUNDS),
   tpm_limit_type: z.custom<string | null | undefined>().optional(),
-  rpm_limit: rateLimitInputField(i18n),
+  rpm_limit: boundedLimitInputField(i18n, RPM_BOUNDS),
   rpm_limit_type: z.custom<string | null | undefined>().optional(),
   tpd_limit: rateLimitInputField(i18n),
   throttle_on_budget_exceeded: z.custom<boolean | undefined>().optional(),
   enable_prompt_caching: z.custom<boolean | undefined>().optional(),
-  max_parallel_requests: z.custom<number | string | null | undefined>().optional(),
-  model_tpm_limit: z.custom<string | undefined>().optional(),
-  model_rpm_limit: z.custom<string | undefined>().optional(),
+  max_parallel_requests: boundedLimitInputField(i18n, PARALLEL_REQUESTS_BOUNDS),
+  model_tpm_limit: modelLimitField(TPM_BOUNDS),
+  model_rpm_limit: modelLimitField(RPM_BOUNDS),
   default_estimated_output_tokens: z
     .custom<number | string | null | undefined>()
     .refine(estimateChecks.positive.isValid, estimateChecks.positive.message)

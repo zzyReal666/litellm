@@ -341,6 +341,20 @@ describe("AddModelForm", () => {
       expect(form.getValues("litellm_credential_name")).toBe("test-credential");
       expect(screen.queryByText("OR")).not.toBeInTheDocument();
     });
+
+    it("clears the chosen credential with its clear button instead of a None option", async () => {
+      const { user, input, form } = await openPicker();
+
+      await user.type(input, "prod open");
+      await user.click(await screen.findByRole("option", { name: /test-credential/ }));
+      expect(form.getValues("litellm_credential_name")).toBe("test-credential");
+      expect(screen.queryByRole("option", { name: "None" })).not.toBeInTheDocument();
+
+      await user.click(await screen.findByRole("button", { name: /clear/i }));
+
+      expect(form.getValues("litellm_credential_name")).toBeNull();
+      expect(await screen.findByText("OR")).toBeInTheDocument();
+    });
   });
 
   it("should display the provider field and the Test Connect / Add Model buttons", async () => {
@@ -366,6 +380,25 @@ describe("AddModelForm", () => {
     await userEvent.click(screen.getByRole("combobox", { name: "Mode" }));
 
     expect(await screen.findByRole("option", { name: "Evaluation - /v1/decisions", exact: true })).toBeInTheDocument();
+  });
+
+  it("clears a selected mode with the clear button", async () => {
+    const mockUseAuthorized = vi.mocked(await import("@/app/(dashboard)/hooks/useAuthorized"));
+    mockUseAuthorized.default.mockReturnValue(mockAuthorizedUser("proxy_admin", "user-1", true));
+
+    renderWithProviders(<AddModelForm {...createTestProps()} />);
+
+    await screen.findByText("Provider");
+    const mode = screen.getByRole("combobox", { name: "Mode" });
+    await userEvent.click(mode);
+    await userEvent.click(await screen.findByRole("option", { name: "Realtime - /realtime", exact: true }));
+    expect(mode).toHaveTextContent("Realtime - /realtime");
+
+    const clear = await screen.findByTestId("clear-model-mode");
+    await userEvent.click(clear);
+
+    expect(screen.queryByTestId("clear-model-mode")).not.toBeInTheDocument();
+    expect(mode).not.toHaveTextContent("Realtime - /realtime");
   });
 
   it("shows only the Close button in the connection test dialog footer", async () => {

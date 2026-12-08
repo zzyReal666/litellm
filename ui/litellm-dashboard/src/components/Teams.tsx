@@ -69,10 +69,15 @@ import DeleteResourceModal from "./common_components/DeleteResourceModal";
 import { teamCreateCall } from "./networking";
 import {
   boundedAmountInputField,
+  boundedLimitInputField,
   isValidAmountValue,
   MAX_AMOUNT_DECIMALS,
   MAX_LIMIT_DIGITS,
   rateLimitInputField,
+  RPM_BOUNDS,
+  RPM_LIMIT_DIGITS,
+  TPM_BOUNDS,
+  TPM_LIMIT_DIGITS,
 } from "@/lib/forms/rateLimitField";
 import { normalizeTeamModelSelection } from "./team/teamModelAccess";
 import { ModelSelect } from "./ModelSelect/ModelSelect";
@@ -89,8 +94,8 @@ const teamCreateFieldsSchema = z.object({
   models: z.array(z.string()).optional(),
   max_budget: boundedAmountInputField(i18n),
   budget_duration: z.string().nullish(),
-  tpm_limit: rateLimitInputField(i18n),
-  rpm_limit: rateLimitInputField(i18n),
+  tpm_limit: boundedLimitInputField(i18n, TPM_BOUNDS),
+  rpm_limit: boundedLimitInputField(i18n, RPM_BOUNDS),
   tpd_limit: rateLimitInputField(i18n),
   metadata: metadataPairsSchema.optional(),
   team_id: z.string().optional(),
@@ -103,8 +108,8 @@ const teamCreateFieldsSchema = z.object({
       }),
     }),
   team_member_key_duration: z.string().optional(),
-  team_member_rpm_limit: rateLimitInputField(i18n),
-  team_member_tpm_limit: rateLimitInputField(i18n),
+  team_member_rpm_limit: boundedLimitInputField(i18n, RPM_BOUNDS),
+  team_member_tpm_limit: boundedLimitInputField(i18n, TPM_BOUNDS),
   secret_manager_settings: z.string().optional(),
   guardrails: z.array(z.string()).optional(),
   disable_global_guardrails: z.boolean().optional(),
@@ -290,21 +295,10 @@ const Teams: React.FC<TeamProps> = ({ accessToken, userID, userRole, premiumUser
           ctx.addIssue({ code: "custom", message: SUPPRESSED_BY_DESCRIPTION, path: ["secret_manager_settings"] });
         }
         const numericFields: Array<{ key: keyof TeamCreateFormValues; label: string }> = [
-          { key: "max_budget", label: t("teams.maxBudgetFieldLabel", { defaultValue: "Max Budget" }) },
-          { key: "tpm_limit", label: t("teams.tpmFieldLabel", { defaultValue: "TPM Limit" }) },
-          { key: "rpm_limit", label: t("teams.rpmFieldLabel", { defaultValue: "RPM Limit" }) },
           { key: "tpd_limit", label: t("teams.tpdFieldLabel", { defaultValue: "TPD Limit" }) },
           {
             key: "team_member_budget",
             label: t("teams.teamMemberBudgetFieldLabel", { defaultValue: "Team Member Budget" }),
-          },
-          {
-            key: "team_member_rpm_limit",
-            label: t("teams.teamMemberRpmFieldLabel", { defaultValue: "Team Member RPM Limit" }),
-          },
-          {
-            key: "team_member_tpm_limit",
-            label: t("teams.teamMemberTpmFieldLabel", { defaultValue: "Team Member TPM Limit" }),
           },
         ];
         for (const field of numericFields) {
@@ -1041,7 +1035,7 @@ const Teams: React.FC<TeamProps> = ({ accessToken, userID, userRole, premiumUser
                         value={value ?? ""}
                         step={1}
                         width={400}
-                        maxLength={MAX_LIMIT_DIGITS}
+                        maxLength={TPM_LIMIT_DIGITS}
                         onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
                           onChange(event);
                           revalidateField("tpm_limit");
@@ -1064,7 +1058,7 @@ const Teams: React.FC<TeamProps> = ({ accessToken, userID, userRole, premiumUser
                         value={value ?? ""}
                         step={1}
                         width={400}
-                        maxLength={MAX_LIMIT_DIGITS}
+                        maxLength={RPM_LIMIT_DIGITS}
                         onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
                           onChange(event);
                           revalidateField("rpm_limit");
@@ -1214,7 +1208,7 @@ const Teams: React.FC<TeamProps> = ({ accessToken, userID, userRole, premiumUser
                               value={value ?? ""}
                               step={1}
                               width={400}
-                              maxLength={MAX_LIMIT_DIGITS}
+                              maxLength={RPM_LIMIT_DIGITS}
                               onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
                                 onChange(event);
                                 revalidateField("team_member_rpm_limit");
@@ -1239,7 +1233,7 @@ const Teams: React.FC<TeamProps> = ({ accessToken, userID, userRole, premiumUser
                               value={value ?? ""}
                               step={1}
                               width={400}
-                              maxLength={MAX_LIMIT_DIGITS}
+                              maxLength={TPM_LIMIT_DIGITS}
                               onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
                                 onChange(event);
                                 revalidateField("team_member_tpm_limit");

@@ -127,6 +127,19 @@ describe("AllModelsTable", () => {
     expect(onTeamIdClick).toHaveBeenCalledWith("team-1");
   });
 
+  it("shows the team name from team options and keeps the id in the tooltip", async () => {
+    const user = userEvent.setup();
+    const onTeamIdClick = vi.fn();
+    render(<AllModelsTable {...baseProps} onTeamIdClick={onTeamIdClick} />);
+
+    const teamCell = screen.getByTestId("model-team-id-model-1");
+    expect(teamCell).toHaveTextContent("Engineering");
+    expect(teamCell).toHaveAttribute("title", "team-1");
+
+    await user.click(teamCell);
+    expect(onTeamIdClick).toHaveBeenCalledWith("team-1");
+  });
+
   it("shows a dash when the model has no team", () => {
     render(
       <AllModelsTable {...baseProps} data={[makeModel({ model_info: { team_id: "" } as ModelData["model_info"] })]} />,

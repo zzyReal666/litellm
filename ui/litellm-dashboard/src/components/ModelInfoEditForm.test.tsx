@@ -102,7 +102,7 @@ describe("ModelInfoEditForm existing-credentials picker", () => {
     expect(onSubmit.mock.calls[0][0].litellm_credential_name).toBe("openai-main");
   });
 
-  it("keeps the attached credential when the search text is emptied and only clears through None", async () => {
+  it("keeps the attached credential when the search text is emptied and clears through the clear button", async () => {
     const onSubmit = vi.fn().mockResolvedValue(undefined);
     const user = userEvent.setup({ pointerEventsCheck: PointerEventsCheckLevel.Never });
     renderForm({ onSubmit, litellmParams: { model: "gpt-4o", litellm_credential_name: "openai-main" } });
@@ -115,8 +115,7 @@ describe("ModelInfoEditForm existing-credentials picker", () => {
     await vi.waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
     expect(onSubmit.mock.calls[0][0].litellm_credential_name).toBe("openai-main");
 
-    await user.click(picker);
-    await user.click(await screen.findByRole("option", { name: "None" }));
+    await user.click(await screen.findByRole("button", { name: /clear/i }));
     await user.click(screen.getByRole("button", { name: /save changes/i }));
     await vi.waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(2));
     expect(onSubmit.mock.calls[1][0].litellm_credential_name).toBeNull();
@@ -137,8 +136,7 @@ describe("ModelInfoEditForm existing-credentials picker", () => {
     expect(picker).toHaveValue("Main OpenAI");
     expect(screen.getByText("openai-main")).toBeInTheDocument();
 
-    await user.click(picker);
-    await user.click(await screen.findByRole("option", { name: "None" }));
+    await user.click(await screen.findByRole("button", { name: /clear/i }));
     expect(screen.queryByText("openai-main")).not.toBeInTheDocument();
   });
 
@@ -162,10 +160,17 @@ describe("numeric input bounds", () => {
     return input as HTMLInputElement;
   };
 
-  it("caps the integer limit fields at ten digits", () => {
+  it("caps each rate limit field at its own digit limit", () => {
     renderForm();
-    expect(typeInto("Enter timeout", "123456789012345").value).toBe("1234567890");
-    expect(typeInto("Enter max retries", "123456789012345").value).toBe("1234567890");
+    expect(typeInto("Enter TPM", "123456789012345").value).toBe("12345678901");
+    expect(typeInto("Enter RPM", "123456789012345").value).toBe("1234567");
+    expect(typeInto("Enter max retries", "123456789012345").value).toBe("123");
+  });
+
+  it("caps timeout fields at the timeout digit limit", () => {
+    renderForm();
+    expect(typeInto("Enter timeout", "123456789012345").value).toBe("12345");
+    expect(typeInto("Enter stream timeout", "123456789012345").value).toBe("12345");
   });
 
   it("caps money fields at ten integer digits and six decimals", () => {
@@ -185,10 +190,10 @@ describe("numeric input bounds", () => {
     const user = userEvent.setup({ pointerEventsCheck: PointerEventsCheckLevel.Never });
     renderForm({ onSubmit });
 
-    typeInto("Enter max retries", "9999999999");
+    typeInto("Enter max retries", "999");
     await user.click(screen.getByRole("button", { name: /save changes/i }));
 
-    expect(await screen.findByText(/Enter a whole number from 0 to 1000000000/)).toBeInTheDocument();
+    expect(await screen.findByText(/Enter a whole number from 0 to 100 for max retries/)).toBeInTheDocument();
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
@@ -199,7 +204,47 @@ describe("numeric input bounds", () => {
     expect(typeInto("Enter max retries", "1.5").value).toBe("1.5");
     await user.click(screen.getByRole("button", { name: /save changes/i }));
 
-    expect(await screen.findByText(/Enter a whole number from 0 to 1000000000/)).toBeInTheDocument();
+    expect(await screen.findByText(/Enter a whole number from 0 to 100 for max retries/)).toBeInTheDocument();
+  });
+
+  it.each([
+    ["Enter TPM", "tpm", "10000000001", /Enter a whole number from 0 to 10000000000 for TPM/],
+    ["Enter RPM", "rpm", "1000001", /Enter a whole number from 0 to 1000000 for RPM/],
+    ["Enter max retries", "max_retries", "101", /Enter a whole number from 0 to 100 for max retries/],
+  ] as const)("rejects %s above its bound and blocks saving", async (placeholder, field, value, message) => {
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
+    const user = userEvent.setup({ pointerEventsCheck: PointerEventsCheckLevel.Never });
+    renderForm({ onSubmit });
+
+    expect(typeInto(placeholder, value).value).toBe(value);
+    await user.click(screen.getByRole("button", { name: /save changes/i }));
+
+    expect(await screen.findByText(message)).toBeInTheDocument();
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["Enter TPM", "tpm", "10000000000"],
+    ["Enter RPM", "rpm", "1000000"],
+    ["Enter max retries", "max_retries", "100"],
+  ] as const)("accepts the %s boundary value and saves it", async (placeholder, field, value) => {
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
+    const user = userEvent.setup({ pointerEventsCheck: PointerEventsCheckLevel.Never });
+    renderForm({ onSubmit });
+
+    expect(typeInto(placeholder, value).value).toBe(value);
+    await user.click(screen.getByRole("button", { name: /save changes/i }));
+
+    await vi.waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+    expect(onSubmit.mock.calls[0][0][field]).toBe(value);
+  });
+
+  it("shows the range error while typing, before saving", async () => {
+    renderForm();
+
+    typeInto("Enter TPM", "10000000001");
+
+    expect(await screen.findByText(/Enter a whole number from 0 to 10000000000 for TPM/)).toBeInTheDocument();
   });
 
   it("rejects a timeout above one day", async () => {

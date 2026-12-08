@@ -5,9 +5,13 @@ import type { ChangeEvent } from "react";
 import i18n from "@/lib/i18n";
 import {
   boundedAmountField,
+  boundedLimitInputField,
   MAX_AMOUNT_DECIMALS,
   MAX_LIMIT_DIGITS,
-  rateLimitInputField,
+  RPM_BOUNDS,
+  RPM_LIMIT_DIGITS,
+  TPM_BOUNDS,
+  TPM_LIMIT_DIGITS,
 } from "@/lib/forms/rateLimitField";
 import { useWatch } from "react-hook-form";
 import { z } from "zod";
@@ -28,19 +32,17 @@ import {
   type TeamAdminSettingsValues,
 } from "./teamAdminEditAccess";
 
-const rateLimitInput = () => rateLimitInputField(i18n);
-
 const teamAdminSettingsSchema = z.object({
-  tpm_limit: rateLimitInput(),
-  rpm_limit: rateLimitInput(),
+  tpm_limit: boundedLimitInputField(i18n, TPM_BOUNDS),
+  rpm_limit: boundedLimitInputField(i18n, RPM_BOUNDS),
   max_budget: boundedAmountField(i18n),
 });
 
 const INPUT_STEP: Readonly<Record<TeamAdminSettingsField, number>> = { tpm_limit: 1, rpm_limit: 1, max_budget: 0.01 };
 
 const INPUT_MAX_LENGTH: Readonly<Record<TeamAdminSettingsField, number | undefined>> = {
-  tpm_limit: MAX_LIMIT_DIGITS,
-  rpm_limit: MAX_LIMIT_DIGITS,
+  tpm_limit: TPM_LIMIT_DIGITS,
+  rpm_limit: RPM_LIMIT_DIGITS,
   max_budget: MAX_LIMIT_DIGITS,
 };
 

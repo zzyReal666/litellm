@@ -6,9 +6,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import type { Dayjs } from "dayjs";
-import { ChevronDown, Info } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { Input } from "@/components/ui/input";
+import NumericalInput from "../shared/numerical_input";
+import { MAX_AMOUNT_DECIMALS, MAX_LIMIT_DIGITS, amountValidator } from "@/lib/forms/rateLimitField";
 import { Textarea } from "@/components/ui/textarea";
 import { Team } from "../key_team_helpers/key_list";
 import { validatorRules } from "../common_components/formRules";
@@ -58,8 +59,16 @@ const USAGE_COST_FIELDS = [
 const REVALIDATED_WHEN_PTU_COUNT_CHANGES = [PTU_RATE_FIELD, PTU_START_FIELD, ...USAGE_COST_FIELDS];
 
 const PRICING_MODEL_ITEMS = [
-  { value: "per_token", labelKey: "addModel.advancedSettings.perMillionTokens", label: i18n.t("addModel.advancedSettings.perMillionTokens", { defaultValue: "Per Million Tokens" }) },
-  { value: "per_second", labelKey: "addModel.advancedSettings.perSecond", label: i18n.t("addModel.advancedSettings.perSecond", { defaultValue: "Per Second" }) },
+  {
+    value: "per_token",
+    labelKey: "addModel.advancedSettings.perMillionTokens",
+    label: i18n.t("addModel.advancedSettings.perMillionTokens", { defaultValue: "Per Million Tokens" }),
+  },
+  {
+    value: "per_second",
+    labelKey: "addModel.advancedSettings.perSecond",
+    label: i18n.t("addModel.advancedSettings.perSecond", { defaultValue: "Per Second" }),
+  },
 ] as const;
 
 const validateNumber = (t: TFunction) => (_: unknown, value: unknown) => {
@@ -74,9 +83,17 @@ const validateNumber = (t: TFunction) => (_: unknown, value: unknown) => {
   return Promise.resolve();
 };
 
+const validateAmount = (t: TFunction) => {
+  const validate = amountValidator(t);
+  return (_: unknown, value: unknown) => {
+    const result = validate(value);
+    return result === true ? Promise.resolve() : Promise.reject(new Error(result));
+  };
+};
+
 const usageCostRules = (t: TFunction) => ({
   deps: [PTU_COUNT_FIELD],
-  validate: validatorRules({ validator: validateNumber(t) }, ptuNoUsageCostRule(PTU_COUNT_FIELD)),
+  validate: validatorRules({ validator: validateAmount(t) }, ptuNoUsageCostRule(PTU_COUNT_FIELD)),
 });
 
 const AdvancedSettings: React.FC<AdvancedSettingsProps> = ({
@@ -139,9 +156,7 @@ const AdvancedSettings: React.FC<AdvancedSettingsProps> = ({
                       defaultValue:
                         "Vector stores to use for RAG. Every request to this model will automatically retrieve context from these knowledge bases.",
                     })}
-                  >
-                    
-                  </SimpleTooltip>
+                  ></SimpleTooltip>
                 </span>
               }
               className="mt-4"
@@ -171,9 +186,7 @@ const AdvancedSettings: React.FC<AdvancedSettingsProps> = ({
                     content={t("addModel.advancedSettings.guardrailsTooltip", {
                       defaultValue: "Apply safety guardrails to this key to filter content or enforce policies",
                     })}
-                  >
-                    
-                  </SimpleTooltip>
+                  ></SimpleTooltip>
                 </span>
               }
               className="mt-4"
@@ -242,12 +255,15 @@ const AdvancedSettings: React.FC<AdvancedSettingsProps> = ({
                   className="mb-4"
                 >
                   {(control) => (
-                    <Input
+                    <NumericalInput
                       id={control.id}
                       value={(control.value as string | undefined) ?? ""}
                       onChange={control.onChange}
                       onBlur={control.onBlur}
                       placeholder={i18n.t("modelInfoEditForm.placeholderPtuCount", { defaultValue: "e.g. 15" })}
+                      min={1}
+                      step={1}
+                      maxLength={MAX_LIMIT_DIGITS}
                     />
                   )}
                 </MountedFormField>
@@ -274,12 +290,15 @@ const AdvancedSettings: React.FC<AdvancedSettingsProps> = ({
                   className="mb-4"
                 >
                   {(control) => (
-                    <Input
+                    <NumericalInput
                       id={control.id}
                       value={(control.value as string | undefined) ?? ""}
                       onChange={control.onChange}
                       onBlur={control.onBlur}
                       placeholder={i18n.t("modelInfoEditForm.placeholderPtuRate", { defaultValue: "e.g. 2.00" })}
+                      min={0}
+                      maxLength={MAX_LIMIT_DIGITS}
+                      maxDecimals={MAX_AMOUNT_DECIMALS}
                     />
                   )}
                 </MountedFormField>
@@ -376,11 +395,14 @@ const AdvancedSettings: React.FC<AdvancedSettingsProps> = ({
                       className="mb-4"
                     >
                       {(control) => (
-                        <Input
+                        <NumericalInput
                           id={control.id}
                           value={(control.value as string | undefined) ?? ""}
                           onChange={control.onChange}
                           onBlur={control.onBlur}
+                          min={0}
+                          maxLength={MAX_LIMIT_DIGITS}
+                          maxDecimals={MAX_AMOUNT_DECIMALS}
                         />
                       )}
                     </MountedFormField>
@@ -393,11 +415,14 @@ const AdvancedSettings: React.FC<AdvancedSettingsProps> = ({
                       className="mb-4"
                     >
                       {(control) => (
-                        <Input
+                        <NumericalInput
                           id={control.id}
                           value={(control.value as string | undefined) ?? ""}
                           onChange={control.onChange}
                           onBlur={control.onBlur}
+                          min={0}
+                          maxLength={MAX_LIMIT_DIGITS}
+                          maxDecimals={MAX_AMOUNT_DECIMALS}
                         />
                       )}
                     </MountedFormField>
@@ -415,7 +440,7 @@ const AdvancedSettings: React.FC<AdvancedSettingsProps> = ({
                       className="mb-4"
                     >
                       {(control) => (
-                        <Input
+                        <NumericalInput
                           id={control.id}
                           value={(control.value as string | undefined) ?? ""}
                           onChange={control.onChange}
@@ -423,6 +448,9 @@ const AdvancedSettings: React.FC<AdvancedSettingsProps> = ({
                           placeholder={t("addModel.advancedSettings.cacheReadCostPlaceholder", {
                             defaultValue: "Defaults to Input Cost if blank",
                           })}
+                          min={0}
+                          maxLength={MAX_LIMIT_DIGITS}
+                          maxDecimals={MAX_AMOUNT_DECIMALS}
                         />
                       )}
                     </MountedFormField>
@@ -441,7 +469,7 @@ const AdvancedSettings: React.FC<AdvancedSettingsProps> = ({
                       className="mb-4"
                     >
                       {(control) => (
-                        <Input
+                        <NumericalInput
                           id={control.id}
                           value={(control.value as string | undefined) ?? ""}
                           onChange={control.onChange}
@@ -449,6 +477,9 @@ const AdvancedSettings: React.FC<AdvancedSettingsProps> = ({
                           placeholder={t("addModel.advancedSettings.cacheWriteCostPlaceholder", {
                             defaultValue: "Defaults to Input Cost if blank",
                           })}
+                          min={0}
+                          maxLength={MAX_LIMIT_DIGITS}
+                          maxDecimals={MAX_AMOUNT_DECIMALS}
                         />
                       )}
                     </MountedFormField>
@@ -461,7 +492,7 @@ const AdvancedSettings: React.FC<AdvancedSettingsProps> = ({
                     className="mb-4"
                   >
                     {(control) => (
-                      <Input
+                      <NumericalInput
                         id={control.id}
                         value={(control.value as string | undefined) ?? ""}
                         onChange={control.onChange}
@@ -481,9 +512,7 @@ const AdvancedSettings: React.FC<AdvancedSettingsProps> = ({
                   i18nKey="addModel.advancedSettings.useInPassThroughTooltip"
                   defaults="Allow using these credentials in pass through routes. <learnMoreLink>Learn more</learnMoreLink>"
                   components={{
-                    learnMoreLink: (
-                      <span />
-                    ),
+                    learnMoreLink: <span />,
                   }}
                 />,
               )}
@@ -556,9 +585,7 @@ const AdvancedSettings: React.FC<AdvancedSettingsProps> = ({
                   i18nKey="addModel.advancedSettings.litellmParamsHelpTextWithLink"
                   defaults="Pass JSON of litellm supported params <completionLink>litellm.completion() call</completionLink>"
                   components={{
-                    completionLink: (
-                      <span />
-                    ),
+                    completionLink: <span />,
                   }}
                 />
               </p>

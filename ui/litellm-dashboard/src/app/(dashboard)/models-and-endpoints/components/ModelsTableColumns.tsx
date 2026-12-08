@@ -438,6 +438,7 @@ export interface ModelsTableColumnDeps {
   onTogglePauseClick?: (modelId: string, blocked: boolean) => void | Promise<void>;
   pausingModelId?: string | null;
   credentialLabels?: ReadonlyMap<string, string>;
+  teamLabels?: ReadonlyMap<string, string>;
 }
 
 export const getModelsTableColumns = ({
@@ -450,6 +451,7 @@ export const getModelsTableColumns = ({
   onTogglePauseClick,
   pausingModelId,
   credentialLabels,
+  teamLabels,
 }: ModelsTableColumnDeps): ColumnDef<ModelData>[] => [
   {
     id: MODEL_ID_COLUMN_ID,
@@ -558,13 +560,23 @@ export const getModelsTableColumns = ({
     enableSorting: false,
     size: 140,
     minSize: 90,
-    cell: ({ row }) => (
-      <IdCell
-        value={row.original.model_info.team_id}
-        onClick={onTeamIdClick}
-        dataTestId={`model-team-id-${row.original.model_info.id}`}
-      />
-    ),
+    cell: ({ row }) => {
+      const teamId = row.original.model_info.team_id;
+      const teamLabel = teamId ? teamLabels?.get(teamId) : undefined;
+      return teamLabel ? (
+        <button
+          type="button"
+          className="max-w-40 truncate text-left text-sm text-info hover:underline"
+          title={teamId ?? undefined}
+          data-testid={`model-team-id-${row.original.model_info.id}`}
+          onClick={() => teamId && onTeamIdClick(teamId)}
+        >
+          {teamLabel}
+        </button>
+      ) : (
+        <IdCell value={teamId} onClick={onTeamIdClick} dataTestId={`model-team-id-${row.original.model_info.id}`} />
+      );
+    },
   },
   {
     id: ACCESS_GROUPS_COLUMN_ID,

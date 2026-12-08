@@ -39,10 +39,17 @@ interface VectorStoreInfoViewProps {
 }
 
 const vectorStoreEditShape = {
-  vector_store_id: z.string().min(1, i18n.t("vectorStoreManagement.vectorStoreInfo.vectorStoreIdRequired", { defaultValue: "Please input a vector store ID" })),
+  vector_store_id: z.string().min(
+    1,
+    i18n.t("vectorStoreManagement.vectorStoreInfo.vectorStoreIdRequired", {
+      defaultValue: "Please input a vector store ID",
+    }),
+  ),
   vector_store_name: z.string().nullish(),
   vector_store_description: z.string().nullish(),
-  custom_llm_provider: z.string().min(1, i18n.t("guardrails.editGuardrailForm.providerRequired", { defaultValue: "Please select a provider" })),
+  custom_llm_provider: z
+    .string()
+    .min(1, i18n.t("guardrails.editGuardrailForm.providerRequired", { defaultValue: "Please select a provider" })),
   litellm_credential_name: z.string().nullable().optional(),
 };
 
@@ -143,7 +150,11 @@ const VectorStoreInfoView: React.FC<VectorStoreInfoViewProps> = ({
       try {
         metadata = metadataString ? JSON.parse(metadataString) : {};
       } catch (e) {
-        toast.fromError(i18n.t("vectorStoreManagement.vectorStoreInfo.invalidMetadataJson", { defaultValue: "Invalid JSON in metadata field" }));
+        toast.fromError(
+          i18n.t("vectorStoreManagement.vectorStoreInfo.invalidMetadataJson", {
+            defaultValue: "Invalid JSON in metadata field",
+          }),
+        );
         return;
       }
 
@@ -156,7 +167,11 @@ const VectorStoreInfoView: React.FC<VectorStoreInfoViewProps> = ({
       };
 
       await vectorStoreUpdateCall(accessToken, updateData);
-      toast.success(i18n.t("vectorStoreManagement.vectorStoreInfo.updateSuccess", { defaultValue: "Vector store updated successfully" }));
+      toast.success(
+        i18n.t("vectorStoreManagement.vectorStoreInfo.updateSuccess", {
+          defaultValue: "Vector store updated successfully",
+        }),
+      );
       setIsEditing(false);
       fetchVectorStoreDetails();
     } catch (error) {
@@ -172,12 +187,15 @@ const VectorStoreInfoView: React.FC<VectorStoreInfoViewProps> = ({
           <ArrowLeft />
           {i18n.t("vectorStoreManagement.vectorStoreInfo.backButton", { defaultValue: "Back to Vector Stores" })}
         </Button>
-        <h1 className="text-xl font-semibold">{i18n.t("vectorStores.vectorStoreInfo.notFound", { defaultValue: "Vector store not found" })}</h1>
+        <h1 className="text-xl font-semibold">
+          {i18n.t("vectorStores.vectorStoreInfo.notFound", { defaultValue: "Vector store not found" })}
+        </h1>
         <p className="text-sm text-muted-foreground">
           {i18n.t("vectorStoreInfo.loadFailed", {
             defaultValue: "Vector store {{name}} could not be loaded. It may have been deleted.",
             name: vectorStoreId,
-          })}{" "}</p>
+          })}{" "}
+        </p>
       </div>
     );
   }
@@ -198,25 +216,41 @@ const VectorStoreInfoView: React.FC<VectorStoreInfoViewProps> = ({
             {i18n.t("vectorStoreManagement.vectorStoreInfo.backButton", { defaultValue: "Back to Vector Stores" })}
           </Button>
           <div className="flex items-center gap-2">
-            <h1 className="text-xl font-semibold">{i18n.t("vectorStoreInfo.vector-store-id", { defaultValue: "Vector Store ID:" })}{" "}{vectorStoreDetails.vector_store_id}</h1>
+            <h1 className="text-xl font-semibold">
+              {i18n.t("vectorStoreInfo.vector-store-id", { defaultValue: "Vector Store ID:" })}{" "}
+              {vectorStoreDetails.vector_store_id}
+            </h1>
             <StatusBadge
               tone={vectorStoreDetails.is_config ? "neutral" : "info"}
               label={vectorStoreDetails.is_config ? "Config" : "DB"}
             />
           </div>
           <p className="text-sm text-muted-foreground">
-            {vectorStoreDetails.vector_store_description || i18n.t("mcpTools.mcpToolConfiguration.noDescription", { defaultValue: "No description" })}
+            {vectorStoreDetails.vector_store_description ||
+              i18n.t("mcpTools.mcpToolConfiguration.noDescription", { defaultValue: "No description" })}
           </p>
         </div>
-        {canEdit && !isEditing && <Button onClick={startEditing}>{i18n.t("vectorStoreManagement.vectorStoreInfo.editButton", { defaultValue: "Edit Vector Store" })}</Button>}
+        {canEdit && !isEditing && (
+          <Button onClick={startEditing}>
+            {i18n.t("vectorStoreManagement.vectorStoreInfo.editButton", { defaultValue: "Edit Vector Store" })}
+          </Button>
+        )}
       </div>
 
       {vectorStoreDetails.is_config && (
         <Alert variant="info" className="mb-4">
           <Lock className="size-4" aria-hidden />
-          <AlertTitle>{i18n.t("vectorStoreInfo.read-only-defined-in-the-config-file", { defaultValue: "Read only: defined in the config file" })}</AlertTitle>
+          <AlertTitle>
+            {i18n.t("vectorStoreInfo.read-only-defined-in-the-config-file", {
+              defaultValue: "Read only: defined in the config file",
+            })}
+          </AlertTitle>
           <AlertDescription>
-            {i18n.t("vectorStoreInfo.this-vector-store-comes-from-the-proxy-confi", { defaultValue: "This vector store comes from the proxy config YAML, so it cannot be edited or deleted on the dashboard. Change or remove it in the config file and restart the proxy." })}{" "}</AlertDescription>
+            {i18n.t("vectorStoreInfo.this-vector-store-comes-from-the-proxy-confi", {
+              defaultValue:
+                "This vector store comes from the proxy config YAML, so it cannot be edited or deleted on the dashboard. Change or remove it in the config file and restart the proxy.",
+            })}{" "}
+          </AlertDescription>
         </Alert>
       )}
 
@@ -234,29 +268,52 @@ const VectorStoreInfoView: React.FC<VectorStoreInfoViewProps> = ({
           {showEditForm ? (
             <div>
               <div className="flex justify-between items-center mb-4">
-                <h3 className="text-lg font-medium">{i18n.t("vectorStoreManagement.vectorStoreInfo.editButton", { defaultValue: "Edit Vector Store" })}</h3>
+                <h3 className="text-lg font-medium">
+                  {i18n.t("vectorStoreManagement.vectorStoreInfo.editButton", { defaultValue: "Edit Vector Store" })}
+                </h3>
               </div>
               <Card>
                 <CardContent>
                   <TooltipProvider>
                     <form onSubmit={form.handleSubmit(handleSave)}>
                       <FieldGroup>
-                        <FormField control={form.control} name="vector_store_id" label={i18n.t("vectorStoreManagement.vectorStoreForm.vectorStoreIdLabel", { defaultValue: "Vector Store ID" })}>
+                        <FormField
+                          control={form.control}
+                          name="vector_store_id"
+                          label={i18n.t("vectorStoreManagement.vectorStoreForm.vectorStoreIdLabel", {
+                            defaultValue: "Vector Store ID",
+                          })}
+                        >
                           {({ ref, ...field }) => <Input {...field} ref={ref} disabled />}
                         </FormField>
 
-                        <FormField control={form.control} name="vector_store_name" label={i18n.t("vectorStoreManagement.vectorStoreInfo.vectorStoreNameLabel", { defaultValue: "Vector Store Name" })}>
+                        <FormField
+                          control={form.control}
+                          name="vector_store_name"
+                          label={i18n.t("vectorStoreManagement.vectorStoreInfo.vectorStoreNameLabel", {
+                            defaultValue: "Vector Store Name",
+                          })}
+                        >
                           {({ ref, value, ...field }) => <Input {...field} ref={ref} value={value ?? ""} />}
                         </FormField>
 
-                        <FormField control={form.control} name="vector_store_description" label={i18n.t("common.description", { defaultValue: "Description" })}>
+                        <FormField
+                          control={form.control}
+                          name="vector_store_description"
+                          label={i18n.t("common.description", { defaultValue: "Description" })}
+                        >
                           {({ ref, value, ...field }) => <Textarea {...field} ref={ref} value={value ?? ""} rows={4} />}
                         </FormField>
 
                         <FormField
                           control={form.control}
                           name="custom_llm_provider"
-                          label={labelWithHint(i18n.t("vectorStoreManagement.vectorStoreForm.providerLabel", { defaultValue: "Provider" }), i18n.t("vectorStoreManagement.vectorStoreInfo.providerTooltip", { defaultValue: "Select the provider for this vector store" }))}
+                          label={labelWithHint(
+                            i18n.t("vectorStoreManagement.vectorStoreForm.providerLabel", { defaultValue: "Provider" }),
+                            i18n.t("vectorStoreManagement.vectorStoreInfo.providerTooltip", {
+                              defaultValue: "Select the provider for this vector store",
+                            }),
+                          )}
                         >
                           {({
                             id,
@@ -299,15 +356,25 @@ const VectorStoreInfoView: React.FC<VectorStoreInfoViewProps> = ({
                         </FormField>
 
                         <p className="text-sm text-muted-foreground">
-                          {i18n.t("vectorStoreManagement.vectorStoreInfo.credentialsHint", { defaultValue: "Either select existing credentials OR enter provider credentials below" })}
+                          {i18n.t("vectorStoreManagement.vectorStoreInfo.credentialsHint", {
+                            defaultValue: "Either select existing credentials OR enter provider credentials below",
+                          })}
                         </p>
 
-                        <FormField control={form.control} name="litellm_credential_name" label={i18n.t("modelInfoView.fieldExistingCredentials", { defaultValue: "Existing Credentials" })}>
+                        <FormField
+                          control={form.control}
+                          name="litellm_credential_name"
+                          label={i18n.t("modelInfoView.fieldExistingCredentials", {
+                            defaultValue: "Existing Credentials",
+                          })}
+                        >
                           {({ id, value, onChange }) => (
                             <SearchSelect
                               inputId={id}
-                              placeholder={i18n.t("modelInfoView.placeholderCredentials", { defaultValue: "Select or search for existing credentials" })}
-                              options={credentialOptions(credentials)}
+                              placeholder={i18n.t("modelInfoView.placeholderCredentials", {
+                                defaultValue: "Select or search for existing credentials",
+                              })}
+                              options={credentialOptions(credentials, { includeNone: true })}
                               value={value ?? ""}
                               onValueChange={(selected) =>
                                 onChange(selected === "" || selected === null ? undefined : selected)
@@ -318,13 +385,20 @@ const VectorStoreInfoView: React.FC<VectorStoreInfoViewProps> = ({
 
                         <div className="flex items-center">
                           <div className="grow border-t border-border"></div>
-                          <span className="px-4 text-muted-foreground text-sm">{i18n.t("commonComponents.userSearchModal.orDivider", { defaultValue: "OR" })}</span>
+                          <span className="px-4 text-muted-foreground text-sm">
+                            {i18n.t("commonComponents.userSearchModal.orDivider", { defaultValue: "OR" })}
+                          </span>
                           <div className="grow border-t border-border"></div>
                         </div>
 
                         <div role="group" className="flex w-full flex-col gap-3">
                           <span className="flex w-fit gap-2 text-sm leading-snug font-medium">
-                            {labelWithHint(i18n.t("createUserButton.metadataLabel", { defaultValue: "Metadata" }), i18n.t("vectorStoreManagement.vectorStoreInfo.metadataTooltip", { defaultValue: "JSON metadata for the vector store" }))}
+                            {labelWithHint(
+                              i18n.t("createUserButton.metadataLabel", { defaultValue: "Metadata" }),
+                              i18n.t("vectorStoreManagement.vectorStoreInfo.metadataTooltip", {
+                                defaultValue: "JSON metadata for the vector store",
+                              }),
+                            )}
                           </span>
                           <Textarea
                             rows={4}
@@ -339,7 +413,9 @@ const VectorStoreInfoView: React.FC<VectorStoreInfoViewProps> = ({
                         <Button type="button" variant="outline" onClick={() => setIsEditing(false)}>
                           {i18n.t("common.cancel", { defaultValue: "Cancel" })}
                         </Button>
-                        <Button type="submit">{i18n.t("defaultUserSettings.saveChanges", { defaultValue: "Save Changes" })}</Button>
+                        <Button type="submit">
+                          {i18n.t("defaultUserSettings.saveChanges", { defaultValue: "Save Changes" })}
+                        </Button>
                       </div>
                     </form>
                   </TooltipProvider>
@@ -349,8 +425,16 @@ const VectorStoreInfoView: React.FC<VectorStoreInfoViewProps> = ({
           ) : (
             <div>
               <div className="flex justify-between items-center mb-4">
-                <h3 className="text-lg font-medium">{i18n.t("vectorStoreManagement.vectorStoreInfo.detailsTitle", { defaultValue: "Vector Store Details" })}</h3>
-                {canEdit && <Button onClick={startEditing}>{i18n.t("vectorStoreManagement.vectorStoreInfo.editButton", { defaultValue: "Edit Vector Store" })}</Button>}
+                <h3 className="text-lg font-medium">
+                  {i18n.t("vectorStoreManagement.vectorStoreInfo.detailsTitle", {
+                    defaultValue: "Vector Store Details",
+                  })}
+                </h3>
+                {canEdit && (
+                  <Button onClick={startEditing}>
+                    {i18n.t("vectorStoreManagement.vectorStoreInfo.editButton", { defaultValue: "Edit Vector Store" })}
+                  </Button>
+                )}
               </div>
               <Card>
                 <CardContent>
@@ -368,7 +452,9 @@ const VectorStoreInfoView: React.FC<VectorStoreInfoViewProps> = ({
                       <p>{vectorStoreDetails.vector_store_description || "-"}</p>
                     </div>
                     <div>
-                      <p className="font-medium">{i18n.t("vectorStoreManagement.vectorStoreForm.providerLabel", { defaultValue: "Provider" })}</p>
+                      <p className="font-medium">
+                        {i18n.t("vectorStoreManagement.vectorStoreForm.providerLabel", { defaultValue: "Provider" })}
+                      </p>
                       <div className="flex items-center space-x-2 mt-1">
                         {(() => {
                           const provider = vectorStoreDetails.custom_llm_provider || "bedrock";
@@ -384,7 +470,9 @@ const VectorStoreInfoView: React.FC<VectorStoreInfoViewProps> = ({
                       </div>
                     </div>
                     <div>
-                      <p className="font-medium">{i18n.t("createUserButton.metadataLabel", { defaultValue: "Metadata" })}</p>
+                      <p className="font-medium">
+                        {i18n.t("createUserButton.metadataLabel", { defaultValue: "Metadata" })}
+                      </p>
                       <div className="bg-muted p-3 rounded-sm mt-2 font-mono text-xs overflow-auto max-h-48">
                         <pre>{metadataString}</pre>
                       </div>
@@ -396,7 +484,9 @@ const VectorStoreInfoView: React.FC<VectorStoreInfoViewProps> = ({
                       </p>
                     </div>
                     <div>
-                      <p className="font-medium">{i18n.t("guardrails.guardrailInfo.lastUpdatedLabel", { defaultValue: "Last Updated" })}</p>
+                      <p className="font-medium">
+                        {i18n.t("guardrails.guardrailInfo.lastUpdatedLabel", { defaultValue: "Last Updated" })}
+                      </p>
                       <p>
                         {vectorStoreDetails.updated_at ? new Date(vectorStoreDetails.updated_at).toLocaleString() : "-"}
                       </p>

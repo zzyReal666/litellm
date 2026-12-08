@@ -46,7 +46,7 @@ const SkillSelector: React.FC<SkillSelectorProps> = ({
   value,
   className,
   accessToken,
-  placeholder = "Select skills (optional)",
+  placeholder = i18n.t("skillSelector.placeholder", { defaultValue: "Select skills (optional)" }),
   disabled = false,
 }) => {
   const anchor = useComboboxAnchor();
@@ -87,10 +87,19 @@ const SkillSelector: React.FC<SkillSelectorProps> = ({
           }
         </ComboboxValue>
         <ComboboxChipsInput placeholder={placeholder} aria-label={placeholder} disabled={disabled} />
-        {value && value.length > 0 && <ComboboxClear aria-label={i18n.t("skillSelector.clear-all-skills", { defaultValue: "Clear all skills" })} disabled={disabled} />}
+        {value && value.length > 0 && (
+          <ComboboxClear
+            aria-label={i18n.t("skillSelector.clear-all-skills", { defaultValue: "Clear all skills" })}
+            disabled={disabled}
+          />
+        )}
       </ComboboxChips>
       <ComboboxContent anchor={anchor}>
-        <ComboboxEmpty>{loading ? "Loading skills…" : "No skills found"}</ComboboxEmpty>
+        <ComboboxEmpty>
+          {loading
+            ? i18n.t("skillSelector.loading", { defaultValue: "Loading skills…" })
+            : i18n.t("skillSelector.noSkills", { defaultValue: "No skills found" })}
+        </ComboboxEmpty>
         <ComboboxList>
           {(skill: string) => {
             const isPrivate = options.some((option) => option.name === skill && !option.enabled);

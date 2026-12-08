@@ -13,6 +13,7 @@ import { UiLoadingSpinner } from "@/components/ui/ui-loading-spinner";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { FormField } from "@/components/shared/form/FormField";
 import React, { useEffect, useRef, useState } from "react";
+import { X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { hasCapability } from "../../utils/capabilities";
 import { isProxyAdminRole, rolesWithWriteAccess } from "../../utils/roles";
@@ -43,11 +44,18 @@ import {
 import { BudgetFallbacksEditor } from "../key_team_helpers/BudgetFallbacksEditor";
 import { ModelMaxBudgetField } from "../key_team_helpers/ModelMaxBudgetEditor";
 import { useModelMaxBudgetField } from "../key_team_helpers/useModelMaxBudgetField";
-import { BudgetWindowEntry, BudgetWindowsEditor } from "../key_team_helpers/BudgetWindowsEditor";
 import {
+  BudgetWindowEntry,
+  BudgetWindowsEditor,
+  budgetWindowAmountRangeMessage,
+  hasInvalidBudgetWindow,
+} from "../key_team_helpers/BudgetWindowsEditor";
+import {
+  invalidTagRateLimitRow,
   TagRateLimitEditor,
   TagRateLimitEntry,
   tagLimitsToRows,
+  tagRpmLimitRangeMessage,
   tagRowsToLimits,
 } from "../key_team_helpers/TagRateLimitEditor";
 import { excludeProxyWideSentinel, hasAllModelsSentinel } from "../key_team_helpers/fetch_available_models_team_key";
@@ -63,6 +71,7 @@ import { TagsInput } from "@/app/(dashboard)/guardrails/_components/content_filt
 import { Tag } from "../tag_management/types";
 import EditLoggingSettings from "../team/EditLoggingSettings";
 import { useZodForm } from "@/lib/forms/useZodForm";
+import { PARALLEL_REQUESTS_DIGITS, RPM_LIMIT_DIGITS, TPM_LIMIT_DIGITS } from "@/lib/forms/rateLimitField";
 import { modelLabel } from "@/lib/modelLabels";
 import VectorStoreSelector from "../vector_store_management/VectorStoreSelector";
 
@@ -292,6 +301,14 @@ export function KeyEditView({
         }),
       });
       form.setFocus("metadata");
+      return;
+    }
+    if (hasInvalidBudgetWindow(budgetLimits)) {
+      toast.fromError(budgetWindowAmountRangeMessage(t));
+      return;
+    }
+    if (invalidTagRateLimitRow(tagRateLimits) !== undefined) {
+      toast.fromError(tagRpmLimitRangeMessage(t));
       return;
     }
     try {
@@ -609,6 +626,7 @@ export function KeyEditView({
                 {...field}
                 value={field.value ?? ""}
                 min={0}
+                maxLength={TPM_LIMIT_DIGITS}
                 onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
                   field.onChange(event);
                   revalidateField("tpm_limit");
@@ -640,6 +658,7 @@ export function KeyEditView({
                 {...field}
                 value={field.value ?? ""}
                 min={0}
+                maxLength={RPM_LIMIT_DIGITS}
                 onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
                   field.onChange(event);
                   revalidateField("rpm_limit");
@@ -698,7 +717,18 @@ export function KeyEditView({
             name="max_parallel_requests"
             label={t("templates.keyEditView.maxParallelRequests", { defaultValue: "Max Parallel Requests" })}
           >
-            {({ ref: _ref, ...field }) => <NumericalInput {...field} value={field.value ?? ""} min={0} />}
+            {({ ref: _ref, ...field }) => (
+              <NumericalInput
+                {...field}
+                value={field.value ?? ""}
+                min={0}
+                maxLength={PARALLEL_REQUESTS_DIGITS}
+                onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
+                  field.onChange(event);
+                  revalidateField("max_parallel_requests");
+                }}
+              />
+            )}
           </FormField>
 
           <FormField
@@ -706,12 +736,16 @@ export function KeyEditView({
             name="model_tpm_limit"
             label={t("templates.keyEditView.modelTpmLimit", { defaultValue: "Model TPM Limit" })}
           >
-            {(field) => (
+            {({ ref: _ref, ...field }) => (
               <Textarea
                 {...field}
                 value={(field.value as string | undefined) ?? ""}
                 rows={4}
                 placeholder='{"gpt-4": 100, "claude-v1": 200}'
+                onChange={(event: React.ChangeEvent<HTMLTextAreaElement>) => {
+                  field.onChange(event);
+                  revalidateField("model_tpm_limit");
+                }}
               />
             )}
           </FormField>
@@ -721,12 +755,16 @@ export function KeyEditView({
             name="model_rpm_limit"
             label={t("templates.keyEditView.modelRpmLimit", { defaultValue: "Model RPM Limit" })}
           >
-            {(field) => (
+            {({ ref: _ref, ...field }) => (
               <Textarea
                 {...field}
                 value={(field.value as string | undefined) ?? ""}
                 rows={4}
                 placeholder='{"gpt-4": 100, "claude-v1": 200}'
+                onChange={(event: React.ChangeEvent<HTMLTextAreaElement>) => {
+                  field.onChange(event);
+                  revalidateField("model_rpm_limit");
+                }}
               />
             )}
           </FormField>
@@ -1037,25 +1075,38 @@ export function KeyEditView({
             }
           >
             {({ value, onChange, id }) => (
-              <Select
-                value={(value as string | null) ?? null}
-                onValueChange={(teamId: string | null) => handleTeamChange(onChange, teamId)}
-                disabled={hasProject}
-                items={Object.fromEntries(
-                  (visibleTeams ?? []).map((t) => [t.team_id, `${t.team_alias} (${t.team_id})`]),
+              <div className="relative">
+                <Select
+                  value={(value as string | null) ?? null}
+                  onValueChange={(teamId: string | null) => handleTeamChange(onChange, teamId)}
+                  disabled={hasProject}
+                  items={Object.fromEntries(
+                    (visibleTeams ?? []).map((t) => [t.team_id, `${t.team_alias} (${t.team_id})`]),
+                  )}
+                >
+                  <SelectTrigger id={id} className="w-full pr-14">
+                    <SelectValue placeholder={t("templates.keyEditView.selectTeam", { defaultValue: "Select team" })} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {visibleTeams?.map((t) => (
+                      <SelectItem key={t.team_id} value={t.team_id}>
+                        {`${t.team_alias} (${t.team_id})`}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {value != null && value !== "" && !hasProject && (
+                  <button
+                    type="button"
+                    aria-label={t("templates.keyEditView.clearTeam", { defaultValue: "Clear team" })}
+                    data-testid="clear-team-selection"
+                    className="absolute right-8 top-1/2 -translate-y-1/2 rounded-sm p-0.5 text-muted-foreground hover:text-foreground"
+                    onClick={() => handleTeamChange(onChange, null)}
+                  >
+                    <X className="size-4" />
+                  </button>
                 )}
-              >
-                <SelectTrigger id={id} className="w-full">
-                  <SelectValue placeholder={t("templates.keyEditView.selectTeam", { defaultValue: "Select team" })} />
-                </SelectTrigger>
-                <SelectContent>
-                  {visibleTeams?.map((t) => (
-                    <SelectItem key={t.team_id} value={t.team_id}>
-                      {`${t.team_alias} (${t.team_id})`}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              </div>
             )}
           </FormField>
 

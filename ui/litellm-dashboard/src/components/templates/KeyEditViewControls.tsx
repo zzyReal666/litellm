@@ -5,6 +5,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { CircleHelp } from "lucide-react";
 import { FormField } from "@/components/shared/form/FormField";
+import { MAX_AMOUNT_DECIMALS, MAX_LIMIT_DIGITS } from "@/lib/forms/rateLimitField";
 import AgentSelector from "../agent_management/AgentSelector";
 import NumericalInput from "../shared/numerical_input";
 import SkillSelector from "../skills/SkillSelector";
@@ -147,6 +148,8 @@ export const KeyBudgetNumberField = ({
         {...field}
         value={field.value ?? ""}
         step={0.01}
+        maxLength={MAX_LIMIT_DIGITS}
+        maxDecimals={MAX_AMOUNT_DECIMALS}
         style={{ width: "100%" }}
         placeholder={placeholder}
         onChange={(event: React.ChangeEvent<HTMLInputElement>) => {

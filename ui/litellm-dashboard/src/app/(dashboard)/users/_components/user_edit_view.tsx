@@ -24,17 +24,28 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { useZodForm } from "@/lib/forms/useZodForm";
 import {
   boundedAmountInputField,
+  boundedLimitInputField,
   clampAmountText,
-  clampRateLimitText,
+  clampBoundedLimitText,
   MAX_ALIAS_LENGTH,
   MAX_LIMIT_DIGITS,
-  rateLimitField,
+  RPM_BOUNDS,
+  RPM_LIMIT_DIGITS,
+  TPM_BOUNDS,
+  TPM_LIMIT_DIGITS,
 } from "@/lib/forms/rateLimitField";
 import { roleDescription, roleLabel } from "@/utils/roleLabels";
 import { CircleHelp } from "lucide-react";
 
 const isBlank = (value: string | number | null | undefined): boolean =>
   value === null || value === undefined || String(value).trim() === "";
+
+const toNullableNumber = (value: string | number | null | undefined): number | null | undefined => {
+  if (value === undefined) {
+    return undefined;
+  }
+  return isBlank(value) ? null : Number(value);
+};
 
 interface UserEditViewProps {
   userData: any;
@@ -110,8 +121,8 @@ const userEditShape = {
 const userEditSchema = (unlimitedBudget: boolean, t: TFunction) =>
   z.object({
     ...userEditShape,
-    tpm_limit: rateLimitField(t),
-    rpm_limit: rateLimitField(t),
+    tpm_limit: boundedLimitInputField(t, TPM_BOUNDS).transform(toNullableNumber),
+    rpm_limit: boundedLimitInputField(t, RPM_BOUNDS).transform(toNullableNumber),
     max_budget: boundedAmountInputField(t).refine(
       (value) => unlimitedBudget || !isBlank(value),
       i18n.t("userEditView.budgetValidationMessage", {
@@ -443,10 +454,10 @@ export function UserEditView({
                     type="number"
                     min={0}
                     step={1}
-                    maxLength={MAX_LIMIT_DIGITS}
+                    maxLength={TPM_LIMIT_DIGITS}
                     value={value ?? ""}
                     onChange={(event) => {
-                      onChange(clampRateLimitText(event.target.value));
+                      onChange(clampBoundedLimitText(event.target.value, TPM_BOUNDS));
                       revalidateField("tpm_limit");
                     }}
                     onWheel={(event) => event.currentTarget.blur()}
@@ -473,10 +484,10 @@ export function UserEditView({
                     type="number"
                     min={0}
                     step={1}
-                    maxLength={MAX_LIMIT_DIGITS}
+                    maxLength={RPM_LIMIT_DIGITS}
                     value={value ?? ""}
                     onChange={(event) => {
-                      onChange(clampRateLimitText(event.target.value));
+                      onChange(clampBoundedLimitText(event.target.value, RPM_BOUNDS));
                       revalidateField("rpm_limit");
                     }}
                     onWheel={(event) => event.currentTarget.blur()}

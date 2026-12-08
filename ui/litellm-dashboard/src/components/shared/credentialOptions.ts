@@ -15,7 +15,7 @@ export const toCredentialOption = (credential: CredentialItem): SearchSelectOpti
   sublabel: credential.display_name ? credential.credential_name : undefined,
 });
 
-export const credentialOptions = (credentials: CredentialItem[]): SearchSelectOption[] => [
-  NO_CREDENTIAL_OPTION,
-  ...credentials.map(toCredentialOption),
-];
+export const credentialOptions = (
+  credentials: CredentialItem[],
+  { includeNone = false }: { includeNone?: boolean } = {},
+): SearchSelectOption[] => [...(includeNone ? [NO_CREDENTIAL_OPTION] : []), ...credentials.map(toCredentialOption)];

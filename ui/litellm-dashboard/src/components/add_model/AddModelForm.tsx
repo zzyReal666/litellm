@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { SearchSelect, type SearchSelectOption } from "@/components/shared/SearchSelect";
 import { credentialOptions } from "@/components/shared/credentialOptions";
 import { SimpleTooltip } from "@/components/ui/tooltip";
-import { Info } from "lucide-react";
+import { Info, X } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/shared/Alert";
 import { Button } from "@/components/ui/button";
 import React, { useEffect, useMemo, useState } from "react";
@@ -190,7 +190,9 @@ const AddModelForm: React.FC<AddModelFormProps> = ({
 
   return (
     <>
-      <h2 className="mb-4 text-2xl font-semibold text-foreground">{i18n.t("addModel.addModelForm.addModelButton", { defaultValue: "Add Model" })}</h2>
+      <h2 className="mb-4 text-2xl font-semibold text-foreground">
+        {i18n.t("addModel.addModelForm.addModelButton", { defaultValue: "Add Model" })}
+      </h2>
 
       <Card>
         <CardContent>
@@ -210,10 +212,26 @@ const AddModelForm: React.FC<AddModelFormProps> = ({
                   {requiresTeamScope && (
                     <>
                       <MountedFormField
-                        label={withRequirement(labelWithHint(i18n.t("addModel.addModelForm.selectTeamByokLabel", { defaultValue: "Select Team" }), i18n.t("addModel.addModelForm.selectTeamTooltip", { defaultValue: "Select the team for which you want to add this model" })), true)}
+                        label={withRequirement(
+                          labelWithHint(
+                            i18n.t("addModel.addModelForm.selectTeamByokLabel", { defaultValue: "Select Team" }),
+                            i18n.t("addModel.addModelForm.selectTeamTooltip", {
+                              defaultValue: "Select the team for which you want to add this model",
+                            }),
+                          ),
+                          true,
+                        )}
                         name="team_id"
                         required
-                        rules={{ validate: { required: requiredRule(i18n.t("addModel.addModelForm.selectTeamRequired", { defaultValue: "Please select a team to continue" })) } }}
+                        rules={{
+                          validate: {
+                            required: requiredRule(
+                              i18n.t("addModel.addModelForm.selectTeamRequired", {
+                                defaultValue: "Please select a team to continue",
+                              }),
+                            ),
+                          },
+                        }}
                         className="mb-4"
                       >
                         {(control) => (
@@ -229,9 +247,15 @@ const AddModelForm: React.FC<AddModelFormProps> = ({
                       {!teamAdminSelectedTeam && (
                         <Alert variant="info" className="mb-4">
                           <Info />
-                          <AlertTitle>{i18n.t("addModel.addModelForm.teamSelectionRequiredTitle", { defaultValue: "Team Selection Required" })}</AlertTitle>
+                          <AlertTitle>
+                            {i18n.t("addModel.addModelForm.teamSelectionRequiredTitle", {
+                              defaultValue: "Team Selection Required",
+                            })}
+                          </AlertTitle>
                           <AlertDescription>
-                            {i18n.t("addModel.addModelForm.teamSelectionRequiredDesc", { defaultValue: "As a team admin, you need to select your team first before adding models." })}
+                            {i18n.t("addModel.addModelForm.teamSelectionRequiredDesc", {
+                              defaultValue: "As a team admin, you need to select your team first before adding models.",
+                            })}
                           </AlertDescription>
                         </Alert>
                       )}
@@ -240,18 +264,43 @@ const AddModelForm: React.FC<AddModelFormProps> = ({
                   {(isAdmin || (isTeamAdmin && teamAdminSelectedTeam)) && (
                     <>
                       <MountedFormField
-                        label={withRequirement(labelWithHint(i18n.t("modelInfoView.provider", { defaultValue: "Provider" }), i18n.t("addModel.addModelForm.providerTooltip", { defaultValue: "E.g. OpenAI, Azure OpenAI, Anthropic, Bedrock, etc." })), true)}
+                        label={withRequirement(
+                          labelWithHint(
+                            i18n.t("modelInfoView.provider", { defaultValue: "Provider" }),
+                            i18n.t("addModel.addModelForm.providerTooltip", {
+                              defaultValue: "E.g. OpenAI, Azure OpenAI, Anthropic, Bedrock, etc.",
+                            }),
+                          ),
+                          true,
+                        )}
                         name="custom_llm_provider"
                         required
-                        rules={{ validate: { required: requiredRule(i18n.t("addModel.addModelForm.providerRequired", { defaultValue: "Required" })) } }}
+                        rules={{
+                          validate: {
+                            required: requiredRule(
+                              i18n.t("addModel.addModelForm.providerRequired", { defaultValue: "Required" }),
+                            ),
+                          },
+                        }}
                         className="mb-4"
                       >
                         {(control) => (
                           <SearchSelect
                             inputId={control.id}
                             options={providerOptions}
-                            emptyText={providerMetadataErrorText ?? i18n.t("addModel.addModelForm.noProvidersFound", { defaultValue: "No providers found" })}
-                            placeholder={isProviderMetadataLoading ? i18n.t("addModel.addModelForm.providerLoadingPlaceholder", { defaultValue: "Loading providers..." }) : i18n.t("addModel.addModelForm.providerSelectPlaceholder", { defaultValue: "Select a provider" })}
+                            emptyText={
+                              providerMetadataErrorText ??
+                              i18n.t("addModel.addModelForm.noProvidersFound", { defaultValue: "No providers found" })
+                            }
+                            placeholder={
+                              isProviderMetadataLoading
+                                ? i18n.t("addModel.addModelForm.providerLoadingPlaceholder", {
+                                    defaultValue: "Loading providers...",
+                                  })
+                                : i18n.t("addModel.addModelForm.providerSelectPlaceholder", {
+                                    defaultValue: "Select a provider",
+                                  })
+                            }
                             value={typeof control.value === "string" ? control.value : null}
                             onValueChange={(value) => {
                               control.onChange(value);
@@ -271,35 +320,66 @@ const AddModelForm: React.FC<AddModelFormProps> = ({
                       <ConditionalPublicModelName />
 
                       {/* Select Mode */}
-                      <MountedFormField label={i18n.t("addModel.addModelForm.modeLabel", { defaultValue: "Mode" })} name="mode" className="mb-1">
+                      <MountedFormField
+                        label={i18n.t("addModel.addModelForm.modeLabel", { defaultValue: "Mode" })}
+                        name="mode"
+                        className="mb-1"
+                      >
                         {(control) => (
-                          <Select
-                            items={TEST_MODES}
-                            value={(control.value as string | undefined) ?? null}
-                            onValueChange={(value: string | null) => {
-                              control.onChange(value);
-                              setTestMode(value ?? "");
-                            }}
-                          >
-                            <SelectTrigger id={control.id} className="w-full" aria-label={i18n.t("addModel.addModelForm.modeLabel", { defaultValue: "Mode" })}>
-                              <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {TEST_MODES.map((mode) => (
-                                <SelectItem key={mode.value} value={mode.value}>
-                                  {mode.label}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
+                          <div className="relative">
+                            <Select
+                              items={TEST_MODES}
+                              value={(control.value as string | undefined) ?? null}
+                              onValueChange={(value: string | null) => {
+                                control.onChange(value);
+                                setTestMode(value ?? "");
+                              }}
+                            >
+                              <SelectTrigger
+                                id={control.id}
+                                className="w-full pr-14"
+                                aria-label={i18n.t("addModel.addModelForm.modeLabel", { defaultValue: "Mode" })}
+                              >
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {TEST_MODES.map((mode) => (
+                                  <SelectItem key={mode.value} value={mode.value}>
+                                    {mode.label}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                            {control.value ? (
+                              <button
+                                type="button"
+                                aria-label={i18n.t("addModel.addModelForm.clearMode", { defaultValue: "Clear mode" })}
+                                data-testid="clear-model-mode"
+                                className="absolute right-8 top-1/2 -translate-y-1/2 rounded-sm p-0.5 text-muted-foreground hover:text-foreground"
+                                onClick={(event) => {
+                                  event.preventDefault();
+                                  control.onChange(null);
+                                  setTestMode("");
+                                }}
+                              >
+                                <X className="size-4" />
+                              </button>
+                            ) : null}
+                          </div>
                         )}
                       </MountedFormField>
                       <div className="grid grid-cols-12">
                         <div className="col-span-5" />
                         <div className="col-span-5">
                           <p className="text-sm mb-5 mt-1">
-                            <strong>{i18n.t("defaultUserSettings.teamEntry.maxBudgetPlaceholder", { defaultValue: "Optional" })}</strong> {i18n.t("addModelForm.litellm-endpoint-to-use-when-health-checking", { defaultValue: "- 中安云科 AI 安全网关 endpoint to use when health checking this model" })}{" "}
-                            
+                            <strong>
+                              {i18n.t("defaultUserSettings.teamEntry.maxBudgetPlaceholder", {
+                                defaultValue: "Optional",
+                              })}
+                            </strong>{" "}
+                            {i18n.t("addModelForm.litellm-endpoint-to-use-when-health-checking", {
+                              defaultValue: "- 中安云科 AI 安全网关 endpoint to use when health checking this model",
+                            })}{" "}
                           </p>
                         </div>
                       </div>
@@ -307,12 +387,19 @@ const AddModelForm: React.FC<AddModelFormProps> = ({
                       {/* Credentials */}
                       <div className="mb-4">
                         <span className="text-sm text-muted-foreground">
-                          {i18n.t("addModel.addModelForm.credentialsSectionDesc", { defaultValue: "Either select existing credentials OR enter new provider credentials below" })}
+                          {i18n.t("addModel.addModelForm.credentialsSectionDesc", {
+                            defaultValue: "Either select existing credentials OR enter new provider credentials below",
+                          })}
                         </span>
                       </div>
 
                       <MountedFormField
-                        label={withRequirement(i18n.t("addModel.addModelForm.existingCredentialsLabel", { defaultValue: "Existing Credentials" }), false)}
+                        label={withRequirement(
+                          i18n.t("addModel.addModelForm.existingCredentialsLabel", {
+                            defaultValue: "Existing Credentials",
+                          }),
+                          false,
+                        )}
                         name="litellm_credential_name"
                         defaultValue={null}
                         className="mb-4"
@@ -320,9 +407,12 @@ const AddModelForm: React.FC<AddModelFormProps> = ({
                         {(control) => (
                           <SearchSelect
                             inputId={control.id}
-                            placeholder={i18n.t("addModel.addModelForm.existingCredentialsPlaceholder", { defaultValue: "Select or search for existing credentials" })}
+                            placeholder={i18n.t("addModel.addModelForm.existingCredentialsPlaceholder", {
+                              defaultValue: "Select or search for existing credentials",
+                            })}
                             options={credentialSelectOptions}
                             value={(control.value as string | null | undefined) ?? ""}
+                            onClear={() => control.onChange(null)}
                             onValueChange={(value) => control.onChange(value === "" ? null : value)}
                           />
                         )}
@@ -333,21 +423,28 @@ const AddModelForm: React.FC<AddModelFormProps> = ({
                         <>
                           <div className="flex items-center my-4">
                             <div className="grow border-t border-border"></div>
-                            <span className="px-4 text-muted-foreground text-sm">{i18n.t("commonComponents.userSearchModal.orDivider", { defaultValue: "OR" })}</span>
+                            <span className="px-4 text-muted-foreground text-sm">
+                              {i18n.t("commonComponents.userSearchModal.orDivider", { defaultValue: "OR" })}
+                            </span>
                             <div className="grow border-t border-border"></div>
                           </div>
                           <ProviderSpecificFields selectedProvider={selectedProvider} />
                           {canCreateFederatedCredential && (
                             <div className="mb-4 flex flex-col items-start gap-2">
                               <span className="text-sm text-muted-foreground">
-                                {i18n.t("modelsEndpoints.AddModelForm.workloadIdentityFederationIsSavedAs", { defaultValue: "Workload identity federation is saved as a credential, then attached to this model." })}
+                                {i18n.t("modelsEndpoints.AddModelForm.workloadIdentityFederationIsSavedAs", {
+                                  defaultValue:
+                                    "Workload identity federation is saved as a credential, then attached to this model.",
+                                })}
                               </span>
                               <Button
                                 type="button"
                                 variant="outline"
                                 onClick={() => setIsFederatedCredentialModalOpen(true)}
                               >
-                                {i18n.t("modelsEndpoints.AddModelForm.useWorkloadIdentityFederation", { defaultValue: "Use workload identity federation" })}
+                                {i18n.t("modelsEndpoints.AddModelForm.useWorkloadIdentityFederation", {
+                                  defaultValue: "Use workload identity federation",
+                                })}
                               </Button>
                             </div>
                           )}
@@ -355,7 +452,11 @@ const AddModelForm: React.FC<AddModelFormProps> = ({
                       )}
                       <div className="flex items-center my-4">
                         <div className="grow border-t border-border"></div>
-                        <span className="px-4 text-muted-foreground text-sm">{i18n.t("addModel.addModelForm.additionalModelInfoDivider", { defaultValue: "Additional Model Info Settings" })}</span>
+                        <span className="px-4 text-muted-foreground text-sm">
+                          {i18n.t("addModel.addModelForm.additionalModelInfoDivider", {
+                            defaultValue: "Additional Model Info Settings",
+                          })}
+                        </span>
                         <div className="grow border-t border-border"></div>
                       </div>
                       {/* Team-only Model Switch - Only show for proxy admins, not team admins */}
@@ -364,13 +465,19 @@ const AddModelForm: React.FC<AddModelFormProps> = ({
                           <FieldLabel>
                             {labelWithHint(
                               i18n.t("addModel.addModelForm.teamByokLabel", { defaultValue: "Team-BYOK Model" }),
-                              i18n.t("addModel.addModelForm.teamByokTooltip", { defaultValue: "Only use this model + credential combination for this team. Useful when teams want to onboard their own OpenAI keys." }),
+                              i18n.t("addModel.addModelForm.teamByokTooltip", {
+                                defaultValue:
+                                  "Only use this model + credential combination for this team. Useful when teams want to onboard their own OpenAI keys.",
+                              }),
                             )}
                           </FieldLabel>
                           <SimpleTooltip
                             content={
                               !premiumUser
-                                ? i18n.t("addModel.addModelForm.teamByokPremiumTooltip", { defaultValue: "This is an enterprise-only feature. Upgrade to premium to restrict model+credential combinations to a specific team." })
+                                ? i18n.t("addModel.addModelForm.teamByokPremiumTooltip", {
+                                    defaultValue:
+                                      "This is an enterprise-only feature. Upgrade to premium to restrict model+credential combinations to a specific team.",
+                                  })
                                 : ""
                             }
                             side="top"
@@ -385,7 +492,9 @@ const AddModelForm: React.FC<AddModelFormProps> = ({
                                   }
                                 }}
                                 disabled={!premiumUser}
-                                aria-label={i18n.t("addModel.addModelForm.teamByokLabel", { defaultValue: "Team-BYOK Model" })}
+                                aria-label={i18n.t("addModel.addModelForm.teamByokLabel", {
+                                  defaultValue: "Team-BYOK Model",
+                                })}
                               />
                             </span>
                           </SimpleTooltip>
@@ -397,14 +506,24 @@ const AddModelForm: React.FC<AddModelFormProps> = ({
                         <MountedFormField
                           label={labelWithHint(
                             i18n.t("addModel.addModelForm.selectTeamByokLabel", { defaultValue: "Select Team" }),
-                            i18n.t("addModel.addModelForm.selectTeamByokTooltip", { defaultValue: "Only keys for this team will be able to call this model." }),
+                            i18n.t("addModel.addModelForm.selectTeamByokTooltip", {
+                              defaultValue: "Only keys for this team will be able to call this model.",
+                            }),
                           )}
                           name="team_id"
                           className="mb-4"
                           required={isTeamOnly && !isAdmin}
                           rules={
                             isTeamOnly && !isAdmin
-                              ? { validate: { required: requiredRule(i18n.t("addModel.addModelForm.selectTeamByokRequired", { defaultValue: "Please select a team." })) } }
+                              ? {
+                                  validate: {
+                                    required: requiredRule(
+                                      i18n.t("addModel.addModelForm.selectTeamByokRequired", {
+                                        defaultValue: "Please select a team.",
+                                      }),
+                                    ),
+                                  },
+                                }
                               : undefined
                           }
                         >
@@ -420,10 +539,18 @@ const AddModelForm: React.FC<AddModelFormProps> = ({
                       {isAdmin && (
                         <>
                           <MountedFormField
-                            label={withRequirement(labelWithHint(
-                              i18n.t("addModel.addModelForm.modelAccessGroupLabel", { defaultValue: "Model Access Group" }),
-                              i18n.t("addModel.addModelForm.modelAccessGroupTooltip", { defaultValue: "Use model access groups to give users access to select models, and add new ones to the group over time." }),
-                            ), false)}
+                            label={withRequirement(
+                              labelWithHint(
+                                i18n.t("addModel.addModelForm.modelAccessGroupLabel", {
+                                  defaultValue: "Model Access Group",
+                                }),
+                                i18n.t("addModel.addModelForm.modelAccessGroupTooltip", {
+                                  defaultValue:
+                                    "Use model access groups to give users access to select models, and add new ones to the group over time.",
+                                }),
+                              ),
+                              false,
+                            )}
                             name="model_access_group"
                             className="mb-4"
                           >
@@ -451,9 +578,11 @@ const AddModelForm: React.FC<AddModelFormProps> = ({
                     </>
                   )}
                   <div className="flex justify-between items-center mb-4">
-                    <SimpleTooltip content={i18n.t("addModel.addModelForm.needHelpTooltip", { defaultValue: "Get help on our github" })}>
-                      
-                    </SimpleTooltip>
+                    <SimpleTooltip
+                      content={i18n.t("addModel.addModelForm.needHelpTooltip", {
+                        defaultValue: "Get help on our github",
+                      })}
+                    ></SimpleTooltip>
                     <div className="space-x-2">
                       <Button
                         variant="outline"
@@ -499,7 +628,9 @@ const AddModelForm: React.FC<AddModelFormProps> = ({
       >
         <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-[700px]">
           <DialogHeader>
-            <DialogTitle>{i18n.t("addModel.addModelForm.connectionTestResultsTitle", { defaultValue: "Connection Test Results" })}</DialogTitle>
+            <DialogTitle>
+              {i18n.t("addModel.addModelForm.connectionTestResultsTitle", { defaultValue: "Connection Test Results" })}
+            </DialogTitle>
           </DialogHeader>
           {/* Only render the ConnectionErrorDisplay when modal is visible and we have a test ID */}
           {isResultModalVisible && (

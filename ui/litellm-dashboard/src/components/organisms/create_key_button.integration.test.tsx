@@ -1,6 +1,6 @@
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, renderWithProviders, screen, testQueryClient, waitFor } from "../../../tests/test-utils";
+import { act, fireEvent, renderWithProviders, screen, testQueryClient, waitFor } from "../../../tests/test-utils";
 import type { Team } from "../key_team_helpers/key_list";
 import { keyCreateCall, keyCreateServiceAccountCall, modelAvailableCall, userFilterUICall } from "../networking";
 import i18n from "@/lib/i18n";
@@ -624,6 +624,108 @@ describe("CreateKey", () => {
         expect(await createdPayload()).toStrictEqual(ALL_CLOSED_PAYLOAD);
       },
     );
+  });
+
+  describe("rate limit bounds", () => {
+    it.each([
+      [
+        "Tokens per minute Limit (TPM)",
+        "10000000001",
+        "Enter a whole number from 0 to 10000000000 for TPM, or leave empty for unlimited",
+      ],
+      [
+        "Requests per minute Limit (RPM)",
+        "1000001",
+        "Enter a whole number from 0 to 1000000 for RPM, or leave empty for unlimited",
+      ],
+    ])("blocks create when %s is above its hard maximum", async (label, value, message) => {
+      await openModal();
+      await nameTheKey();
+      await openSection(/Optional Settings/i);
+      await userEvent.type(await screen.findByLabelText(label), value);
+      await submit();
+
+      expect(await screen.findByText(message)).toBeInTheDocument();
+      expect(vi.mocked(keyCreateCall)).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ["Tokens per minute Limit (TPM)", "tpm_limit", "10000000000"],
+      ["Requests per minute Limit (RPM)", "rpm_limit", "1000000"],
+    ])("creates a key with %s at its hard maximum", async (label, field, value) => {
+      await openModal();
+      await nameTheKey();
+      await openSection(/Optional Settings/i);
+      await userEvent.type(await screen.findByLabelText(label), value);
+      await submit();
+
+      expect((await createdPayload())[field]).toBe(value);
+    });
+
+    it("caps typed TPM and RPM digits at the field widths", async () => {
+      await openModal();
+      await nameTheKey();
+      await openSection(/Optional Settings/i);
+
+      const tpm = await screen.findByLabelText("Tokens per minute Limit (TPM)");
+      fireEvent.change(tpm, { target: { value: "999999999999" } });
+      expect(tpm).toHaveValue(99999999999);
+
+      const rpm = screen.getByLabelText("Requests per minute Limit (RPM)");
+      fireEvent.change(rpm, { target: { value: "99999999" } });
+      expect(rpm).toHaveValue(9999999);
+    });
+
+    it.each([
+      ["a fractional", "150.75"],
+      ["one at the amount maximum", "1000000000"],
+    ])("creates a key with %s max budget", async (_label, value) => {
+      await openModal();
+      await nameTheKey();
+      await openSection(/Optional Settings/i);
+      await userEvent.type(await screen.findByLabelText(/Max Budget/), value);
+      await submit();
+
+      expect((await createdPayload()).max_budget).toBe(value);
+    });
+
+    it("blocks create when the max budget is above the amount maximum", async () => {
+      await openModal();
+      await nameTheKey();
+      await openSection(/Optional Settings/i);
+      await userEvent.type(await screen.findByLabelText(/Max Budget/), "1000000001");
+      await submit();
+
+      expect(await screen.findByText(/1000000000/)).toBeInTheDocument();
+      expect(vi.mocked(keyCreateCall)).not.toHaveBeenCalled();
+    });
+
+    it("blocks create when a budget window cap is above the amount maximum", async () => {
+      await openModal();
+      await nameTheKey();
+      await openSection(/Optional Settings/i);
+      await userEvent.click(screen.getByRole("button", { name: /add budget window/i }));
+      fireEvent.change(screen.getByPlaceholderText("Max spend (¥)"), { target: { value: "1000000001" } });
+      await submit();
+
+      expect(await screen.findByRole("alert")).toBeInTheDocument();
+      expect(vi.mocked(toast.fromError)).toHaveBeenCalledWith(expect.stringContaining("1000000000"));
+      expect(vi.mocked(keyCreateCall)).not.toHaveBeenCalled();
+    });
+
+    it("blocks create when a per-tag RPM is above the maximum", async () => {
+      await openModal();
+      await nameTheKey();
+      await openSection(/Optional Settings/i);
+      await userEvent.click(screen.getByRole("button", { name: /add tag limit/i }));
+      await userEvent.type(screen.getByRole("textbox", { name: "Tag" }), "cell-1");
+      fireEvent.change(screen.getByRole("spinbutton", { name: "RPM limit" }), { target: { value: "1000001" } });
+      await submit();
+
+      expect(await screen.findByRole("alert")).toBeInTheDocument();
+      expect(vi.mocked(toast.fromError)).toHaveBeenCalledWith(expect.stringContaining("1000000"));
+      expect(vi.mocked(keyCreateCall)).not.toHaveBeenCalled();
+    });
   });
 
   describe("key ownership", () => {

@@ -2,7 +2,13 @@ import React, { useState } from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, it, expect } from "vitest";
-import { TagRateLimitEditor, TagRateLimitEntry, tagLimitsToRows, tagRowsToLimits } from "./TagRateLimitEditor";
+import {
+  invalidTagRateLimitRow,
+  TagRateLimitEditor,
+  TagRateLimitEntry,
+  tagLimitsToRows,
+  tagRowsToLimits,
+} from "./TagRateLimitEditor";
 
 function Harness({ initial = [] as TagRateLimitEntry[], onValue }: { initial?: TagRateLimitEntry[]; onValue?: any }) {
   const [rows, setRows] = useState<TagRateLimitEntry[]>(initial);
@@ -99,6 +105,57 @@ describe("TagRateLimitEditor", () => {
 
     expect(submitted).toBe(false);
     expect(screen.queryAllByRole("textbox", { name: "Tag" })).toHaveLength(0);
+  });
+
+  it("caps a typed RPM limit at the seven-digit field width", () => {
+    const seen: TagRateLimitEntry[][] = [];
+    render(<Harness initial={rowsWith("cell-1", null)} onValue={(v: TagRateLimitEntry[]) => seen.push(v)} />);
+
+    fireEvent.change(screen.getByRole("spinbutton", { name: "RPM limit" }), { target: { value: "12345678" } });
+
+    expect(screen.getByRole("spinbutton", { name: "RPM limit" })).toHaveValue(1234567);
+    expect(seen[seen.length - 1][0].rpm_limit).toBe(1234567);
+  });
+
+  it("accepts the maximum RPM and flags one above it", () => {
+    render(<Harness initial={rowsWith("cell-1", null)} />);
+    const rpmInput = screen.getByRole("spinbutton", { name: "RPM limit" });
+
+    fireEvent.change(rpmInput, { target: { value: "1000000" } });
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+
+    fireEvent.change(rpmInput, { target: { value: "1000001" } });
+    expect(screen.getByRole("alert")).toBeInTheDocument();
+    expect(screen.getByRole("spinbutton", { name: "RPM limit" })).toHaveAttribute("aria-invalid", "true");
+
+    fireEvent.change(rpmInput, { target: { value: "1000000" } });
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("does not flag an unnamed row with an out-of-range RPM", () => {
+    render(<Harness initial={rowsWith("", 1000001)} />);
+
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+});
+
+describe("invalidTagRateLimitRow", () => {
+  it("returns the first named row whose RPM exceeds the hard maximum", () => {
+    const rows: TagRateLimitEntry[] = [
+      { id: "a", tag: "", rpm_limit: 1000001 },
+      { id: "b", tag: "cell-2", rpm_limit: 1000000 },
+      { id: "c", tag: "cell-3", rpm_limit: 1000001 },
+    ];
+    expect(invalidTagRateLimitRow(rows)).toMatchObject({ id: "c" });
+  });
+
+  it("accepts an unnamed row and a row with a blank RPM", () => {
+    expect(
+      invalidTagRateLimitRow([
+        { id: "a", tag: " ", rpm_limit: 1000001 },
+        { id: "b", tag: "cell-2", rpm_limit: null },
+      ]),
+    ).toBeUndefined();
   });
 });
 

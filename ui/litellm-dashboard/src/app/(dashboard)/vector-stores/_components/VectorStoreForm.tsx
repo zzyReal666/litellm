@@ -95,8 +95,15 @@ const isProviderFieldName = (name: string): name is ProviderFieldName =>
 const optionalText = z.string().optional();
 
 const vectorStoreShape = {
-  custom_llm_provider: z.string().min(1, i18n.t("guardrails.editGuardrailForm.providerRequired", { defaultValue: "Please select a provider" })),
-  vector_store_id: z.string().min(1, i18n.t("vectorStoreManagement.vectorStoreForm.vectorStoreIdRequired", { defaultValue: "Please input the vector store ID from your api provider" })),
+  custom_llm_provider: z
+    .string()
+    .min(1, i18n.t("guardrails.editGuardrailForm.providerRequired", { defaultValue: "Please select a provider" })),
+  vector_store_id: z.string().min(
+    1,
+    i18n.t("vectorStoreManagement.vectorStoreForm.vectorStoreIdRequired", {
+      defaultValue: "Please input the vector store ID from your api provider",
+    }),
+  ),
   vector_store_name: optionalText,
   vector_store_description: optionalText,
   litellm_credential_name: z.string().nullable().optional(),
@@ -143,13 +150,22 @@ type VectorStoreFormValues = z.output<typeof vectorStoreSchema>;
 const VECTOR_STORE_ID_PLACEHOLDERS: Record<string, string> = {
   vertex_rag_engine: '6917529027641081856 (corpus ID from Vertex AI / "RAG Engine" console)',
   "vertex_ai/search_api": 'my-datastore_1234567890 (data store ID from Vertex AI / "Agent Search" console)',
-  valkey: i18n.t("vectorStores.vectorStoreForm.vectorStoreIdPlaceholderValkey", { defaultValue: "my-search-index (FT index name in Valkey)" }),
-  mongodb: i18n.t("vectorStores.vectorStoreForm.vectorStoreIdPlaceholderMongoDb", { defaultValue: "my-vector-index (MongoDB Vector Search index name)" }),
+  valkey: i18n.t("vectorStores.vectorStoreForm.vectorStoreIdPlaceholderValkey", {
+    defaultValue: "my-search-index (FT index name in Valkey)",
+  }),
+  mongodb: i18n.t("vectorStores.vectorStoreForm.vectorStoreIdPlaceholderMongoDb", {
+    defaultValue: "my-vector-index (MongoDB Vector Search index name)",
+  }),
 };
 
-const VERTEX_SEARCH_API_WITH_ENGINE_PLACEHOLDER = i18n.t("vectorStores.vectorStoreForm.vectorStoreIdPlaceholderVertexSearchWithEngine", { defaultValue: "Any identifier you'll use to reference this in 中安云科 AI 安全网关" });
+const VERTEX_SEARCH_API_WITH_ENGINE_PLACEHOLDER = i18n.t(
+  "vectorStores.vectorStoreForm.vectorStoreIdPlaceholderVertexSearchWithEngine",
+  { defaultValue: "Any identifier you'll use to reference this in 中安云科 AI 安全网关" },
+);
 
-const DEFAULT_VECTOR_STORE_ID_PLACEHOLDER = i18n.t("vectorStores.vectorStoreForm.vectorStoreIdPlaceholderDefault", { defaultValue: "Enter vector store ID from your provider" });
+const DEFAULT_VECTOR_STORE_ID_PLACEHOLDER = i18n.t("vectorStores.vectorStoreForm.vectorStoreIdPlaceholderDefault", {
+  defaultValue: "Enter vector store ID from your provider",
+});
 
 const EMPTY_VALUES: VectorStoreFormValues = {
   custom_llm_provider: "bedrock",
@@ -167,7 +183,11 @@ const labelWithHint = (label: string, hint: string): React.ReactNode => (
   <>
     {label}
     <Tooltip>
-      <TooltipTrigger render={<CircleHelp aria-label="question-circle" className="size-3.5 shrink-0 cursor-help text-muted-foreground" />} />
+      <TooltipTrigger
+        render={
+          <CircleHelp aria-label="question-circle" className="size-3.5 shrink-0 cursor-help text-muted-foreground" />
+        }
+      />
       <TooltipContent>{hint}</TooltipContent>
     </Tooltip>
   </>
@@ -182,7 +202,11 @@ const PasswordInput = React.forwardRef<HTMLInputElement, React.ComponentPropsWit
         <InputGroupAddon align="inline-end">
           <InputGroupButton
             size="icon-xs"
-            aria-label={revealed ? i18n.t("vectorStores.vectorStoreForm.hidePassword", { defaultValue: "Hide Password" }) : i18n.t("vectorStores.vectorStoreForm.showPassword", { defaultValue: "Show Password" })}
+            aria-label={
+              revealed
+                ? i18n.t("vectorStores.vectorStoreForm.hidePassword", { defaultValue: "Hide Password" })
+                : i18n.t("vectorStores.vectorStoreForm.showPassword", { defaultValue: "Show Password" })
+            }
             onClick={() => setRevealed(!revealed)}
           >
             {revealed ? <EyeOff /> : <Eye />}
@@ -237,7 +261,11 @@ const VectorStoreForm: React.FC<VectorStoreFormProps> = ({
       try {
         metadata = metadataJson.trim() ? JSON.parse(metadataJson) : {};
       } catch (e) {
-        toast.fromError(i18n.t("vectorStoreManagement.vectorStoreForm.invalidMetadataJson", { defaultValue: "Invalid JSON in metadata field" }));
+        toast.fromError(
+          i18n.t("vectorStoreManagement.vectorStoreForm.invalidMetadataJson", {
+            defaultValue: "Invalid JSON in metadata field",
+          }),
+        );
         return;
       }
 
@@ -250,7 +278,11 @@ const VectorStoreForm: React.FC<VectorStoreFormProps> = ({
         litellm_credential_name: formValues.litellm_credential_name,
         litellm_params: buildVectorStoreLitellmParams(formValues.custom_llm_provider, formValues),
       });
-      toast.success(i18n.t("vectorStoreManagement.vectorStoreForm.createSuccess", { defaultValue: "Vector store created successfully" }));
+      toast.success(
+        i18n.t("vectorStoreManagement.vectorStoreForm.createSuccess", {
+          defaultValue: "Vector store created successfully",
+        }),
+      );
       form.reset(EMPTY_VALUES);
       setMetadataJson("{}");
       onSuccess();
@@ -276,7 +308,9 @@ const VectorStoreForm: React.FC<VectorStoreFormProps> = ({
     <Dialog open={isVisible} onOpenChange={(open) => !open && handleCancel()}>
       <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-[1000px]">
         <DialogHeader>
-          <DialogTitle>{i18n.t("vectorStoreManagement.vectorStoreForm.modalTitle", { defaultValue: "Add New Vector Store" })}</DialogTitle>
+          <DialogTitle>
+            {i18n.t("vectorStoreManagement.vectorStoreForm.modalTitle", { defaultValue: "Add New Vector Store" })}
+          </DialogTitle>
         </DialogHeader>
         <TooltipProvider>
           <form onSubmit={form.handleSubmit(handleCreate)}>
@@ -284,7 +318,12 @@ const VectorStoreForm: React.FC<VectorStoreFormProps> = ({
               <FormField
                 control={form.control}
                 name="custom_llm_provider"
-                label={labelWithHint(i18n.t("vectorStoreManagement.vectorStoreForm.providerLabel", { defaultValue: "Provider" }), i18n.t("vectorStoreManagement.vectorStoreForm.providerTooltip", { defaultValue: "Select the provider for this vector store" }))}
+                label={labelWithHint(
+                  i18n.t("vectorStoreManagement.vectorStoreForm.providerLabel", { defaultValue: "Provider" }),
+                  i18n.t("vectorStoreManagement.vectorStoreForm.providerTooltip", {
+                    defaultValue: "Select the provider for this vector store",
+                  }),
+                )}
               >
                 {({ id, value, onChange, "aria-invalid": ariaInvalid, "aria-describedby": ariaDescribedBy }) => (
                   <Select value={value} onValueChange={makeProviderChangeHandler(onChange)}>
@@ -325,17 +364,39 @@ const VectorStoreForm: React.FC<VectorStoreFormProps> = ({
               {selectedProvider === "pg_vector" && (
                 <Alert variant="info">
                   <Info />
-                  <AlertTitle>{i18n.t("vectorStoreManagement.vectorStoreForm.pgVectorAlertTitle", { defaultValue: "PG Vector Setup Required" })}</AlertTitle>
+                  <AlertTitle>
+                    {i18n.t("vectorStoreManagement.vectorStoreForm.pgVectorAlertTitle", {
+                      defaultValue: "PG Vector Setup Required",
+                    })}
+                  </AlertTitle>
                   <AlertDescription>
-                    <p>{i18n.t("vectorStoreManagement.vectorStoreForm.pgVectorAlertDescription", { defaultValue: "中安云科 AI 安全网关 provides a server to connect to PG Vector. To use this provider:" })}</p>
+                    <p>
+                      {i18n.t("vectorStoreManagement.vectorStoreForm.pgVectorAlertDescription", {
+                        defaultValue:
+                          "中安云科 AI 安全网关 provides a server to connect to PG Vector. To use this provider:",
+                      })}
+                    </p>
                     <ol style={{ marginLeft: "16px", marginTop: "8px", listStyleType: "decimal" }}>
                       <li>
-                        {i18n.t("vectorStoreManagement.vectorStoreForm.pgVectorStep1Deploy", { defaultValue: "Deploy the litellm-pgvector server from:" })}{" "}
-                        
+                        {i18n.t("vectorStoreManagement.vectorStoreForm.pgVectorStep1Deploy", {
+                          defaultValue: "Deploy the litellm-pgvector server from:",
+                        })}{" "}
                       </li>
-                      <li>{i18n.t("vectorStoreManagement.vectorStoreForm.pgVectorStep2", { defaultValue: "Configure your PostgreSQL database with pgvector extension" })}</li>
-                      <li>{i18n.t("vectorStoreManagement.vectorStoreForm.pgVectorStep3", { defaultValue: "Start the server and note the API base URL and API key" })}</li>
-                      <li>{i18n.t("vectorStoreManagement.vectorStoreForm.pgVectorStep4", { defaultValue: "Enter those details in the fields below" })}</li>
+                      <li>
+                        {i18n.t("vectorStoreManagement.vectorStoreForm.pgVectorStep2", {
+                          defaultValue: "Configure your PostgreSQL database with pgvector extension",
+                        })}
+                      </li>
+                      <li>
+                        {i18n.t("vectorStoreManagement.vectorStoreForm.pgVectorStep3", {
+                          defaultValue: "Start the server and note the API base URL and API key",
+                        })}
+                      </li>
+                      <li>
+                        {i18n.t("vectorStoreManagement.vectorStoreForm.pgVectorStep4", {
+                          defaultValue: "Enter those details in the fields below",
+                        })}
+                      </li>
                     </ol>
                   </AlertDescription>
                 </Alert>
@@ -344,7 +405,9 @@ const VectorStoreForm: React.FC<VectorStoreFormProps> = ({
               {selectedProvider === "valkey" && (
                 <Alert variant="info">
                   <Info />
-                  <AlertTitle>{i18n.t("vectorStores.vectorStoreForm.valkeyAlertTitle", { defaultValue: "Valkey Setup Required" })}</AlertTitle>
+                  <AlertTitle>
+                    {i18n.t("vectorStores.vectorStoreForm.valkeyAlertTitle", { defaultValue: "Valkey Setup Required" })}
+                  </AlertTitle>
                   <AlertDescription>
                     <p>
                       {i18n.t("vectorStoreManagement.vectorStoreForm.valkeyIntro", {
@@ -391,9 +454,17 @@ const VectorStoreForm: React.FC<VectorStoreFormProps> = ({
               {selectedProvider === "vertex_rag_engine" && (
                 <Alert variant="info">
                   <Info />
-                  <AlertTitle>{i18n.t("vectorStoreManagement.vectorStoreForm.vertexRagAlertTitle", { defaultValue: "Vertex AI RAG Engine Setup" })}</AlertTitle>
+                  <AlertTitle>
+                    {i18n.t("vectorStoreManagement.vectorStoreForm.vertexRagAlertTitle", {
+                      defaultValue: "Vertex AI RAG Engine Setup",
+                    })}
+                  </AlertTitle>
                   <AlertDescription>
-                    <p>{i18n.t("vectorStoreManagement.vectorStoreForm.vertexRagAlertDescription", { defaultValue: "To use Vertex AI RAG Engine:" })}</p>
+                    <p>
+                      {i18n.t("vectorStoreManagement.vectorStoreForm.vertexRagAlertDescription", {
+                        defaultValue: "To use Vertex AI RAG Engine:",
+                      })}
+                    </p>
                     <p style={{ marginTop: "4px", fontStyle: "italic" }}>
                       {i18n.t("vectorStoreManagement.vectorStoreForm.vertexRagRenameNote", {
                         defaultValue:
@@ -402,16 +473,26 @@ const VectorStoreForm: React.FC<VectorStoreFormProps> = ({
                     </p>
                     <ol style={{ marginLeft: "16px", marginTop: "8px", listStyleType: "decimal" }}>
                       <li>
-                        {i18n.t("vectorStoreManagement.vectorStoreForm.vertexRagCorpusStep", { defaultValue: "Set up your Vertex AI RAG Engine corpus following the guide:" })}{" "}
-                        
+                        {i18n.t("vectorStoreManagement.vectorStoreForm.vertexRagCorpusStep", {
+                          defaultValue: "Set up your Vertex AI RAG Engine corpus following the guide:",
+                        })}{" "}
                       </li>
-                      <li>{i18n.t("vectorStoreManagement.vectorStoreForm.vertexRagStep2", { defaultValue: "Create a corpus in your Google Cloud project" })}</li>
                       <li>
-                        {i18n.t("vectorStoreManagement.vectorStoreForm.vertexRagCorpusIdStep", {
-                          defaultValue: 'Note the corpus ID from the Vertex AI console (now labeled "RAG Engine" in Google Cloud)',
+                        {i18n.t("vectorStoreManagement.vectorStoreForm.vertexRagStep2", {
+                          defaultValue: "Create a corpus in your Google Cloud project",
                         })}
                       </li>
-                      <li>{i18n.t("vectorStoreManagement.vectorStoreForm.vertexRagStep4", { defaultValue: "Enter the corpus ID in the Vector Store ID field below" })}</li>
+                      <li>
+                        {i18n.t("vectorStoreManagement.vectorStoreForm.vertexRagCorpusIdStep", {
+                          defaultValue:
+                            'Note the corpus ID from the Vertex AI console (now labeled "RAG Engine" in Google Cloud)',
+                        })}
+                      </li>
+                      <li>
+                        {i18n.t("vectorStoreManagement.vectorStoreForm.vertexRagStep4", {
+                          defaultValue: "Enter the corpus ID in the Vector Store ID field below",
+                        })}
+                      </li>
                     </ol>
                   </AlertDescription>
                 </Alert>
@@ -420,9 +501,17 @@ const VectorStoreForm: React.FC<VectorStoreFormProps> = ({
               {selectedProvider === "vertex_ai/search_api" && (
                 <Alert variant="info">
                   <Info />
-                  <AlertTitle>{i18n.t("vectorStoreManagement.vectorStoreForm.vertexSearchAlertTitle", { defaultValue: "Vertex AI Search Setup" })}</AlertTitle>
+                  <AlertTitle>
+                    {i18n.t("vectorStoreManagement.vectorStoreForm.vertexSearchAlertTitle", {
+                      defaultValue: "Vertex AI Search Setup",
+                    })}
+                  </AlertTitle>
                   <AlertDescription>
-                    <p>{i18n.t("vectorStoreManagement.vectorStoreForm.vertexSearchAlertDescription", { defaultValue: "To use Vertex AI Search (Discovery Engine):" })}</p>
+                    <p>
+                      {i18n.t("vectorStoreManagement.vectorStoreForm.vertexSearchAlertDescription", {
+                        defaultValue: "To use Vertex AI Search (Discovery Engine):",
+                      })}
+                    </p>
                     <p style={{ marginTop: "4px", fontStyle: "italic" }}>
                       {i18n.t("vectorStoreManagement.vectorStoreForm.vertexSearchRenameNote", {
                         defaultValue:
@@ -435,9 +524,12 @@ const VectorStoreForm: React.FC<VectorStoreFormProps> = ({
                           defaultValue:
                             "Enable the Discovery Engine API on your Google Cloud project and create a data store following the guide:",
                         })}{" "}
-                        
                       </li>
-                      <li>{i18n.t("vectorStoreManagement.vectorStoreForm.vertexSearchStep2", { defaultValue: "Pick a supported location: global, us, or eu" })}</li>
+                      <li>
+                        {i18n.t("vectorStoreManagement.vectorStoreForm.vertexSearchStep2", {
+                          defaultValue: "Pick a supported location: global, us, or eu",
+                        })}
+                      </li>
                       <li>
                         {i18n.t("vectorStoreManagement.vectorStoreForm.vertexSearchDataStoreStep", {
                           defaultValue:
@@ -449,7 +541,9 @@ const VectorStoreForm: React.FC<VectorStoreFormProps> = ({
                           defaultValue:
                             "For website, healthcare, and connector-based sources (Drive, Gmail, Slack, Jira, etc.): create a search app on top of the data store, then copy the",
                         })}{" "}
-                        <strong>{i18n.t("vectorStoreManagement.vectorStoreForm.engineIdLabel", { defaultValue: "Engine ID" })}</strong>{" "}
+                        <strong>
+                          {i18n.t("vectorStoreManagement.vectorStoreForm.engineIdLabel", { defaultValue: "Engine ID" })}
+                        </strong>{" "}
                         {i18n.t("vectorStoreManagement.vectorStoreForm.vertexSearchEngineIdStepAfter", {
                           defaultValue:
                             "and enter it in the Engine ID field. The Vector Store ID is still required as the 中安云科 AI 安全网关-side name for this record, but it isn't used in the GCP URL when Engine ID is set.",
@@ -463,7 +557,14 @@ const VectorStoreForm: React.FC<VectorStoreFormProps> = ({
               <FormField
                 control={form.control}
                 name="vector_store_id"
-                label={labelWithHint(i18n.t("vectorStoreManagement.vectorStoreForm.vectorStoreIdLabel", { defaultValue: "Vector Store ID" }), i18n.t("vectorStoreManagement.vectorStoreForm.vectorStoreIdTooltip", { defaultValue: "Enter the vector store ID from your api provider" }))}
+                label={labelWithHint(
+                  i18n.t("vectorStoreManagement.vectorStoreForm.vectorStoreIdLabel", {
+                    defaultValue: "Vector Store ID",
+                  }),
+                  i18n.t("vectorStoreManagement.vectorStoreForm.vectorStoreIdTooltip", {
+                    defaultValue: "Enter the vector store ID from your api provider",
+                  }),
+                )}
               >
                 {({ ref, ...field }) => <Input {...field} ref={ref} placeholder={vectorStoreIdPlaceholder} />}
               </FormField>
@@ -478,14 +579,25 @@ const VectorStoreForm: React.FC<VectorStoreFormProps> = ({
                 control={form.control}
                 name="vector_store_name"
                 label={labelWithHint(
-                  i18n.t("vectorStoreManagement.vectorStoreInfo.vectorStoreNameLabel", { defaultValue: i18n.t("vectorStoreManagement.vectorStoreForm.vectorStoreNameLabel", { defaultValue: "Vector Store Name" }) }),
-                  i18n.t("vectorStoreManagement.vectorStoreForm.vectorStoreNameTooltip", { defaultValue: "Custom name you want to give to the vector store, this name will be rendered on the 中安云科 AI 安全网关 UI" }),
+                  i18n.t("vectorStoreManagement.vectorStoreInfo.vectorStoreNameLabel", {
+                    defaultValue: i18n.t("vectorStoreManagement.vectorStoreForm.vectorStoreNameLabel", {
+                      defaultValue: "Vector Store Name",
+                    }),
+                  }),
+                  i18n.t("vectorStoreManagement.vectorStoreForm.vectorStoreNameTooltip", {
+                    defaultValue:
+                      "Custom name you want to give to the vector store, this name will be rendered on the 中安云科 AI 安全网关 UI",
+                  }),
                 )}
               >
                 {({ ref, value, ...field }) => <Input {...field} ref={ref} value={value ?? ""} />}
               </FormField>
 
-              <FormField control={form.control} name="vector_store_description" label={i18n.t("common.description", { defaultValue: "Description" })}>
+              <FormField
+                control={form.control}
+                name="vector_store_description"
+                label={i18n.t("common.description", { defaultValue: "Description" })}
+              >
                 {({ ref, value, ...field }) => <Textarea {...field} ref={ref} value={value ?? ""} rows={4} />}
               </FormField>
 
@@ -494,14 +606,19 @@ const VectorStoreForm: React.FC<VectorStoreFormProps> = ({
                 name="litellm_credential_name"
                 label={labelWithHint(
                   i18n.t("modelInfoView.fieldExistingCredentials", { defaultValue: "Existing Credentials" }),
-                  i18n.t("vectorStoreManagement.vectorStoreForm.existingCredentialsTooltip", { defaultValue: "Optionally select API provider credentials for this vector store eg. Bedrock API KEY" }),
+                  i18n.t("vectorStoreManagement.vectorStoreForm.existingCredentialsTooltip", {
+                    defaultValue:
+                      "Optionally select API provider credentials for this vector store eg. Bedrock API KEY",
+                  }),
                 )}
               >
                 {({ id, value, onChange }) => (
                   <SearchSelect
                     inputId={id}
-                    placeholder={i18n.t("modelInfoView.placeholderCredentials", { defaultValue: "Select or search for existing credentials" })}
-                    options={credentialOptions(credentials)}
+                    placeholder={i18n.t("modelInfoView.placeholderCredentials", {
+                      defaultValue: "Select or search for existing credentials",
+                    })}
+                    options={credentialOptions(credentials, { includeNone: true })}
                     value={value ?? ""}
                     onValueChange={(selected) => onChange(selected === "" || selected === null ? undefined : selected)}
                   />
@@ -510,7 +627,12 @@ const VectorStoreForm: React.FC<VectorStoreFormProps> = ({
 
               <div role="group" className="flex w-full flex-col gap-3">
                 <span className="flex w-fit gap-2 text-sm leading-snug font-medium">
-                  {labelWithHint(i18n.t("createUserButton.metadataLabel", { defaultValue: "Metadata" }), i18n.t("vectorStoreManagement.vectorStoreForm.metadataTooltip", { defaultValue: "JSON metadata for the vector store (optional)" }))}
+                  {labelWithHint(
+                    i18n.t("createUserButton.metadataLabel", { defaultValue: "Metadata" }),
+                    i18n.t("vectorStoreManagement.vectorStoreForm.metadataTooltip", {
+                      defaultValue: "JSON metadata for the vector store (optional)",
+                    }),
+                  )}
                 </span>
                 <Textarea
                   rows={4}
@@ -579,11 +701,15 @@ const ProviderField: React.FC<ProviderFieldProps> = ({ field, control, modelInfo
               id={id}
               aria-invalid={ariaInvalid}
               aria-describedby={ariaDescribedBy}
-              placeholder={field.placeholderKey ? t(field.placeholderKey, { defaultValue: field.placeholder }) : field.placeholder}
+              placeholder={
+                field.placeholderKey ? t(field.placeholderKey, { defaultValue: field.placeholder }) : field.placeholder
+              }
               className="w-full"
             />
             <ComboboxContent>
-              <ComboboxEmpty>{t("vectorStores.vectorStoreForm.noMatchingOptions", { defaultValue: "No matching options" })}</ComboboxEmpty>
+              <ComboboxEmpty>
+                {t("vectorStores.vectorStoreForm.noMatchingOptions", { defaultValue: "No matching options" })}
+              </ComboboxEmpty>
               <ComboboxList>
                 {(option: { value: string; label: string }) => (
                   <ComboboxItem key={option.value} value={option}>
@@ -602,9 +728,24 @@ const ProviderField: React.FC<ProviderFieldProps> = ({ field, control, modelInfo
     <FormField control={control} name={field.name} label={label}>
       {({ ref, value, ...controlProps }) =>
         field.type === "password" ? (
-          <PasswordInput {...controlProps} ref={ref} value={value ?? ""} placeholder={field.placeholderKey ? t(field.placeholderKey, { defaultValue: field.placeholder }) : field.placeholder} />
+          <PasswordInput
+            {...controlProps}
+            ref={ref}
+            value={value ?? ""}
+            placeholder={
+              field.placeholderKey ? t(field.placeholderKey, { defaultValue: field.placeholder }) : field.placeholder
+            }
+          />
         ) : (
-          <Input {...controlProps} ref={ref} value={value ?? ""} type="text" placeholder={field.placeholderKey ? t(field.placeholderKey, { defaultValue: field.placeholder }) : field.placeholder} />
+          <Input
+            {...controlProps}
+            ref={ref}
+            value={value ?? ""}
+            type="text"
+            placeholder={
+              field.placeholderKey ? t(field.placeholderKey, { defaultValue: field.placeholder }) : field.placeholder
+            }
+          />
         )
       }
     </FormField>

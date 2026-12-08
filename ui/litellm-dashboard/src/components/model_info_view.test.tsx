@@ -1733,7 +1733,7 @@ describe("ModelInfoView", () => {
         throw new Error(`Could not find credential selector${triggerText ? ` with ${triggerText}` : ""}`);
       }
       await user.click(trigger);
-      await screen.findByRole("option", { name: "None" });
+      await screen.findByRole("combobox", { expanded: true });
     };
 
     const save = async (user: ReturnType<typeof userEvent.setup>) => {
@@ -1995,12 +1995,13 @@ describe("ModelInfoView", () => {
       expect(payload.litellm_params.litellm_credential_name).toBe("other-credential");
     });
 
-    it("sends explicit null when None is picked for a model with a stored credential", async () => {
+    it("sends explicit null when the stored credential is cleared", async () => {
       const user = userEvent.setup();
       await enterEditMode(user);
 
       await openCredentialSelect(user, "selected-credential");
-      await user.click(await screen.findByRole("option", { name: "None" }));
+      await user.keyboard("{Escape}");
+      await user.click(await screen.findByRole("button", { name: /clear/i }));
 
       const payload = await save(user);
 
@@ -2013,7 +2014,8 @@ describe("ModelInfoView", () => {
       await enterEditMode(user);
 
       await openCredentialSelect(user, "selected-credential");
-      await user.click(await screen.findByRole("option", { name: "None" }));
+      await user.keyboard("{Escape}");
+      await user.click(await screen.findByRole("button", { name: /clear/i }));
       await openCredentialSelect(user);
       await user.click(await screen.findByRole("option", { name: "selected-credential" }));
 
@@ -2022,7 +2024,7 @@ describe("ModelInfoView", () => {
       expect(payload.litellm_params).not.toHaveProperty("litellm_credential_name");
     });
 
-    it("omits the credential when None is picked for a model that never had one", async () => {
+    it("omits the credential when a picked credential is cleared again", async () => {
       const { litellm_credential_name: _storedCredential, ...litellmParamsWithoutCredential } =
         defaultModelData.litellm_params;
       const modelWithoutCredential = {
@@ -2035,7 +2037,9 @@ describe("ModelInfoView", () => {
       await enterEditMode(user);
 
       await openCredentialSelect(user);
-      await user.click(await screen.findByRole("option", { name: "None" }));
+      await user.click(await screen.findByRole("option", { name: "selected-credential" }));
+      await user.keyboard("{Escape}");
+      await user.click(await screen.findByRole("button", { name: /clear/i }));
 
       const payload = await save(user);
 
@@ -2048,7 +2052,8 @@ describe("ModelInfoView", () => {
       await enterEditMode(user);
 
       await openCredentialSelect(user, "selected-credential");
-      await user.click(await screen.findByRole("option", { name: "None" }));
+      await user.keyboard("{Escape}");
+      await user.click(await screen.findByRole("button", { name: /clear/i }));
       await user.click(screen.getByRole("button", { name: /cancel/i }));
       await user.click(await screen.findByRole("button", { name: /edit settings/i }));
 
@@ -2058,12 +2063,13 @@ describe("ModelInfoView", () => {
       expect(credentialTrigger).toHaveValue("selected-credential");
     });
 
-    it("shows Manual in read mode after saving None", async () => {
+    it("shows Manual in read mode after clearing and saving", async () => {
       const user = userEvent.setup();
       await enterEditMode(user);
 
       await openCredentialSelect(user, "selected-credential");
-      await user.click(await screen.findByRole("option", { name: "None" }));
+      await user.keyboard("{Escape}");
+      await user.click(await screen.findByRole("button", { name: /clear/i }));
       await save(user);
 
       expect(await screen.findByText("Manual")).toBeInTheDocument();
@@ -2084,7 +2090,8 @@ describe("ModelInfoView", () => {
       await enterEditMode(user);
 
       await openCredentialSelect(user, "selected-credential");
-      await user.click(await screen.findByRole("option", { name: "None" }));
+      await user.keyboard("{Escape}");
+      await user.click(await screen.findByRole("button", { name: /clear/i }));
       await user.click(screen.getByRole("button", { name: /save changes/i }));
 
       await waitFor(() => expect(mockToast.fromError).toHaveBeenCalled());

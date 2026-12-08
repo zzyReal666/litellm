@@ -611,9 +611,7 @@ describe("UserEditView", () => {
       }
       fireEvent.submit(form);
 
-      expect(
-        await screen.findByText("Enter a whole number from 0 to 1000000000, or leave empty for unlimited"),
-      ).toBeInTheDocument();
+      expect(await screen.findByText(/10000000000 for TPM/)).toBeInTheDocument();
       expect(onSubmit).not.toHaveBeenCalled();
     });
 
@@ -632,7 +630,7 @@ describe("UserEditView", () => {
       }
       fireEvent.submit(form);
 
-      expect(await screen.findByText("请输入 0 到 1000000000 之间的整数，留空表示不限制")).toBeInTheDocument();
+      expect(await screen.findByText("请输入 0 到 10000000000 之间的整数（TPM），留空表示不限制")).toBeInTheDocument();
       expect(onSubmit).not.toHaveBeenCalled();
     });
 
@@ -643,9 +641,7 @@ describe("UserEditView", () => {
         target: { value: "111111111111111111111111111111" },
       });
 
-      expect(
-        await screen.findByText("Enter a whole number from 0 to 1000000000, or leave empty for unlimited"),
-      ).toBeInTheDocument();
+      expect(await screen.findByText(/10000000000 for TPM/)).toBeInTheDocument();
     });
 
     it("caps the user alias input at the stored maximum length", async () => {
@@ -655,17 +651,91 @@ describe("UserEditView", () => {
       expect(aliasInput).toHaveAttribute("maxlength", "64");
     });
 
-    it("shows the rate-limit error as soon as an eleventh digit is entered", async () => {
+    it("shows the rate-limit error as soon as the typed value exceeds the TPM cap", async () => {
       const onSubmit = vi.fn();
       renderWithProviders(<UserEditView {...defaultProps} userData={userDataWithRateLimits()} onSubmit={onSubmit} />);
 
       const tpm = await screen.findByRole("spinbutton", { name: /tpm limit/i });
-      expect(tpm).toHaveAttribute("maxlength", "10");
+      expect(tpm).toHaveAttribute("maxlength", "11");
       fireEvent.change(tpm, { target: { value: "11111111111" } });
 
-      expect(
-        await screen.findByText("Enter a whole number from 0 to 1000000000, or leave empty for unlimited"),
-      ).toBeInTheDocument();
+      expect(await screen.findByText(/10000000000 for TPM/)).toBeInTheDocument();
+      expect(onSubmit).not.toHaveBeenCalled();
+    });
+
+    it("caps TPM at eleven digits and RPM at seven digits while typing", async () => {
+      renderWithProviders(<UserEditView {...defaultProps} userData={userDataWithRateLimits()} onSubmit={vi.fn()} />);
+
+      const tpm = await screen.findByRole("spinbutton", { name: /tpm limit/i });
+      const rpm = await screen.findByRole("spinbutton", { name: /rpm limit/i });
+      expect(rpm).toHaveAttribute("maxlength", "7");
+
+      fireEvent.change(tpm, { target: { value: "100000000001" } });
+      fireEvent.change(rpm, { target: { value: "10000001" } });
+
+      expect(tpm).toHaveValue(10000000000);
+      expect(rpm).toHaveValue(1000000);
+    });
+
+    it("accepts 10000000000 as the inclusive TPM upper bound", async () => {
+      const onSubmit = vi.fn();
+      renderWithProviders(<UserEditView {...defaultProps} userData={userDataWithRateLimits()} onSubmit={onSubmit} />);
+
+      fireEvent.change(await screen.findByRole("spinbutton", { name: /tpm limit/i }), {
+        target: { value: "10000000000" },
+      });
+      await userEvent.click(screen.getByRole("button", { name: /save changes/i }));
+
+      await waitFor(() => expect(onSubmit).toHaveBeenCalled());
+      expect(onSubmit.mock.calls[0][0].tpm_limit).toBe(10000000000);
+    });
+
+    it("rejects 10000000001 as one above the TPM upper bound", async () => {
+      const onSubmit = vi.fn();
+      renderWithProviders(<UserEditView {...defaultProps} userData={userDataWithRateLimits()} onSubmit={onSubmit} />);
+
+      fireEvent.change(await screen.findByRole("spinbutton", { name: /tpm limit/i }), {
+        target: { value: "10000000001" },
+      });
+      const submitButton = screen.getByRole("button", { name: /save changes/i }) as HTMLButtonElement;
+      const form = submitButton.form;
+      if (!form) {
+        throw new Error("User edit form was not rendered");
+      }
+      fireEvent.submit(form);
+
+      expect(await screen.findByText(/10000000000 for TPM/)).toBeInTheDocument();
+      expect(onSubmit).not.toHaveBeenCalled();
+    });
+
+    it("accepts 1000000 as the inclusive RPM upper bound", async () => {
+      const onSubmit = vi.fn();
+      renderWithProviders(<UserEditView {...defaultProps} userData={userDataWithRateLimits()} onSubmit={onSubmit} />);
+
+      fireEvent.change(await screen.findByRole("spinbutton", { name: /rpm limit/i }), {
+        target: { value: "1000000" },
+      });
+      await userEvent.click(screen.getByRole("button", { name: /save changes/i }));
+
+      await waitFor(() => expect(onSubmit).toHaveBeenCalled());
+      expect(onSubmit.mock.calls[0][0].rpm_limit).toBe(1000000);
+    });
+
+    it("rejects 1000001 as one above the RPM upper bound", async () => {
+      const onSubmit = vi.fn();
+      renderWithProviders(<UserEditView {...defaultProps} userData={userDataWithRateLimits()} onSubmit={onSubmit} />);
+
+      fireEvent.change(await screen.findByRole("spinbutton", { name: /rpm limit/i }), {
+        target: { value: "1000001" },
+      });
+      const submitButton = screen.getByRole("button", { name: /save changes/i }) as HTMLButtonElement;
+      const form = submitButton.form;
+      if (!form) {
+        throw new Error("User edit form was not rendered");
+      }
+      fireEvent.submit(form);
+
+      expect(await screen.findByText(/1000000 for RPM/)).toBeInTheDocument();
       expect(onSubmit).not.toHaveBeenCalled();
     });
 

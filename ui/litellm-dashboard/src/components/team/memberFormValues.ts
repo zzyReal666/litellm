@@ -1,3 +1,5 @@
+import type { LimitBounds } from "@/lib/forms/rateLimitField";
+
 export type MemberFieldValue = string | number | null | undefined | string[];
 
 export type MemberFormValues = Record<string, MemberFieldValue>;
@@ -13,6 +15,7 @@ export interface MemberAdditionalField {
   min?: number;
   placeholder?: string;
   validation?: "rateLimit" | "amount";
+  bounds?: LimitBounds;
 }
 
 export interface MemberFieldsConfig {

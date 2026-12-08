@@ -1,6 +1,15 @@
 "use client";
 import i18n from "@/lib/i18n";
-import { rateLimitValidator } from "@/lib/forms/rateLimitField";
+import {
+  amountValidator,
+  boundedLimitValidator,
+  MAX_AMOUNT_DECIMALS,
+  MAX_LIMIT_DIGITS,
+  RPM_BOUNDS,
+  RPM_LIMIT_DIGITS,
+  TPM_BOUNDS,
+  TPM_LIMIT_DIGITS,
+} from "@/lib/forms/rateLimitField";
 import { keyKeys } from "@/app/(dashboard)/hooks/keys/useKeys";
 import { useOrganizations } from "@/app/(dashboard)/hooks/organizations/useOrganizations";
 import { useProjects } from "@/app/(dashboard)/hooks/projects/useProjects";
@@ -55,9 +64,19 @@ import OrganizationDropdown from "../common_components/OrganizationDropdown";
 import ProjectDropdown from "../common_components/ProjectDropdown";
 import { CreateUserButton } from "../CreateUserButton";
 import { BudgetFallbacksEditor } from "../key_team_helpers/BudgetFallbacksEditor";
-import { BudgetWindowEntry, BudgetWindowsEditor } from "../key_team_helpers/BudgetWindowsEditor";
+import {
+  BudgetWindowEntry,
+  BudgetWindowsEditor,
+  budgetWindowAmountRangeMessage,
+  hasInvalidBudgetWindow,
+} from "../key_team_helpers/BudgetWindowsEditor";
 import { ModelMaxBudget, ModelMaxBudgetEditor } from "../key_team_helpers/ModelMaxBudgetEditor";
-import { TagRateLimitEditor, TagRateLimitEntry } from "../key_team_helpers/TagRateLimitEditor";
+import {
+  invalidTagRateLimitRow,
+  TagRateLimitEditor,
+  TagRateLimitEntry,
+  tagRpmLimitRangeMessage,
+} from "../key_team_helpers/TagRateLimitEditor";
 import {
   excludeProxyWideSentinel,
   getModelDisplayName,
@@ -128,13 +147,19 @@ const requiredRule = (required: boolean, message: string) => ({
   validate: (value: unknown) => (required && isBlank(value) ? message : true),
 });
 
-const ceilingRule = (ceiling: number | null | undefined, message: (limit: number) => string) => ({
+type LimitValidator = (value: unknown) => true | string;
+
+const ceilingRule = (
+  validateValue: LimitValidator,
+  ceiling: number | null | undefined,
+  message: (limit: number) => string,
+) => ({
   validate: (value: unknown) => {
-    const rateLimitError = rateLimitValidator(i18n)(value);
-    if (rateLimitError !== true) {
-      return rateLimitError;
+    const baseError = validateValue(value);
+    if (baseError !== true) {
+      return baseError;
     }
-    return value && ceiling !== null && ceiling !== undefined && (value as number) > ceiling ? message(ceiling) : true;
+    return value && ceiling !== null && ceiling !== undefined && Number(value) > ceiling ? message(ceiling) : true;
   },
 });
 
@@ -458,6 +483,14 @@ const CreateKey: React.FC<CreateKeyProps> = ({ team, teams, data, addKey, autoOp
   const isFormDisabled = isTeamSelectionRequired && !selectedCreateKeyTeam;
 
   const handleCreate = async (formValues: MountedFormValues) => {
+    if (hasInvalidBudgetWindow(budgetLimits)) {
+      toast.fromError(budgetWindowAmountRangeMessage(t));
+      return;
+    }
+    if (invalidTagRateLimitRow(tagRateLimits) !== undefined) {
+      toast.fromError(tagRpmLimitRangeMessage(t));
+      return;
+    }
     try {
       const input: KeyCreateInput = {
         formValues,
@@ -1155,7 +1188,7 @@ const CreateKey: React.FC<CreateKeyProps> = ({ team, teams, data, addKey, autoOp
                               ? team?.max_budget
                               : t("organisms.createKeyButton.unlimitedValue", { defaultValue: "unlimited" }),
                         })}
-                        rules={ceilingRule(team?.max_budget, (limit) =>
+                        rules={ceilingRule(amountValidator(i18n), team?.max_budget, (limit) =>
                           t("organisms.createKeyButton.maxBudgetValidatorError", {
                             defaultValue: "Budget cannot exceed team max budget: ${{value}}",
                             value: formatNumberWithCommas(limit, 4),
@@ -1169,6 +1202,8 @@ const CreateKey: React.FC<CreateKeyProps> = ({ team, teams, data, addKey, autoOp
                             step={0.01}
                             precision={2}
                             width={200}
+                            maxLength={MAX_LIMIT_DIGITS}
+                            maxDecimals={MAX_AMOUNT_DECIMALS}
                             placeholder={t("organisms.createKeyButton.numericalPlaceholder", {
                               defaultValue: "Enter a number",
                             })}
@@ -1298,7 +1333,7 @@ const CreateKey: React.FC<CreateKeyProps> = ({ team, teams, data, addKey, autoOp
                               ? team?.tpm_limit
                               : t("organisms.createKeyButton.unlimitedValue", { defaultValue: "unlimited" }),
                         })}
-                        rules={ceilingRule(team?.tpm_limit, (limit) =>
+                        rules={ceilingRule(boundedLimitValidator(i18n, TPM_BOUNDS), team?.tpm_limit, (limit) =>
                           t("organisms.createKeyButton.tpmValidatorError", {
                             defaultValue: "TPM limit cannot exceed team TPM limit: {{value}}",
                             value: limit,
@@ -1311,6 +1346,8 @@ const CreateKey: React.FC<CreateKeyProps> = ({ team, teams, data, addKey, autoOp
                             value={control.value as number | string | undefined}
                             step={1}
                             width={400}
+                            min={0}
+                            maxLength={TPM_LIMIT_DIGITS}
                             placeholder={t("organisms.createKeyButton.numericalPlaceholder", {
                               defaultValue: "Enter a number",
                             })}
@@ -1357,7 +1394,7 @@ const CreateKey: React.FC<CreateKeyProps> = ({ team, teams, data, addKey, autoOp
                               ? team?.rpm_limit
                               : t("organisms.createKeyButton.unlimitedValue", { defaultValue: "unlimited" }),
                         })}
-                        rules={ceilingRule(team?.rpm_limit, (limit) =>
+                        rules={ceilingRule(boundedLimitValidator(i18n, RPM_BOUNDS), team?.rpm_limit, (limit) =>
                           t("organisms.createKeyButton.rpmValidatorError", {
                             defaultValue: "RPM limit cannot exceed team RPM limit: {{value}}",
                             value: limit,
@@ -1370,6 +1407,8 @@ const CreateKey: React.FC<CreateKeyProps> = ({ team, teams, data, addKey, autoOp
                             value={control.value as number | string | undefined}
                             step={1}
                             width={400}
+                            min={0}
+                            maxLength={RPM_LIMIT_DIGITS}
                             placeholder={t("organisms.createKeyButton.numericalPlaceholder", {
                               defaultValue: "Enter a number",
                             })}

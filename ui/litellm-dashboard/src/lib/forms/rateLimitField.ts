@@ -6,6 +6,51 @@ export const MAX_LIMIT_DIGITS: number = 10;
 export const MAX_AMOUNT_DECIMALS: number = 6;
 export const MAX_ALIAS_LENGTH: number = 64;
 
+export const MAX_TPM_LIMIT = 10_000_000_000;
+export const MAX_RPM_LIMIT = 1_000_000;
+export const MAX_PARALLEL_REQUESTS = 100_000;
+export const MAX_RETRIES = 100;
+
+export const TPM_LIMIT_DIGITS = 11;
+export const RPM_LIMIT_DIGITS = 7;
+export const PARALLEL_REQUESTS_DIGITS = 6;
+export const RETRIES_DIGITS = 3;
+
+export interface LimitBounds {
+  readonly max: number;
+  readonly maxDigits: number;
+  readonly messageKey: string;
+  readonly defaultMessage: string;
+}
+
+export const TPM_BOUNDS: LimitBounds = {
+  max: MAX_TPM_LIMIT,
+  maxDigits: TPM_LIMIT_DIGITS,
+  messageKey: "validation.tpmRange",
+  defaultMessage: "Enter a whole number from 0 to {{max}}, or leave empty for unlimited",
+};
+
+export const RPM_BOUNDS: LimitBounds = {
+  max: MAX_RPM_LIMIT,
+  maxDigits: RPM_LIMIT_DIGITS,
+  messageKey: "validation.rpmRange",
+  defaultMessage: "Enter a whole number from 0 to {{max}}, or leave empty for unlimited",
+};
+
+export const PARALLEL_REQUESTS_BOUNDS: LimitBounds = {
+  max: MAX_PARALLEL_REQUESTS,
+  maxDigits: PARALLEL_REQUESTS_DIGITS,
+  messageKey: "validation.parallelRequestsRange",
+  defaultMessage: "Enter a whole number from 0 to {{max}} for max parallel requests, or leave empty for unlimited",
+};
+
+export const RETRIES_BOUNDS: LimitBounds = {
+  max: MAX_RETRIES,
+  maxDigits: RETRIES_DIGITS,
+  messageKey: "validation.retriesRange",
+  defaultMessage: "Enter a whole number from 0 to {{max}} retries, or leave empty for the default",
+};
+
 type TranslateOptions = { readonly defaultValue?: string; readonly max?: number };
 type Translate = (key: string, options?: TranslateOptions) => string;
 type TranslateSource = Translate | { readonly t: Translate };
@@ -68,6 +113,40 @@ export const isValidRateLimitValue = (value: unknown): boolean => {
   const numeric = Number(text);
   return Number.isFinite(numeric) && Number.isInteger(numeric) && numeric >= 0 && numeric <= MAX_RATE_LIMIT;
 };
+
+const boundedLimitMessage = (source: TranslateSource, bounds: LimitBounds): string =>
+  toTranslate(source)(bounds.messageKey, {
+    defaultValue: bounds.defaultMessage,
+    max: bounds.max,
+  });
+
+export const isValidBoundedLimitValue = (value: unknown, bounds: LimitBounds): boolean => {
+  if (isBlank(value)) {
+    return true;
+  }
+  const text = String(value).trim();
+  if (integerDigitsOf(text) > bounds.maxDigits || decimalDigitsOf(text) > 0) {
+    return false;
+  }
+  const numeric = Number(text);
+  return Number.isFinite(numeric) && Number.isInteger(numeric) && numeric >= 0 && numeric <= bounds.max;
+};
+
+export const clampBoundedLimitText = (value: string, bounds: LimitBounds): string =>
+  INTEGER_ONLY.test(value) ? value.slice(0, bounds.maxDigits) : value;
+
+export const boundedLimitInputField = (source: TranslateSource, bounds: LimitBounds) => {
+  const message = boundedLimitMessage(source, bounds);
+  return z
+    .union([z.string(), z.number()])
+    .nullish()
+    .refine((value) => isValidBoundedLimitValue(value, bounds), { message });
+};
+
+export const boundedLimitValidator =
+  (source: TranslateSource, bounds: LimitBounds) =>
+  (value: unknown): true | string =>
+    isValidBoundedLimitValue(value, bounds) ? true : boundedLimitMessage(source, bounds);
 
 export const isValidAmountValue = (value: unknown): boolean => {
   if (isBlank(value)) {

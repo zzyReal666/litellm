@@ -52,10 +52,14 @@ function ComboboxInput({
   disabled = false,
   showTrigger = true,
   showClear = false,
+  clearAriaLabel,
+  onClear,
   ...props
 }: ComboboxPrimitive.Input.Props & {
   showTrigger?: boolean;
   showClear?: boolean;
+  clearAriaLabel?: string;
+  onClear?: () => void;
 }) {
   return (
     <InputGroup className={cn("w-auto", className)}>
@@ -71,7 +75,23 @@ function ComboboxInput({
             disabled={disabled}
           />
         )}
-        {showClear && <ComboboxClear disabled={disabled} />}
+        {showClear &&
+          (onClear ? (
+            <InputGroupButton
+              variant="ghost"
+              size="icon-xs"
+              aria-label={clearAriaLabel}
+              disabled={disabled}
+              onClick={(event) => {
+                event.preventDefault();
+                onClear();
+              }}
+            >
+              <XIcon className="pointer-events-none" />
+            </InputGroupButton>
+          ) : (
+            <ComboboxClear disabled={disabled} aria-label={clearAriaLabel} />
+          ))}
       </InputGroupAddon>
       {children}
     </InputGroup>
@@ -228,7 +248,7 @@ function ComboboxChip({
       {showRemove && (
         <ComboboxPrimitive.ChipRemove
           render={<Button variant="ghost" size="icon-xs" />}
-          className="-ml-1 opacity-50 hover:opacity-100"
+          className="-ml-1 opacity-100"
           data-slot="combobox-chip-remove"
         >
           <XIcon className="pointer-events-none" />

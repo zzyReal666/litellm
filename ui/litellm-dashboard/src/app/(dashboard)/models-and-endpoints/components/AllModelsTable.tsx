@@ -82,9 +82,13 @@ function EmptyState() {
       <div className="mb-1 flex size-11 items-center justify-center rounded-xl bg-muted">
         <Search className="size-5 text-muted-foreground" />
       </div>
-      <div className="text-base font-semibold text-foreground">{t("modelDashboard.allModelsTable.noModels", { defaultValue: "No models found" })}</div>
+      <div className="text-base font-semibold text-foreground">
+        {t("modelDashboard.allModelsTable.noModels", { defaultValue: "No models found" })}
+      </div>
       <div className="max-w-80 text-sm text-muted-foreground">
-        {t("pages.allModelsTab.emptyStateDescription", { defaultValue: "No models match your search or filters. Try resetting them." })}
+        {t("pages.allModelsTab.emptyStateDescription", {
+          defaultValue: "No models match your search or filters. Try resetting them.",
+        })}
       </div>
     </div>
   );
@@ -156,6 +160,7 @@ export function AllModelsTable({
       onTogglePauseClick,
       pausingModelId,
       credentialLabels,
+      teamLabels: new Map(teamOptions.map((option) => [option.value, option.label])),
     };
     return getModelsTableColumns(columnDeps);
   }, [
@@ -168,12 +173,16 @@ export function AllModelsTable({
     onTogglePauseClick,
     pausingModelId,
     credentialLabels,
+    teamOptions,
   ]);
 
   const modelGroupOptions = useMemo(
     () => [
       { label: allProxyModelsLabel, value: ALL_MODEL_GROUPS_VALUE },
-      { label: i18n.t("pages.allModelsTab.wildcardModels", { defaultValue: "Wildcard Models (*)" }), value: WILDCARD_MODEL_GROUP_VALUE },
+      {
+        label: i18n.t("pages.allModelsTab.wildcardModels", { defaultValue: "Wildcard Models (*)" }),
+        value: WILDCARD_MODEL_GROUP_VALUE,
+      },
       ...availableModelGroups.map((group) => ({ label: group, value: group })),
     ],
     [availableModelGroups, allProxyModelsLabel],
@@ -181,7 +190,10 @@ export function AllModelsTable({
 
   const accessGroupOptions = useMemo(
     () => [
-      { label: i18n.t("pages.allModelsTab.allModelAccessGroups", { defaultValue: "All Model Access Groups" }), value: ALL_MODEL_GROUPS_VALUE },
+      {
+        label: i18n.t("pages.allModelsTab.allModelAccessGroups", { defaultValue: "All Model Access Groups" }),
+        value: ALL_MODEL_GROUPS_VALUE,
+      },
       ...availableModelAccessGroups.map((accessGroup) => ({ label: accessGroup, value: accessGroup })),
     ],
     [availableModelAccessGroups],
@@ -228,7 +240,9 @@ export function AllModelsTable({
             table={table}
             searchValue={searchValue}
             onSearchChange={onSearchChange}
-            searchPlaceholder={i18n.t("pages.allModelsTab.searchPlaceholderEllipsis", { defaultValue: "Search model names…" })}
+            searchPlaceholder={i18n.t("pages.allModelsTab.searchPlaceholderEllipsis", {
+              defaultValue: "Search model names…",
+            })}
             onOpenFilters={() => setFiltersOpen(true)}
             onRefresh={onRefresh}
             isRefreshing={isRefreshing}
@@ -248,7 +262,9 @@ export function AllModelsTable({
                     selectedTeamValue === PERSONAL_TEAM_VALUE ? "bg-info" : "bg-success",
                   )}
                 />
-                <span className="text-muted-foreground">{i18n.t("pages.allModelsTab.teamLabel", { defaultValue: "Team" })}</span>
+                <span className="text-muted-foreground">
+                  {i18n.t("pages.allModelsTab.teamLabel", { defaultValue: "Team" })}
+                </span>
                 <span className="truncate font-semibold">{selectedTeamLabel}</span>
               </SelectTrigger>
               <SelectContent>
@@ -268,7 +284,12 @@ export function AllModelsTable({
             </Select>
 
             <Select value={viewMode} onValueChange={(value) => onViewModeChange(value as ModelViewMode)}>
-              <SelectTrigger size="sm" aria-label={i18n.t("common.view", { defaultValue: "View" })} data-testid="models-view-select" className="gap-2">
+              <SelectTrigger
+                size="sm"
+                aria-label={i18n.t("common.view", { defaultValue: "View" })}
+                data-testid="models-view-select"
+                className="gap-2"
+              >
                 <span className="text-muted-foreground">{i18n.t("common.view", { defaultValue: "View" })}</span>
                 <span className="truncate">{viewModeLabels[viewMode]}</span>
               </SelectTrigger>
@@ -298,32 +319,44 @@ export function AllModelsTable({
             open={filtersOpen}
             onOpenChange={setFiltersOpen}
             title={i18n.t("pages.allModelsTab.filters", { defaultValue: "Filters" })}
-            description={i18n.t("pages.modelsAndEndpoints.filtersDrawerDescription", { defaultValue: "Narrow down models + endpoints" })}
+            description={i18n.t("pages.modelsAndEndpoints.filtersDrawerDescription", {
+              defaultValue: "Narrow down models + endpoints",
+            })}
             resetLabel={i18n.t("pages.allModelsTab.resetFilters", { defaultValue: "Reset Filters" })}
             onReset={onResetFilters}
           >
             {({ get, set }) => (
               <>
-                <DataTableFilterField label={i18n.t("molecules.modelsColumns.publicModelName", { defaultValue: "Public Model Name" })}>
+                <DataTableFilterField
+                  label={i18n.t("molecules.modelsColumns.publicModelName", { defaultValue: "Public Model Name" })}
+                >
                   <SearchSelect
                     options={modelGroupOptions}
                     value={(get(MODEL_NAME_COLUMN_ID) as string) ?? ALL_MODEL_GROUPS_VALUE}
                     onValueChange={(value) =>
                       set(MODEL_NAME_COLUMN_ID, value === ALL_MODEL_GROUPS_VALUE ? undefined : value ?? undefined)
                     }
-                    placeholder={i18n.t("pages.allModelsTab.filterByPublicModelName", { defaultValue: "Filter by Public Model Name" })}
+                    placeholder={i18n.t("pages.allModelsTab.filterByPublicModelName", {
+                      defaultValue: "Filter by Public Model Name",
+                    })}
                     emptyText={i18n.t("modelDashboard.allModelsTable.noModels", { defaultValue: "No models found" })}
                   />
                 </DataTableFilterField>
-                <DataTableFilterField label={i18n.t("molecules.modelsColumns.modelAccessGroup", { defaultValue: "Model Access Group" })}>
+                <DataTableFilterField
+                  label={i18n.t("molecules.modelsColumns.modelAccessGroup", { defaultValue: "Model Access Group" })}
+                >
                   <SearchSelect
                     options={accessGroupOptions}
                     value={(get(ACCESS_GROUPS_COLUMN_ID) as string) ?? ALL_MODEL_GROUPS_VALUE}
                     onValueChange={(value) =>
                       set(ACCESS_GROUPS_COLUMN_ID, value === ALL_MODEL_GROUPS_VALUE ? undefined : value ?? undefined)
                     }
-                    placeholder={i18n.t("pages.allModelsTab.filterByModelAccessGroup", { defaultValue: "Filter by Model Access Group" })}
-                    emptyText={i18n.t("pages.allModelsTab.noModelAccessGroups", { defaultValue: "No model access groups found" })}
+                    placeholder={i18n.t("pages.allModelsTab.filterByModelAccessGroup", {
+                      defaultValue: "Filter by Model Access Group",
+                    })}
+                    emptyText={i18n.t("pages.allModelsTab.noModelAccessGroups", {
+                      defaultValue: "No model access groups found",
+                    })}
                   />
                 </DataTableFilterField>
               </>

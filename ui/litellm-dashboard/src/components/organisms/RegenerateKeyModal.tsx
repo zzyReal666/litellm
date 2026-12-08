@@ -18,6 +18,15 @@ import { calculateExpiryPreviewFromDuration, formatExpiresUtc, isKeyExpired } fr
 import i18n from "@/lib/i18n";
 import { copyToClipboard } from "@/utils/dataUtils";
 import { buildRegenerateKeyPayload, type RegenerateKeyFormValues } from "./regenerateKeyPayload";
+import NumericalInput from "../shared/numerical_input";
+import {
+  boundedLimitInputField,
+  clampBoundedLimitText,
+  RPM_BOUNDS,
+  RPM_LIMIT_DIGITS,
+  TPM_BOUNDS,
+  TPM_LIMIT_DIGITS,
+} from "@/lib/forms/rateLimitField";
 
 const DURATION_PATTERN = /^(\d+(s|m|h|d|w|mo))?$/;
 const DURATION_MESSAGE = i18n.t("organisms.regenerateKeyModal.durationRuleMessage", {
@@ -40,8 +49,8 @@ const buildSchema = (keyIsExpired: boolean): z.ZodType<RegenerateKeyFormValues, 
   const shape = {
     key_alias: z.string().nullish(),
     max_budget: z.number().nullish(),
-    tpm_limit: z.number().nullish(),
-    rpm_limit: z.number().nullish(),
+    tpm_limit: boundedLimitInputField(i18n, TPM_BOUNDS),
+    rpm_limit: boundedLimitInputField(i18n, RPM_BOUNDS),
     duration: keyIsExpired
       ? z.string().min(1, EXPIRED_DURATION_MESSAGE).regex(DURATION_PATTERN, DURATION_MESSAGE)
       : z.string().regex(DURATION_PATTERN, DURATION_MESSAGE),
@@ -244,12 +253,19 @@ export function RegenerateKeyModal({ selectedToken, visible, onClose, onKeyUpdat
                     label={i18n.t("organisms.regenerateKeyModal.tpmLimit", { defaultValue: "TPM Limit" })}
                   >
                     {({ ref, value, onChange, ...field }) => (
-                      <Input
+                      <NumericalInput
                         {...field}
                         ref={ref}
-                        type="number"
                         value={value ?? ""}
-                        onChange={(event) => onChange(event.target.value === "" ? null : event.target.valueAsNumber)}
+                        min={0}
+                        maxLength={TPM_LIMIT_DIGITS}
+                        onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
+                          const text = clampBoundedLimitText(event.target.value, TPM_BOUNDS);
+                          if (text !== event.target.value) {
+                            event.target.value = text;
+                          }
+                          onChange(text === "" ? null : text);
+                        }}
                       />
                     )}
                   </FormField>
@@ -260,12 +276,19 @@ export function RegenerateKeyModal({ selectedToken, visible, onClose, onKeyUpdat
                     label={i18n.t("organisms.regenerateKeyModal.rpmLimit", { defaultValue: "RPM Limit" })}
                   >
                     {({ ref, value, onChange, ...field }) => (
-                      <Input
+                      <NumericalInput
                         {...field}
                         ref={ref}
-                        type="number"
                         value={value ?? ""}
-                        onChange={(event) => onChange(event.target.value === "" ? null : event.target.valueAsNumber)}
+                        min={0}
+                        maxLength={RPM_LIMIT_DIGITS}
+                        onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
+                          const text = clampBoundedLimitText(event.target.value, RPM_BOUNDS);
+                          if (text !== event.target.value) {
+                            event.target.value = text;
+                          }
+                          onChange(text === "" ? null : text);
+                        }}
                       />
                     )}
                   </FormField>

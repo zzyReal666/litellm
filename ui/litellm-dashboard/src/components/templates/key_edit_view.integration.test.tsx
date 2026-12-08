@@ -2676,9 +2676,147 @@ describe("KeyEditView", () => {
       const alias = await screen.findByLabelText("Key Alias");
       fireEvent.change(alias, { target: { value: "x".repeat(300) } });
       fireEvent.click(screen.getByText("Save Changes"));
+      expect(await screen.findByText("Key alias must be 255 characters or fewer")).toBeInTheDocument();
+      expect(onSubmit).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ["TPM Limit", "10000000001", "Enter a whole number from 0 to 10000000000 for TPM, or leave empty for unlimited"],
+      ["RPM Limit", "1000001", "Enter a whole number from 0 to 1000000 for RPM, or leave empty for unlimited"],
+      [
+        "Max Parallel Requests",
+        "100001",
+        "Enter a whole number from 0 to 100000 for max parallel requests, or leave empty for unlimited",
+      ],
+    ])("blocks submit when %s is above its hard maximum", async (label, value, message) => {
+      const onSubmit = vi.fn().mockResolvedValue(undefined);
+      renderEditor(onSubmit);
+      const input = await screen.findByLabelText(label);
+      fireEvent.change(input, { target: { value } });
+      fireEvent.click(screen.getByText("Save Changes"));
+
+      expect(await screen.findByText(message)).toBeInTheDocument();
+      expect(onSubmit).not.toHaveBeenCalled();
+      expect(input).toHaveAttribute("aria-invalid", "true");
+    });
+
+    it.each([
+      ["TPM Limit", "tpm_limit", "10000000000"],
+      ["RPM Limit", "rpm_limit", "1000000"],
+      ["Max Parallel Requests", "max_parallel_requests", "100000"],
+    ])("submits %s exactly at its hard maximum", async (label, field, value) => {
+      const onSubmit = vi.fn().mockResolvedValue(undefined);
+      renderEditor(onSubmit);
+      const input = await screen.findByLabelText(label);
+      fireEvent.change(input, { target: { value } });
+      fireEvent.click(screen.getByText("Save Changes"));
+
+      await waitFor(() => {
+        expect(onSubmit).toHaveBeenCalledTimes(1);
+      });
+      expect(onSubmit.mock.calls[0][0]).toMatchObject({ [field]: value });
+    });
+
+    it("caps typed rate limit digits at the field widths", async () => {
+      renderEditor(vi.fn());
+      const tpm = await screen.findByLabelText("TPM Limit");
+      fireEvent.change(tpm, { target: { value: "999999999999" } });
+      expect(tpm).toHaveValue(99999999999);
+
+      const rpm = screen.getByLabelText("RPM Limit");
+      fireEvent.change(rpm, { target: { value: "99999999" } });
+      expect(rpm).toHaveValue(9999999);
+
+      const parallel = screen.getByLabelText("Max Parallel Requests");
+      fireEvent.change(parallel, { target: { value: "9999999" } });
+      expect(parallel).toHaveValue(999999);
+    });
+
+    it("caps typed budget digits at the field widths", async () => {
+      renderEditor(vi.fn());
+      const budget = await screen.findByLabelText(/Max Budget/);
+      fireEvent.change(budget, { target: { value: "12345678901.1234567" } });
+      expect(budget).toHaveValue(1234567890.123456);
+    });
+
+    it("blocks submit when a per-model TPM value is above the TPM maximum", async () => {
+      const onSubmit = vi.fn().mockResolvedValue(undefined);
+      renderEditor(onSubmit);
+      const modelTpm = await screen.findByLabelText("Model TPM Limit");
+      fireEvent.change(modelTpm, { target: { value: '{"gpt-4": 10000000001}' } });
+      fireEvent.click(screen.getByText("Save Changes"));
+
       expect(
-        await screen.findByText("Key alias must be 255 characters or fewer"),
+        await screen.findByText("Enter a whole number from 0 to 10000000000 for TPM, or leave empty for unlimited"),
       ).toBeInTheDocument();
+      expect(onSubmit).not.toHaveBeenCalled();
+    });
+
+    it("submits per-model limits at their maximum", async () => {
+      const onSubmit = vi.fn().mockResolvedValue(undefined);
+      renderEditor(onSubmit);
+      const modelTpm = await screen.findByLabelText("Model TPM Limit");
+      fireEvent.change(modelTpm, { target: { value: '{"gpt-4": 10000000000}' } });
+      fireEvent.click(screen.getByText("Save Changes"));
+
+      await waitFor(() => {
+        expect(onSubmit).toHaveBeenCalledTimes(1);
+      });
+      expect(onSubmit.mock.calls[0][0]).toMatchObject({ model_tpm_limit: '{"gpt-4": 10000000000}' });
+    });
+
+    it("blocks submit when a stored budget window cap exceeds the amount maximum", async () => {
+      const onSubmit = vi.fn().mockResolvedValue(undefined);
+      renderWithProviders(
+        <KeyEditView
+          keyData={
+            {
+              ...MOCK_KEY_DATA,
+              budget_limits: [{ budget_duration: "30d", max_budget: 100 }],
+            } as KeyResponse
+          }
+          onCancel={() => {}}
+          onSubmit={onSubmit}
+          accessToken={"test-token"}
+          userID={"test-user"}
+          userRole={"proxy_admin"}
+          premiumUser={true}
+        />,
+      );
+
+      const amount = await screen.findByPlaceholderText("Max spend (¥)");
+      fireEvent.change(amount, { target: { value: "1000000001" } });
+      fireEvent.click(screen.getByText("Save Changes"));
+
+      expect(await screen.findByRole("alert")).toBeInTheDocument();
+      expect(onSubmit).not.toHaveBeenCalled();
+    });
+
+    it("blocks submit when a stored per-tag RPM exceeds the maximum", async () => {
+      const onSubmit = vi.fn().mockResolvedValue(undefined);
+      renderWithProviders(
+        <KeyEditView
+          keyData={
+            {
+              ...MOCK_KEY_DATA,
+              metadata: { ...MOCK_KEY_DATA.metadata, tag_rpm_limit: { "test-tag": 1000001 } },
+            } as KeyResponse
+          }
+          onCancel={() => {}}
+          onSubmit={onSubmit}
+          accessToken={"test-token"}
+          userID={"test-user"}
+          userRole={"proxy_admin"}
+          premiumUser={true}
+        />,
+      );
+
+      expect(await screen.findByRole("alert")).toBeInTheDocument();
+      fireEvent.click(screen.getByText("Save Changes"));
+
+      await waitFor(() => {
+        expect(screen.getByRole("alert")).toBeInTheDocument();
+      });
       expect(onSubmit).not.toHaveBeenCalled();
     });
   });

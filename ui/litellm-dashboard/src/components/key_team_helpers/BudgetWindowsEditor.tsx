@@ -2,13 +2,28 @@ import { Button } from "@/components/ui/button";
 import i18n from "@/lib/i18n";
 import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from "@/components/ui/input-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import React from "react";
+import { clampAmountText, isValidAmountValue, MAX_AMOUNT } from "@/lib/forms/rateLimitField";
+import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 export interface BudgetWindowEntry {
   budget_duration: string;
   max_budget: number | null;
 }
+
+export const isBudgetWindowAmountInvalid = (window: BudgetWindowEntry): boolean =>
+  window.max_budget !== null && !isValidAmountValue(window.max_budget);
+
+export const hasInvalidBudgetWindow = (windows: readonly BudgetWindowEntry[]): boolean =>
+  windows.some(isBudgetWindowAmountInvalid);
+
+type Translate = (key: string, options: { readonly defaultValue: string; readonly max: number }) => string;
+
+export const budgetWindowAmountRangeMessage = (translate: Translate): string =>
+  translate("validation.amountRange", {
+    defaultValue: "Enter an amount from 0 to 1000000000 with at most six decimals, or leave empty for unlimited",
+    max: MAX_AMOUNT,
+  });
 
 export const BUDGET_WINDOW_OPTIONS = [
   {
@@ -48,17 +63,37 @@ interface BudgetWindowsEditorProps {
 
 export function BudgetWindowsEditor({ value, onChange }: BudgetWindowsEditorProps) {
   const { t } = useTranslation();
+  const [invalidRows, setInvalidRows] = useState<ReadonlySet<number>>(() => new Set());
+
   const addWindow = () => {
+    setInvalidRows(new Set());
     onChange([...value, { budget_duration: "24h", max_budget: null }]);
   };
 
   const removeWindow = (idx: number) => {
+    setInvalidRows(new Set());
     onChange(value.filter((_, i) => i !== idx));
   };
 
   const updateWindow = (idx: number, field: keyof BudgetWindowEntry, fieldValue: string | number | null) => {
     const updated = value.map((w, i) => (i === idx ? { ...w, [field]: fieldValue } : w));
     onChange(updated);
+  };
+
+  const updateWindowAmount = (idx: number, rawText: string) => {
+    const text = clampAmountText(rawText);
+    const valid = text === "" || isValidAmountValue(text);
+    setInvalidRows((current) => {
+      const next = new Set(current);
+      if (valid) {
+        next.delete(idx);
+      } else {
+        next.add(idx);
+      }
+      return next;
+    });
+    updateWindow(idx, "max_budget", text === "" ? null : Number(text));
+    return text;
   };
 
   return (
@@ -98,8 +133,10 @@ export function BudgetWindowsEditor({ value, onChange }: BudgetWindowsEditorProp
                   min={0}
                   value={window.max_budget ?? ""}
                   onChange={(event) => {
-                    const typed = event.target.valueAsNumber;
-                    updateWindow(idx, "max_budget", Number.isNaN(typed) ? null : typed);
+                    const text = updateWindowAmount(idx, event.target.value);
+                    if (text !== event.target.value) {
+                      event.target.value = text;
+                    }
                   }}
                   onBlur={(event) => {
                     const typed = event.target.valueAsNumber;
@@ -122,6 +159,11 @@ export function BudgetWindowsEditor({ value, onChange }: BudgetWindowsEditorProp
               </Button>
             </div>
             {hint && <div style={{ fontSize: 11, color: "#888", marginTop: 3, marginLeft: 2 }}>↻ {hint}</div>}
+            {invalidRows.has(idx) && (
+              <p role="alert" className="mt-1 text-xs text-destructive">
+                {budgetWindowAmountRangeMessage(t)}
+              </p>
+            )}
           </div>
         );
       })}
@@ -133,7 +175,8 @@ export function BudgetWindowsEditor({ value, onChange }: BudgetWindowsEditorProp
           addWindow();
         }}
       >
-        {i18n.t("budgetWindowsEditor.add-budget-window", { defaultValue: "+ Add Budget Window" })}</Button>
+        {i18n.t("budgetWindowsEditor.add-budget-window", { defaultValue: "+ Add Budget Window" })}
+      </Button>
     </div>
   );
 }

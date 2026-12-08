@@ -3494,7 +3494,7 @@
     "previous": "上一步",
     "done": "完成",
     "apply": "应用",
-    "clear": "清除",
+    "clear": "清空",
     "select": "选择",
     "download": "下载",
     "upload": "上传",
@@ -7866,7 +7866,8 @@
       "connectionTestResultsTitle": "连接测试结果",
       "noProvidersFound": "未找到提供方",
       "addModelSuccess": "模型添加成功",
-      "credentialAdded": "凭据添加成功"
+      "credentialAdded": "凭据添加成功",
+      "clearMode": "清空模式"
     },
     "addModelModes": {
       "chatLabel": "聊天 - /chat/completions",
@@ -11685,7 +11686,8 @@
       "aliasTooLong": "密钥别名不能超过 {{max}} 个字符",
       "invalidNonNegativeNumber": "请输入非负数字，留空表示不限制",
       "metadataInvalidJson": "元数据必须是合法的 JSON 对象",
-      "invalidJsonObject": "请输入合法的 JSON 对象，例如 {\"gpt-4\": 1000}"
+      "invalidJsonObject": "请输入合法的 JSON 对象，例如 {\"gpt-4\": 1000}",
+      "clearTeam": "清空团队选择"
     },
     "keyInfoView": {
       "block": "封禁",
@@ -15179,7 +15181,10 @@
     "time-range": "时间范围"
   },
   "skillSelector": {
-    "clear-all-skills": "清除全部技能"
+    "clear-all-skills": "清除全部技能",
+    "placeholder": "选择技能（可选）",
+    "loading": "正在加载技能…",
+    "noSkills": "未找到技能"
   },
   "tagSelector": {
     "select-or-create-tags": "选择或创建标签"
@@ -15628,7 +15633,11 @@
   },
   "validation": {
     "rateLimitWholeNumber": "请输入 0 到 1000000000 之间的整数，留空表示不限制",
-    "amountRange": "请输入 0 到 1000000000 之间的金额，最多六位小数，留空表示不限制"
+    "amountRange": "请输入 0 到 1000000000 之间的金额，最多六位小数，留空表示不限制",
+    "tpmRange": "请输入 0 到 {{max}} 之间的整数（TPM），留空表示不限制",
+    "rpmRange": "请输入 0 到 {{max}} 之间的整数（RPM），留空表示不限制",
+    "parallelRequestsRange": "请输入 0 到 {{max}} 之间的整数（最大并发请求数），留空表示不限制",
+    "retriesRange": "请输入 0 到 {{max}} 之间的整数（最大重试次数），留空表示使用默认值"
   },
   "dataTable": {
     "sortOptionsFor": "{{column}} 的排序选项",

@@ -5,6 +5,8 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import NumericalInput from "@/components/shared/numerical_input";
+import { MAX_RETRIES, RETRIES_BOUNDS, RETRIES_DIGITS, clampBoundedLimitText } from "@/lib/forms/rateLimitField";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 interface GlobalRetryPolicyObject {
@@ -40,7 +42,8 @@ const retryPolicyMap: Record<string, string> = {
   "All other errors": "DefaultRetries",
 };
 
-const isValidRetryCount = (value: number) => Number.isFinite(value) && Number.isInteger(value) && value >= 0;
+const isValidRetryCount = (value: number) =>
+  Number.isFinite(value) && Number.isInteger(value) && value >= 0 && value <= MAX_RETRIES;
 
 const ModelRetrySettingsTab = ({
   selectedModelGroup,

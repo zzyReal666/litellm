@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { SimpleTooltip } from "@/components/ui/tooltip";
+import { Badge } from "@/components/ui/badge";
 import { applyPtuModelInfo } from "../utils/ptuModelInfo";
 import { usePtuCostAttributionEnabled } from "@/app/(dashboard)/hooks/uiSettings/usePtuCostAttributionEnabled";
 import { ArrowLeft, CheckIcon, CopyIcon, Info } from "lucide-react";
@@ -690,6 +691,46 @@ export default function ModelInfoView({
               <Card className="block p-6">
                 <p className="text-sm">{i18n.t("modelInfoView.pricing", { defaultValue: "Pricing" })}</p>
                 <ModelPricingSummary model={modelData} />
+              </Card>
+              <Card className="block p-6">
+                <p className="text-sm">{i18n.t("modelInfoView.team", { defaultValue: "Team" })}</p>
+                <div className="mt-2 overflow-hidden">
+                  {teamAlias ? (
+                    <>
+                      <h3 className="truncate text-lg font-medium" title={teamAlias}>
+                        {teamAlias}
+                      </h3>
+                      <p
+                        className="truncate text-xs text-muted-foreground"
+                        title={modelData?.model_info?.team_id ?? ""}
+                      >
+                        {modelData?.model_info?.team_id}
+                      </p>
+                    </>
+                  ) : (
+                    <h3 className="text-lg font-medium">
+                      {modelData?.model_info?.team_id || i18n.t("modelInfoView.notSet", { defaultValue: "Not Set" })}
+                    </h3>
+                  )}
+                </div>
+              </Card>
+              <Card className="block p-6">
+                <p className="text-sm">
+                  {i18n.t("molecules.modelsColumns.modelAccessGroup", { defaultValue: "Model Access Group" })}
+                </p>
+                <div className="mt-2 flex flex-wrap gap-1">
+                  {(auditModelInfo?.access_groups ?? []).length > 0 ? (
+                    (auditModelInfo?.access_groups ?? []).map((group: string) => (
+                      <Badge key={group} variant="outline" className="max-w-full truncate" title={group}>
+                        {group}
+                      </Badge>
+                    ))
+                  ) : (
+                    <h3 className="text-lg font-medium">
+                      {i18n.t("modelInfoView.notSet", { defaultValue: "Not Set" })}
+                    </h3>
+                  )}
+                </div>
               </Card>
             </div>
 

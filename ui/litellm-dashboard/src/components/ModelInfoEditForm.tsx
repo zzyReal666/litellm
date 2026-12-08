@@ -2,7 +2,17 @@
 import { HIDE_MODEL_TEAM_FIELD } from "@/lib/hiddenProductEntries";
 
 import i18n from "@/lib/i18n";
-import { MAX_AMOUNT_DECIMALS, MAX_LIMIT_DIGITS } from "@/lib/forms/rateLimitField";
+import {
+  MAX_AMOUNT_DECIMALS,
+  MAX_LIMIT_DIGITS,
+  RETRIES_BOUNDS,
+  RPM_BOUNDS,
+  TPM_BOUNDS,
+  boundedLimitValidator,
+  isValidAmountValue,
+  isValidRateLimitValue,
+  type LimitBounds,
+} from "@/lib/forms/rateLimitField";
 import { useTranslation } from "react-i18next";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CircleHelp } from "lucide-react";
@@ -39,7 +49,7 @@ import type { Tag } from "./tag_management/types";
 import VectorStoreSelector from "./vector_store_management/VectorStoreSelector";
 import { formatPtuUtcDisplay, utcIsoToPickerValue } from "../utils/ptuDatetime";
 import { isMaskedSecret } from "../utils/maskedSecretUtils";
-import { isValidAmountValue, isValidRateLimitValue } from "@/lib/forms/rateLimitField";
+
 import {
   MAX_COST_PER_PTU_PER_HOUR,
   MAX_PTU_COUNT,
@@ -92,10 +102,27 @@ const PTU_EDIT_FIELDS: PtuEditField[] = [
 export type TouchedPricingField = "input_cost" | "output_cost" | "cache_read_cost" | "cache_write_cost";
 
 const MAX_TIMEOUT_SECONDS = 86_400;
+const MAX_TIMEOUT_DIGITS = String(MAX_TIMEOUT_SECONDS).length;
 
 const isBlank = (value: unknown): boolean => value === null || value === undefined || String(value).trim() === "";
 
-const RATE_LIMIT_FIELDS: readonly ModelEditFieldName[] = ["tpm", "rpm", "max_retries"];
+interface BoundedLimitField {
+  readonly name: ModelEditFieldName;
+  readonly bounds: LimitBounds;
+}
+
+const RATE_LIMIT_FIELDS: readonly BoundedLimitField[] = [
+  { name: "tpm", bounds: TPM_BOUNDS },
+  { name: "rpm", bounds: RPM_BOUNDS },
+  { name: "max_retries", bounds: RETRIES_BOUNDS },
+];
+
+const boundedLimitInputLimits = (bounds: LimitBounds): { readonly maxLength: number; readonly max: number } => ({
+  maxLength: bounds.maxDigits,
+  max: bounds.max,
+});
+
+const TIMEOUT_INPUT_LIMITS = { maxLength: MAX_TIMEOUT_DIGITS, max: MAX_TIMEOUT_SECONDS } as const;
 
 const TIMEOUT_FIELDS: readonly ModelEditFieldName[] = ["timeout", "stream_timeout"];
 
@@ -212,12 +239,10 @@ const buildSchema = (ptuEnabled: boolean, isFieldTouched: (field: TouchedPricing
       );
     }
 
-    const rateLimitMessage = i18n.t("validation.rateLimitWholeNumber", {
-      defaultValue: "Enter a whole number from 0 to 1000000000, or leave empty for unlimited",
-    });
-    for (const field of RATE_LIMIT_FIELDS) {
-      if (!isValidRateLimitValue(values[field])) {
-        reject(field, rateLimitMessage);
+    for (const { name, bounds } of RATE_LIMIT_FIELDS) {
+      const message = boundedLimitValidator(i18n, bounds)(values[name]);
+      if (message !== true) {
+        reject(name, message);
       }
     }
 
@@ -539,11 +564,16 @@ const ModelInfoEditForm: React.FC<ModelInfoEditFormProps> = ({
     );
   };
 
-  const numberField = (name: ModelEditFieldName, label: React.ReactNode, placeholder: string, stored: unknown) => {
+  const numberField = (
+    name: ModelEditFieldName,
+    field: { readonly label: React.ReactNode; readonly placeholder: string },
+    stored: unknown,
+    limits: { readonly maxLength: number; readonly max: number },
+  ) => {
     const required = REQUIRED_EDIT_FIELDS.has(name);
     return (
       <div>
-        <FieldLabel>{label}</FieldLabel>
+        <FieldLabel>{field.label}</FieldLabel>
         {isEditing ? (
           <FormField control={form.control} name={name}>
             {({ value, onChange, ...control }) => (
@@ -551,8 +581,10 @@ const ModelInfoEditForm: React.FC<ModelInfoEditFormProps> = ({
                 {...control}
                 aria-required={required ? "true" : undefined}
                 value={value ?? ""}
-                placeholder={placeholder}
-                maxLength={MAX_LIMIT_DIGITS}
+                placeholder={field.placeholder}
+                min={0}
+                max={limits.max}
+                maxLength={limits.maxLength}
                 onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
                   onChange(event);
                   revalidateField(name);
@@ -725,33 +757,48 @@ const ModelInfoEditForm: React.FC<ModelInfoEditFormProps> = ({
 
             {numberField(
               "tpm",
-              i18n.t("modelInfoView.fieldTpm", { defaultValue: "TPM (Tokens per Minute)" }),
-              i18n.t("modelInfoView.placeholderTpm", { defaultValue: "Enter TPM" }),
+              {
+                label: i18n.t("modelInfoView.fieldTpm", { defaultValue: "TPM (Tokens per Minute)" }),
+                placeholder: i18n.t("modelInfoView.placeholderTpm", { defaultValue: "Enter TPM" }),
+              },
               localModelData.litellm_params?.tpm,
+              boundedLimitInputLimits(TPM_BOUNDS),
             )}
             {numberField(
               "rpm",
-              i18n.t("modelInfoView.fieldRpm", { defaultValue: "RPM (Requests per Minute)" }),
-              i18n.t("modelInfoView.placeholderRpm", { defaultValue: "Enter RPM" }),
+              {
+                label: i18n.t("modelInfoView.fieldRpm", { defaultValue: "RPM (Requests per Minute)" }),
+                placeholder: i18n.t("modelInfoView.placeholderRpm", { defaultValue: "Enter RPM" }),
+              },
               localModelData.litellm_params?.rpm,
+              boundedLimitInputLimits(RPM_BOUNDS),
             )}
             {numberField(
               "max_retries",
-              i18n.t("modelInfoView.fieldMaxRetries", { defaultValue: "Max Retries" }),
-              i18n.t("modelInfoView.placeholderMaxRetries", { defaultValue: "Enter max retries" }),
+              {
+                label: i18n.t("modelInfoView.fieldMaxRetries", { defaultValue: "Max Retries" }),
+                placeholder: i18n.t("modelInfoView.placeholderMaxRetries", { defaultValue: "Enter max retries" }),
+              },
               localModelData.litellm_params?.max_retries,
+              boundedLimitInputLimits(RETRIES_BOUNDS),
             )}
             {numberField(
               "timeout",
-              i18n.t("modelInfoView.fieldTimeout", { defaultValue: "Timeout (seconds)" }),
-              i18n.t("modelInfoView.placeholderTimeout", { defaultValue: "Enter timeout" }),
+              {
+                label: i18n.t("modelInfoView.fieldTimeout", { defaultValue: "Timeout (seconds)" }),
+                placeholder: i18n.t("modelInfoView.placeholderTimeout", { defaultValue: "Enter timeout" }),
+              },
               localModelData.litellm_params?.timeout,
+              TIMEOUT_INPUT_LIMITS,
             )}
             {numberField(
               "stream_timeout",
-              i18n.t("modelInfoView.fieldStreamTimeout", { defaultValue: "Stream Timeout (seconds)" }),
-              i18n.t("modelInfoView.placeholderStreamTimeout", { defaultValue: "Enter stream timeout" }),
+              {
+                label: i18n.t("modelInfoView.fieldStreamTimeout", { defaultValue: "Stream Timeout (seconds)" }),
+                placeholder: i18n.t("modelInfoView.placeholderStreamTimeout", { defaultValue: "Enter stream timeout" }),
+              },
               localModelData.litellm_params?.stream_timeout,
+              TIMEOUT_INPUT_LIMITS,
             )}
 
             <div>
@@ -877,7 +924,8 @@ const ModelInfoEditForm: React.FC<ModelInfoEditFormProps> = ({
                         })}
                         options={credentialOptions(credentialsList)}
                         value={(value as string | null) ?? ""}
-                        allowClear={false}
+                        allowClear
+                        onClear={() => onChange(null)}
                         onValueChange={(selected) => {
                           if (selected !== null) onChange(selected === "" ? null : selected);
                         }}

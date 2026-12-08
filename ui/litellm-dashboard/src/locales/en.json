@@ -7866,7 +7866,8 @@
       "connectionTestResultsTitle": "Connection Test Results",
       "noProvidersFound": "No providers found",
       "addModelSuccess": "Model added successfully",
-      "credentialAdded": "Credential added successfully"
+      "credentialAdded": "Credential added successfully",
+      "clearMode": "Clear mode"
     },
     "addModelModes": {
       "chatLabel": "Chat - /chat/completions",
@@ -11685,7 +11686,8 @@
       "aliasTooLong": "Key alias must be {{max}} characters or fewer",
       "invalidNonNegativeNumber": "Enter a non-negative number, or leave empty for unlimited",
       "metadataInvalidJson": "Metadata must be a valid JSON object",
-      "invalidJsonObject": "Enter a valid JSON object, for example {\"gpt-4\": 1000}"
+      "invalidJsonObject": "Enter a valid JSON object, for example {\"gpt-4\": 1000}",
+      "clearTeam": "Clear team"
     },
     "keyInfoView": {
       "block": "Block",
@@ -15179,7 +15181,10 @@
     "time-range": "Time range"
   },
   "skillSelector": {
-    "clear-all-skills": "Clear all skills"
+    "clear-all-skills": "Clear all skills",
+    "placeholder": "Select skills (optional)",
+    "loading": "Loading skills…",
+    "noSkills": "No skills found"
   },
   "tagSelector": {
     "select-or-create-tags": "Select or create tags"
@@ -15628,7 +15633,11 @@
   },
   "validation": {
     "rateLimitWholeNumber": "Enter a whole number from 0 to 1000000000, or leave empty for unlimited",
-    "amountRange": "Enter an amount from 0 to 1000000000 with at most six decimals, or leave empty for unlimited"
+    "amountRange": "Enter an amount from 0 to 1000000000 with at most six decimals, or leave empty for unlimited",
+    "tpmRange": "Enter a whole number from 0 to {{max}} for TPM, or leave empty for unlimited",
+    "rpmRange": "Enter a whole number from 0 to {{max}} for RPM, or leave empty for unlimited",
+    "parallelRequestsRange": "Enter a whole number from 0 to {{max}} for max parallel requests, or leave empty for unlimited",
+    "retriesRange": "Enter a whole number from 0 to {{max}} for max retries, or leave empty for the default"
   },
   "dataTable": {
     "sortOptionsFor": "Sort options for {{column}}",

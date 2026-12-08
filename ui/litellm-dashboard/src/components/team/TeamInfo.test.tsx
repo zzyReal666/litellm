@@ -2206,6 +2206,31 @@ describe("TeamInfoView - which team member fields reach the update payload depen
     expect(payload.team_member_budget).toBe(12.5);
   });
 
+  it("accepts the inclusive TPM and RPM bounds for team member defaults", async () => {
+    const user = userEvent.setup({ delay: null });
+    await openEditor(user);
+
+    await user.click(screen.getByText("Team Member Settings"));
+    fireEvent.change(await screen.findByLabelText("Default TPM Limit"), { target: { value: "10000000000" } });
+    fireEvent.change(screen.getByLabelText("Default RPM Limit"), { target: { value: "1000000" } });
+    const payload = await save(user);
+
+    expect(payload.team_member_tpm_limit).toBe(10000000000);
+    expect(payload.team_member_rpm_limit).toBe(1000000);
+  });
+
+  it("blocks the save when a team member default TPM is one above its cap", async () => {
+    const user = userEvent.setup({ delay: null });
+    await openEditor(user);
+
+    await user.click(screen.getByText("Team Member Settings"));
+    fireEvent.change(await screen.findByLabelText("Default TPM Limit"), { target: { value: "10000000001" } });
+    await user.click(screen.getByRole("button", { name: /save changes/i }));
+
+    expect(await screen.findByText(/10000000000 for TPM/)).toBeInTheDocument();
+    expect(networking.teamUpdateCall).not.toHaveBeenCalled();
+  });
+
   it("omits object_permission.search_tools while Search Tool Settings is closed", async () => {
     const user = userEvent.setup({ delay: null });
     await openEditor(user);
@@ -2700,6 +2725,47 @@ describe("TeamInfoView - the exact bytes the update call sends", () => {
 
     expect(payload.model_rpm_limit).toStrictEqual({ "gpt-4": 45 });
     expect(payload.model_tpm_limit).toStrictEqual({ "gpt-4": 30 });
+  });
+
+  it("accepts the inclusive TPM and RPM bounds for per-model rate limits", async () => {
+    const user = userEvent.setup({ delay: null });
+    vi.mocked(networking.teamInfoCall).mockResolvedValue(
+      createMockTeamData({ models: ["gpt-4"], metadata: { model_tpm_limit: { "gpt-4": 30 } } }),
+    );
+    vi.mocked(networking.teamUpdateCall).mockResolvedValue({ data: {}, team_id: "123" } as any);
+
+    renderWithProviders(<TeamInfoView {...props} />);
+    await waitFor(() => expect(screen.queryAllByText("Test Team").length).toBeGreaterThan(0));
+    await user.click(screen.getByRole("tab", { name: "Settings" }));
+    await user.click(await screen.findByRole("button", { name: /edit settings/i }));
+    await screen.findByLabelText("Team Name");
+
+    fireEvent.change(await screen.findByPlaceholderText("TPM Limit"), { target: { value: "10000000000" } });
+    fireEvent.change(screen.getByPlaceholderText("RPM Limit"), { target: { value: "1000000" } });
+    const payload = await save(user);
+
+    expect(payload.model_tpm_limit).toStrictEqual({ "gpt-4": 10000000000 });
+    expect(payload.model_rpm_limit).toStrictEqual({ "gpt-4": 1000000 });
+  });
+
+  it("blocks the save when a per-model TPM is one above its cap", async () => {
+    const user = userEvent.setup({ delay: null });
+    vi.mocked(networking.teamInfoCall).mockResolvedValue(
+      createMockTeamData({ models: ["gpt-4"], metadata: { model_tpm_limit: { "gpt-4": 30 } } }),
+    );
+    vi.mocked(networking.teamUpdateCall).mockResolvedValue({ data: {}, team_id: "123" } as any);
+
+    renderWithProviders(<TeamInfoView {...props} />);
+    await waitFor(() => expect(screen.queryAllByText("Test Team").length).toBeGreaterThan(0));
+    await user.click(screen.getByRole("tab", { name: "Settings" }));
+    await user.click(await screen.findByRole("button", { name: /edit settings/i }));
+    await screen.findByLabelText("Team Name");
+
+    fireEvent.change(await screen.findByPlaceholderText("TPM Limit"), { target: { value: "10000000001" } });
+    await user.click(screen.getByRole("button", { name: /save changes/i }));
+
+    expect(await screen.findByText(/10000000000 for TPM/)).toBeInTheDocument();
+    expect(networking.teamUpdateCall).not.toHaveBeenCalled();
   });
 
   it("leaves stored policies out of the update body for a caller without the viewPolicies capability", async () => {
@@ -3253,7 +3319,7 @@ describe("TeamInfoView - team settings numeric limits are bounded and validated 
     await screen.findByLabelText("Team Name");
   };
 
-  it("caps the TPM, RPM and TPD inputs at ten digits", async () => {
+  it("caps TPM at eleven digits, RPM at seven digits and TPD at ten digits", async () => {
     const user = userEvent.setup({ delay: null });
     await openEditor(user);
 
@@ -3264,8 +3330,8 @@ describe("TeamInfoView - team settings numeric limits are bounded and validated 
     fireEvent.change(rpm, { target: { value: "22222222222" } });
     fireEvent.change(tpd, { target: { value: "33333333333" } });
 
-    expect(tpm).toHaveValue(1111111111);
-    expect(rpm).toHaveValue(2222222222);
+    expect(tpm).toHaveValue(11111111111);
+    expect(rpm).toHaveValue(2222222);
     expect(tpd).toHaveValue(3333333333);
   });
 
@@ -3274,10 +3340,10 @@ describe("TeamInfoView - team settings numeric limits are bounded and validated 
     await openEditor(user);
 
     fireEvent.change(screen.getByLabelText("Tokens per minute Limit (TPM)"), {
-      target: { value: "1111111111" },
+      target: { value: "11111111111" },
     });
 
-    expect(await screen.findByText(/Enter a whole number from 0 to 1000000000/)).toBeInTheDocument();
+    expect(await screen.findByText(/10000000000 for TPM/)).toBeInTheDocument();
   });
 
   it("rejects a fractional TPD limit as soon as it is typed", async () => {
@@ -3298,17 +3364,58 @@ describe("TeamInfoView - team settings numeric limits are bounded and validated 
     expect(await screen.findByText(/Enter an amount from 0 to 1000000000/)).toBeInTheDocument();
   });
 
-  it("saves 1000000000 as the inclusive TPM upper bound", async () => {
+  it("saves 10000000000 as the inclusive TPM upper bound", async () => {
     const user = userEvent.setup({ delay: null });
     await openEditor(user);
 
     fireEvent.change(screen.getByLabelText("Tokens per minute Limit (TPM)"), {
-      target: { value: "1000000000" },
+      target: { value: "10000000000" },
     });
     await user.click(screen.getByRole("button", { name: /save changes/i }));
 
     await waitFor(() => expect(networking.teamUpdateCall).toHaveBeenCalledTimes(1));
-    expect(vi.mocked(networking.teamUpdateCall).mock.calls[0][1]).toMatchObject({ tpm_limit: 1000000000 });
+    expect(vi.mocked(networking.teamUpdateCall).mock.calls[0][1]).toMatchObject({ tpm_limit: 10000000000 });
+  });
+
+  it("saves 1000000 as the inclusive RPM upper bound", async () => {
+    const user = userEvent.setup({ delay: null });
+    await openEditor(user);
+
+    fireEvent.change(screen.getByLabelText("Requests per minute Limit (RPM)"), {
+      target: { value: "1000000" },
+    });
+    await user.click(screen.getByRole("button", { name: /save changes/i }));
+
+    await waitFor(() => expect(networking.teamUpdateCall).toHaveBeenCalledTimes(1));
+    expect(vi.mocked(networking.teamUpdateCall).mock.calls[0][1]).toMatchObject({ rpm_limit: 1000000 });
+  });
+
+  it("rejects 10000000001, one above the TPM upper bound", async () => {
+    const user = userEvent.setup({ delay: null });
+    await openEditor(user);
+
+    fireEvent.change(screen.getByLabelText("Tokens per minute Limit (TPM)"), {
+      target: { value: "10000000001" },
+    });
+
+    expect(await screen.findByText(/10000000000 for TPM/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /save changes/i }));
+    expect(await screen.findByText(/10000000000 for TPM/)).toBeInTheDocument();
+    expect(networking.teamUpdateCall).not.toHaveBeenCalled();
+  });
+
+  it("rejects 1000001, one above the RPM upper bound", async () => {
+    const user = userEvent.setup({ delay: null });
+    await openEditor(user);
+
+    fireEvent.change(screen.getByLabelText("Requests per minute Limit (RPM)"), {
+      target: { value: "1000001" },
+    });
+
+    expect(await screen.findByText(/1000000 for RPM/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /save changes/i }));
+    expect(await screen.findByText(/1000000 for RPM/)).toBeInTheDocument();
+    expect(networking.teamUpdateCall).not.toHaveBeenCalled();
   });
 
   it("blocks the save while an out-of-range limit is still shown as an error", async () => {
@@ -3316,13 +3423,13 @@ describe("TeamInfoView - team settings numeric limits are bounded and validated 
     await openEditor(user);
 
     fireEvent.change(screen.getByLabelText("Tokens per minute Limit (TPM)"), {
-      target: { value: "2000000000" },
+      target: { value: "20000000000" },
     });
-    expect(await screen.findByText(/Enter a whole number from 0 to 1000000000/)).toBeInTheDocument();
+    expect(await screen.findByText(/10000000000 for TPM/)).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: /save changes/i }));
 
-    await waitFor(() => expect(screen.getByText(/Enter a whole number from 0 to 1000000000/)).toBeInTheDocument());
+    expect(await screen.findByText(/10000000000 for TPM/)).toBeInTheDocument();
     expect(networking.teamUpdateCall).not.toHaveBeenCalled();
   });
 });
