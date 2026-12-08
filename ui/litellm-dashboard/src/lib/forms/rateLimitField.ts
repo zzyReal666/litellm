@@ -6,6 +6,11 @@ export const MAX_LIMIT_DIGITS: number = 10;
 export const MAX_AMOUNT_DECIMALS: number = 6;
 export const MAX_ALIAS_LENGTH: number = 64;
 
+export const MAX_MODEL_PRICE = 1000;
+export const MAX_MODEL_PRICE_DIGITS = 4;
+export const MAX_TIMEOUT_SECONDS = 1000;
+export const TIMEOUT_DIGITS = 4;
+
 export const MAX_TPM_LIMIT = 10_000_000_000;
 export const MAX_RPM_LIMIT = 1_000_000;
 export const MAX_PARALLEL_REQUESTS = 100_000;
@@ -147,6 +152,68 @@ export const boundedLimitValidator =
   (source: TranslateSource, bounds: LimitBounds) =>
   (value: unknown): true | string =>
     isValidBoundedLimitValue(value, bounds) ? true : boundedLimitMessage(source, bounds);
+
+export const isValidModelPriceValue = (value: unknown): boolean => {
+  if (isBlank(value)) {
+    return true;
+  }
+  const text = String(value).trim();
+  if (!/^\d+(\.\d{1,6})?$/.test(text) || integerDigitsOf(text) > MAX_MODEL_PRICE_DIGITS) {
+    return false;
+  }
+  const numeric = Number(text);
+  return Number.isFinite(numeric) && numeric >= 0 && numeric <= MAX_MODEL_PRICE;
+};
+
+export const clampModelPriceText = (value: string): string => {
+  if (!AMOUNT_SHAPE.test(value)) {
+    return value;
+  }
+  const [integerPartRaw, decimalsRaw] = value.split(".");
+  const integerPart = (integerPartRaw ?? "").slice(0, MAX_MODEL_PRICE_DIGITS);
+  if (decimalsRaw === undefined) {
+    return integerPart;
+  }
+  const decimals = decimalsRaw.slice(0, MAX_AMOUNT_DECIMALS);
+  return decimals.length > 0 ? `${integerPart}.${decimals}` : integerPart;
+};
+
+export const isValidTimeoutValue = (value: unknown): boolean => {
+  if (isBlank(value)) {
+    return true;
+  }
+  const text = String(value).trim();
+  if (integerDigitsOf(text) > TIMEOUT_DIGITS || decimalDigitsOf(text) > 0) {
+    return false;
+  }
+  const numeric = Number(text);
+  return Number.isFinite(numeric) && Number.isInteger(numeric) && numeric >= 0 && numeric <= MAX_TIMEOUT_SECONDS;
+};
+
+export const clampTimeoutText = (value: string): string =>
+  INTEGER_ONLY.test(value) ? value.slice(0, TIMEOUT_DIGITS) : value;
+
+export const modelPriceInputField = (source: TranslateSource) => {
+  const message = toTranslate(source)("validation.modelPriceRange", {
+    defaultValue: "Enter an amount from 0 to {{max}} with at most six decimals, or leave empty for unlimited",
+    max: MAX_MODEL_PRICE,
+  });
+  return z
+    .union([z.string(), z.number()])
+    .nullish()
+    .refine((value) => isValidModelPriceValue(value), { message });
+};
+
+export const timeoutInputField = (source: TranslateSource) => {
+  const message = toTranslate(source)("validation.timeoutRange", {
+    defaultValue: "Enter whole seconds from 0 to {{max}}, or leave empty for the default",
+    max: MAX_TIMEOUT_SECONDS,
+  });
+  return z
+    .union([z.string(), z.number()])
+    .nullish()
+    .refine((value) => isValidTimeoutValue(value), { message });
+};
 
 export const isValidAmountValue = (value: unknown): boolean => {
   if (isBlank(value)) {

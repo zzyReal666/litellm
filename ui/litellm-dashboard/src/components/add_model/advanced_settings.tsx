@@ -9,7 +9,12 @@ import type { Dayjs } from "dayjs";
 import { ChevronDown } from "lucide-react";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import NumericalInput from "../shared/numerical_input";
-import { MAX_AMOUNT_DECIMALS, MAX_LIMIT_DIGITS, amountValidator } from "@/lib/forms/rateLimitField";
+import {
+  MAX_AMOUNT_DECIMALS,
+  MAX_LIMIT_DIGITS,
+  MAX_MODEL_PRICE_DIGITS,
+  isValidModelPriceValue,
+} from "@/lib/forms/rateLimitField";
 import { Textarea } from "@/components/ui/textarea";
 import { Team } from "../key_team_helpers/key_list";
 import { validatorRules } from "../common_components/formRules";
@@ -83,12 +88,19 @@ const validateNumber = (t: TFunction) => (_: unknown, value: unknown) => {
   return Promise.resolve();
 };
 
-const validateAmount = (t: TFunction) => {
-  const validate = amountValidator(t);
-  return (_: unknown, value: unknown) => {
-    const result = validate(value);
-    return result === true ? Promise.resolve() : Promise.reject(new Error(result));
-  };
+const validateAmount = (t: TFunction) => (_: unknown, value: unknown) => {
+  if (isValidModelPriceValue(value)) {
+    return Promise.resolve();
+  }
+  return Promise.reject(
+    new Error(
+      t("validation.modelPriceRange", {
+        defaultValue:
+          "Enter an amount from 0 to {{max}} per million tokens with at most six decimals, or leave empty for unlimited",
+        max: 1000,
+      }),
+    ),
+  );
 };
 
 const usageCostRules = (t: TFunction) => ({
@@ -401,7 +413,7 @@ const AdvancedSettings: React.FC<AdvancedSettingsProps> = ({
                           onChange={control.onChange}
                           onBlur={control.onBlur}
                           min={0}
-                          maxLength={MAX_LIMIT_DIGITS}
+                          maxLength={MAX_MODEL_PRICE_DIGITS}
                           maxDecimals={MAX_AMOUNT_DECIMALS}
                         />
                       )}
@@ -421,7 +433,7 @@ const AdvancedSettings: React.FC<AdvancedSettingsProps> = ({
                           onChange={control.onChange}
                           onBlur={control.onBlur}
                           min={0}
-                          maxLength={MAX_LIMIT_DIGITS}
+                          maxLength={MAX_MODEL_PRICE_DIGITS}
                           maxDecimals={MAX_AMOUNT_DECIMALS}
                         />
                       )}
@@ -449,7 +461,7 @@ const AdvancedSettings: React.FC<AdvancedSettingsProps> = ({
                             defaultValue: "Defaults to Input Cost if blank",
                           })}
                           min={0}
-                          maxLength={MAX_LIMIT_DIGITS}
+                          maxLength={MAX_MODEL_PRICE_DIGITS}
                           maxDecimals={MAX_AMOUNT_DECIMALS}
                         />
                       )}
@@ -478,7 +490,7 @@ const AdvancedSettings: React.FC<AdvancedSettingsProps> = ({
                             defaultValue: "Defaults to Input Cost if blank",
                           })}
                           min={0}
-                          maxLength={MAX_LIMIT_DIGITS}
+                          maxLength={MAX_MODEL_PRICE_DIGITS}
                           maxDecimals={MAX_AMOUNT_DECIMALS}
                         />
                       )}

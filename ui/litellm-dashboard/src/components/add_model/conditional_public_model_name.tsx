@@ -188,6 +188,9 @@ const ConditionalPublicModelName: React.FC = () => {
       });
       if (!sameMappings(currentMappings, updatedMappings)) {
         form.setValue("model_mappings", updatedMappings);
+        if (updatedMappings.every((mapping) => mapping.public_name && mapping.litellm_model)) {
+          form.clearErrors("model_mappings");
+        }
       }
     }
   }, [customModelName, selectedModels, selectedProvider, form]);
@@ -240,6 +243,9 @@ const ConditionalPublicModelName: React.FC = () => {
         });
 
         form.setValue("model_mappings", mappings);
+        if (mappings.every((mapping) => mapping.public_name && mapping.litellm_model)) {
+          form.clearErrors("model_mappings");
+        }
       }
     }
   }, [selectedModels, customModelName, selectedProvider, form]);

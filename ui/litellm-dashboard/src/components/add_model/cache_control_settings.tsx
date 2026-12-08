@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 import NumericalInput from "../shared/numerical_input";
+import { ClearableSelect } from "@/components/shared/ClearableSelect";
 import i18n from "@/lib/i18n";
 
 export const CACHE_CONTROL_LABEL = "Cache Control Injection Points";
@@ -33,13 +34,29 @@ export interface CacheControlInjectionPoint {
 export const NEW_CACHE_CONTROL_POINT: CacheControlInjectionPoint = { location: "message" };
 
 const LOCATION_ITEMS = [
-  { value: "message", labelKey: "addModel.cacheControlSettings.messageType", label: i18n.t("viewLogs.errorViewer.message", { defaultValue: "Message" }) },
+  {
+    value: "message",
+    labelKey: "addModel.cacheControlSettings.messageType",
+    label: i18n.t("viewLogs.errorViewer.message", { defaultValue: "Message" }),
+  },
 ] as const;
 
 const ROLE_ITEMS = [
-  { value: "user", labelKey: "addModel.cacheControlSettings.roleUser", label: i18n.t("defaultUserSettings.displayValues.userRoleOption", { defaultValue: "User" }) },
-  { value: "system", labelKey: "addModel.cacheControlSettings.roleSystem", label: i18n.t("promptsPage.promptMessagesCard.roleSystem", { defaultValue: "System" }) },
-  { value: "assistant", labelKey: "addModel.cacheControlSettings.roleAssistant", label: i18n.t("playground.messageDisplay.assistantFallback", { defaultValue: "Assistant" }) },
+  {
+    value: "user",
+    labelKey: "addModel.cacheControlSettings.roleUser",
+    label: i18n.t("defaultUserSettings.displayValues.userRoleOption", { defaultValue: "User" }),
+  },
+  {
+    value: "system",
+    labelKey: "addModel.cacheControlSettings.roleSystem",
+    label: i18n.t("promptsPage.promptMessagesCard.roleSystem", { defaultValue: "System" }),
+  },
+  {
+    value: "assistant",
+    labelKey: "addModel.cacheControlSettings.roleAssistant",
+    label: i18n.t("playground.messageDisplay.assistantFallback", { defaultValue: "Assistant" }),
+  },
 ] as const;
 
 const LabelWithHint: React.FC<{ label: string; hint: string }> = ({ label, hint }) => {
@@ -123,7 +140,7 @@ const CacheControlInjectionPoints: React.FC<CacheControlInjectionPointsProps> = 
               label={t("addModel.cacheControlSettings.roleLabel", { defaultValue: "Role" })}
               hint={t("addModel.cacheControlSettings.roleTooltip", { defaultValue: CACHE_CONTROL_ROLE_HINT })}
             />
-            <Select
+            <ClearableSelect
               items={ROLE_ITEMS.map((item) => ({
                 value: item.value,
                 label: t(item.labelKey, { defaultValue: item.label }),
@@ -132,21 +149,9 @@ const CacheControlInjectionPoints: React.FC<CacheControlInjectionPointsProps> = 
               onValueChange={(selected) =>
                 replaceAt(index, { ...point, role: (selected as CacheControlRole | null) ?? undefined })
               }
-            >
-              <SelectTrigger className="w-full">
-                <SelectValue
-                  placeholder={t("addModel.cacheControlSettings.rolePlaceholder", { defaultValue: "Select a role" })}
-                />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={null}>{t("common.none", { defaultValue: "None" })}</SelectItem>
-                {ROLE_ITEMS.map((item) => (
-                  <SelectItem key={item.value} value={item.value}>
-                    {t(item.labelKey, { defaultValue: item.label })}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+              placeholder={t("addModel.cacheControlSettings.rolePlaceholder", { defaultValue: "Select a role" })}
+              aria-label={t("addModel.cacheControlSettings.roleLabel", { defaultValue: "Role" })}
+            />
           </div>
 
           <div className="w-[180px] space-y-1">

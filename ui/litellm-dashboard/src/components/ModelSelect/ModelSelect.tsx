@@ -6,6 +6,7 @@ import { useCurrentUser } from "@/app/(dashboard)/hooks/users/useCurrentUser";
 import {
   Combobox,
   ComboboxChip,
+  ComboboxClear,
   ComboboxChips,
   ComboboxChipsInput,
   ComboboxCollection,
@@ -268,6 +269,13 @@ export const ModelSelect = (props: ModelSelectProps) => {
             aria-label={i18n.t("modelSelect.select-models-2", { defaultValue: "Select Models" })}
             className="min-w-24"
           />
+          {value.length > 0 && (
+            <ComboboxClear
+              className="ml-auto self-center"
+              aria-label={i18n.t("modelSelect.clearAll", { defaultValue: "Clear all models" })}
+              onClick={() => onChange([])}
+            />
+          )}
         </ComboboxChips>
         <ComboboxContent anchor={anchor}>
           <ComboboxEmpty>{i18n.t("modelSelect.no-models-found", { defaultValue: "No models found" })}</ComboboxEmpty>

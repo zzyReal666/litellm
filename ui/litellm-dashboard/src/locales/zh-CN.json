@@ -11913,7 +11913,8 @@
     },
     "select-models": "选择模型",
     "select-models-2": "选择模型",
-    "no-models-found": "未找到模型"
+    "no-models-found": "未找到模型",
+    "clearAll": "清空全部模型"
   },
   "organisms": {
     "regenerateKeyModal": {
@@ -15637,7 +15638,9 @@
     "tpmRange": "请输入 0 到 {{max}} 之间的整数（TPM），留空表示不限制",
     "rpmRange": "请输入 0 到 {{max}} 之间的整数（RPM），留空表示不限制",
     "parallelRequestsRange": "请输入 0 到 {{max}} 之间的整数（最大并发请求数），留空表示不限制",
-    "retriesRange": "请输入 0 到 {{max}} 之间的整数（最大重试次数），留空表示使用默认值"
+    "retriesRange": "请输入 0 到 {{max}} 之间的整数（最大重试次数），留空表示使用默认值",
+    "modelPriceRange": "请输入 0 到 {{max}} 之间的金额（每百万 Token），最多六位小数，留空表示不限制",
+    "timeoutRange": "请输入 0 到 {{max}} 之间的整数秒数，留空表示使用默认值"
   },
   "dataTable": {
     "sortOptionsFor": "{{column}} 的排序选项",

@@ -11913,7 +11913,8 @@
     },
     "select-models": "Select Models",
     "select-models-2": "Select Models",
-    "no-models-found": "No models found"
+    "no-models-found": "No models found",
+    "clearAll": "Clear all models"
   },
   "organisms": {
     "regenerateKeyModal": {
@@ -15637,7 +15638,9 @@
     "tpmRange": "Enter a whole number from 0 to {{max}} for TPM, or leave empty for unlimited",
     "rpmRange": "Enter a whole number from 0 to {{max}} for RPM, or leave empty for unlimited",
     "parallelRequestsRange": "Enter a whole number from 0 to {{max}} for max parallel requests, or leave empty for unlimited",
-    "retriesRange": "Enter a whole number from 0 to {{max}} for max retries, or leave empty for the default"
+    "retriesRange": "Enter a whole number from 0 to {{max}} for max retries, or leave empty for the default",
+    "modelPriceRange": "Enter an amount from 0 to {{max}} per million tokens with at most six decimals, or leave empty for unlimited",
+    "timeoutRange": "Enter whole seconds from 0 to {{max}}, or leave empty for the default"
   },
   "dataTable": {
     "sortOptionsFor": "Sort options for {{column}}",

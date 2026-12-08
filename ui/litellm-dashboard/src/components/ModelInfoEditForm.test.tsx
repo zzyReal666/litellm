@@ -169,13 +169,13 @@ describe("numeric input bounds", () => {
 
   it("caps timeout fields at the timeout digit limit", () => {
     renderForm();
-    expect(typeInto("Enter timeout", "123456789012345").value).toBe("12345");
-    expect(typeInto("Enter stream timeout", "123456789012345").value).toBe("12345");
+    expect(typeInto("Enter timeout", "123456789012345").value).toBe("1234");
+    expect(typeInto("Enter stream timeout", "123456789012345").value).toBe("1234");
   });
 
   it("caps money fields at ten integer digits and six decimals", () => {
     renderForm();
-    expect(typeInto("Enter input cost", "1234567890123.123456789").value).toBe("1234567890.123456");
+    expect(typeInto("Enter input cost", "1234567890123.123456789").value).toBe("1234.123456");
     expect(typeInto("Enter output cost", "1.123456789").value).toBe("1.123456");
   });
 
@@ -252,10 +252,10 @@ describe("numeric input bounds", () => {
     const user = userEvent.setup({ pointerEventsCheck: PointerEventsCheckLevel.Never });
     renderForm({ onSubmit });
 
-    typeInto("Enter timeout", "86401");
+    typeInto("Enter timeout", "1001");
     await user.click(screen.getByRole("button", { name: /save changes/i }));
 
-    expect(await screen.findByText(/Enter whole seconds from 0 to 86400/)).toBeInTheDocument();
+    expect(await screen.findByText(/Enter whole seconds from 0 to 1000/)).toBeInTheDocument();
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
@@ -264,10 +264,43 @@ describe("numeric input bounds", () => {
     const user = userEvent.setup({ pointerEventsCheck: PointerEventsCheckLevel.Never });
     renderForm({ onSubmit });
 
-    expect(typeInto("Enter input cost", "9999999999").value).toBe("9999999999");
+    expect(typeInto("Enter input cost", "1001").value).toBe("1001");
+    await user.click(screen.getByRole("button", { name: /save changes/i }));
+    expect(await screen.findByText(/Enter an amount from 0 to 1000/)).toBeInTheDocument();
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+});
+
+describe("model price and timeout bounds", () => {
+  const typeInto = (placeholder: string, value: string): HTMLInputElement => {
+    const input = screen.getByPlaceholderText(placeholder);
+    fireEvent.change(input, { target: { value } });
+    return input as HTMLInputElement;
+  };
+
+  it("accepts the price and timeout boundary values", async () => {
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
+    const user = userEvent.setup({ pointerEventsCheck: PointerEventsCheckLevel.Never });
+    renderForm({ onSubmit });
+
+    typeInto("Enter input cost", "1000");
+    typeInto("Enter timeout", "1000");
     await user.click(screen.getByRole("button", { name: /save changes/i }));
 
-    expect(await screen.findByText(/Enter an amount from 0 to 1000000000/)).toBeInTheDocument();
+    await vi.waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+    expect(onSubmit.mock.calls[0][0].input_cost).toBe("1000");
+    expect(onSubmit.mock.calls[0][0].timeout).toBe("1000");
+  });
+
+  it("rejects a price one above the cap", async () => {
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
+    const user = userEvent.setup({ pointerEventsCheck: PointerEventsCheckLevel.Never });
+    renderForm({ onSubmit });
+
+    typeInto("Enter output cost", "1001");
+    await user.click(screen.getByRole("button", { name: /save changes/i }));
+
+    expect(await screen.findByText(/Enter an amount from 0 to 1000/)).toBeInTheDocument();
     expect(onSubmit).not.toHaveBeenCalled();
   });
 });

@@ -5,6 +5,13 @@ import i18n from "@/lib/i18n";
 import {
   MAX_AMOUNT_DECIMALS,
   MAX_LIMIT_DIGITS,
+  MAX_MODEL_PRICE_DIGITS,
+  MAX_TIMEOUT_SECONDS,
+  TIMEOUT_DIGITS,
+  clampModelPriceText,
+  clampTimeoutText,
+  isValidModelPriceValue,
+  isValidTimeoutValue,
   RETRIES_BOUNDS,
   RPM_BOUNDS,
   TPM_BOUNDS,
@@ -24,6 +31,7 @@ import { z } from "zod";
 import { TagsInput } from "@/app/(dashboard)/guardrails/_components/content_filter/TagsInput";
 import { withRequirement } from "./add_model/FieldRequirements";
 import { FormField } from "@/components/shared/form/FormField";
+import { ClearableSelect } from "@/components/shared/ClearableSelect";
 import { UtcDateTimeInput } from "@/components/shared/form/UtcDateTimeInput";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -101,9 +109,6 @@ const PTU_EDIT_FIELDS: PtuEditField[] = [
 
 export type TouchedPricingField = "input_cost" | "output_cost" | "cache_read_cost" | "cache_write_cost";
 
-const MAX_TIMEOUT_SECONDS = 86_400;
-const MAX_TIMEOUT_DIGITS = String(MAX_TIMEOUT_SECONDS).length;
-
 const isBlank = (value: unknown): boolean => value === null || value === undefined || String(value).trim() === "";
 
 interface BoundedLimitField {
@@ -122,7 +127,7 @@ const boundedLimitInputLimits = (bounds: LimitBounds): { readonly maxLength: num
   max: bounds.max,
 });
 
-const TIMEOUT_INPUT_LIMITS = { maxLength: MAX_TIMEOUT_DIGITS, max: MAX_TIMEOUT_SECONDS } as const;
+const TIMEOUT_INPUT_LIMITS = { maxLength: TIMEOUT_DIGITS, max: MAX_TIMEOUT_SECONDS } as const;
 
 const TIMEOUT_FIELDS: readonly ModelEditFieldName[] = ["timeout", "stream_timeout"];
 
@@ -246,27 +251,24 @@ const buildSchema = (ptuEnabled: boolean, isFieldTouched: (field: TouchedPricing
       }
     }
 
-    const timeoutMessage = i18n.t("modelInfoEditForm.timeoutRange", {
+    const timeoutMessage = i18n.t("validation.timeoutRange", {
       defaultValue: "Enter whole seconds from 0 to {{max}}, or leave empty for the default",
       max: MAX_TIMEOUT_SECONDS,
     });
     for (const field of TIMEOUT_FIELDS) {
-      const value = values[field];
-      if (isBlank(value)) {
-        continue;
-      }
-      const numeric = Number(value);
-      if (!isValidRateLimitValue(value) || numeric > MAX_TIMEOUT_SECONDS) {
+      if (!isValidTimeoutValue(values[field])) {
         reject(field, timeoutMessage);
       }
     }
 
-    const amountMessage = i18n.t("validation.amountRange", {
-      defaultValue: "Enter an amount from 0 to 1000000000 with at most six decimals, or leave empty for unlimited",
+    const priceMessage = i18n.t("validation.modelPriceRange", {
+      defaultValue:
+        "Enter an amount from 0 to {{max}} per million tokens with at most six decimals, or leave empty for unlimited",
+      max: 1000,
     });
     for (const field of PRICING_FIELDS) {
-      if (!isValidAmountValue(values[field])) {
-        reject(field, amountMessage);
+      if (!isValidModelPriceValue(values[field])) {
+        reject(field, priceMessage);
       }
     }
 
@@ -605,7 +607,11 @@ const ModelInfoEditForm: React.FC<ModelInfoEditFormProps> = ({
         {({ value, onChange, ...control }) => {
           const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
             markTouched(name);
-            onChange(event);
+            const text = clampModelPriceText(event.target.value);
+            if (text !== event.target.value) {
+              event.target.value = text;
+            }
+            onChange(text);
             revalidateField(name);
           };
           return (
@@ -613,7 +619,7 @@ const ModelInfoEditForm: React.FC<ModelInfoEditFormProps> = ({
               {...control}
               value={value ?? ""}
               placeholder={placeholder}
-              maxLength={MAX_LIMIT_DIGITS}
+              maxLength={MAX_MODEL_PRICE_DIGITS}
               maxDecimals={MAX_AMOUNT_DECIMALS}
               onChange={handleChange}
             />
@@ -955,27 +961,19 @@ const ModelInfoEditForm: React.FC<ModelInfoEditFormProps> = ({
                 {isEditing ? (
                   <FormField control={form.control} name="health_check_model">
                     {({ id, value, onChange, onBlur }) => (
-                      <Select
-                        items={healthCheckModelOptions}
+                      <ClearableSelect
+                        id={id}
+                        items={healthCheckModelOptions.map((option) => ({ value: option.value, label: option.label }))}
                         value={(value as string | null) ?? null}
-                        onValueChange={onChange}
-                      >
-                        <SelectTrigger id={id} className="w-full" onBlur={onBlur}>
-                          <SelectValue
-                            placeholder={i18n.t("modelInfoView.placeholderHealthCheckModel", {
-                              defaultValue: "Select existing health check model",
-                            })}
-                          />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value={null}>{i18n.t("common.none", { defaultValue: "None" })}</SelectItem>
-                          {healthCheckModelOptions.map((option) => (
-                            <SelectItem key={option.value} value={option.value}>
-                              {option.label}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                        onValueChange={(selected) => onChange(selected)}
+                        onBlur={onBlur}
+                        placeholder={i18n.t("modelInfoView.placeholderHealthCheckModel", {
+                          defaultValue: "Select existing health check model",
+                        })}
+                        aria-label={i18n.t("modelInfoView.fieldHealthCheckModel", {
+                          defaultValue: "Health Check Model",
+                        })}
+                      />
                     )}
                   </FormField>
                 ) : (

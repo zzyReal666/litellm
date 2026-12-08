@@ -94,7 +94,7 @@ describe("AdvancedSettings", () => {
     expect(input.value).toBe("1234567890");
   });
 
-  it("caps custom pricing inputs at ten integer digits and six decimals", async () => {
+  it("caps custom pricing inputs at four integer digits and six decimals", async () => {
     renderAdvancedSettings();
     fireEvent.click(screen.getByText("Advanced Settings"));
     fireEvent.click(screen.getByRole("switch", { name: "Custom Pricing" }));
@@ -102,7 +102,7 @@ describe("AdvancedSettings", () => {
     const input = (await screen.findByLabelText("Input Cost (per 1M tokens)")) as HTMLInputElement;
     fireEvent.change(input, { target: { value: "1234567890123.123456789" } });
 
-    expect(input.value).toBe("1234567890.123456");
+    expect(input.value).toBe("1234.123456");
   });
 
   it("rejects a custom pricing input above the amount range", async () => {
@@ -111,9 +111,9 @@ describe("AdvancedSettings", () => {
     fireEvent.click(screen.getByRole("switch", { name: "Custom Pricing" }));
 
     const input = await screen.findByLabelText("Input Cost (per 1M tokens)");
-    fireEvent.change(input, { target: { value: "9999999999" } });
+    fireEvent.change(input, { target: { value: "1001" } });
 
-    expect(await screen.findByText(/Enter an amount from 0 to 1000000000/)).toBeInTheDocument();
+    expect(await screen.findByText(/Enter an amount from 0 to 1000/)).toBeInTheDocument();
   });
 
   it("accepts a custom pricing input on the amount boundary after an invalid one", async () => {
@@ -122,12 +122,12 @@ describe("AdvancedSettings", () => {
     fireEvent.click(screen.getByRole("switch", { name: "Custom Pricing" }));
 
     const input = await screen.findByLabelText("Input Cost (per 1M tokens)");
-    fireEvent.change(input, { target: { value: "1000000001" } });
-    expect(await screen.findByText(/Enter an amount from 0 to 1000000000/)).toBeInTheDocument();
+    fireEvent.change(input, { target: { value: "1001" } });
+    expect(await screen.findByText(/Enter an amount from 0 to 1000/)).toBeInTheDocument();
 
-    fireEvent.change(input, { target: { value: "1000000000" } });
+    fireEvent.change(input, { target: { value: "1000" } });
     await waitFor(() => {
-      expect(screen.queryByText(/Enter an amount from 0 to 1000000000/)).not.toBeInTheDocument();
+      expect(screen.queryByText(/Enter an amount from 0 to 1000/)).not.toBeInTheDocument();
     });
   });
 });
