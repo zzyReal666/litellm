@@ -1,5 +1,5 @@
 import React from "react";
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { renderWithProviders } from "@/../tests/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import AddGuardrailForm from "./add_guardrail_form";
@@ -55,6 +55,17 @@ describe("AddGuardrailForm required-field validation", () => {
     expect(await screen.findByText("Please enter a guardrail name")).toBeInTheDocument();
     expect(screen.getByText("Please select a provider")).toBeInTheDocument();
     expect(screen.getByLabelText("Guardrail Provider")).toBeInTheDocument();
+  });
+
+  it("drops the required error as soon as a valid value is typed, without waiting for blur", async () => {
+    renderForm();
+
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(await screen.findByText("Please enter a guardrail name")).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText("Guardrail Name"), { target: { value: "qa-guardrail" } });
+
+    await waitFor(() => expect(screen.queryByText("Please enter a guardrail name")).not.toBeInTheDocument());
   });
 });
 

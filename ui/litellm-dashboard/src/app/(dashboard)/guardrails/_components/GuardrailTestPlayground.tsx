@@ -211,7 +211,11 @@ const GuardrailTestPlayground: React.FC<GuardrailTestPlaygroundProps> = ({
 
               <div className="border-t border-border bg-muted/40 p-3">
                 <span className="text-xs text-muted-foreground">
-                  {selectedGuardrails.size} of {filteredGuardrails.length} selected
+                  {i18n.t("guardrails.guardrailTestPlayground.selectedCount", {
+                    selected: selectedGuardrails.size,
+                    total: filteredGuardrails.length,
+                    defaultValue: "{{selected}} of {{total}} selected",
+                  })}
                 </span>
               </div>
             </div>

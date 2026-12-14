@@ -1,6 +1,7 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import i18n from "@/lib/i18n";
 import GuardrailTestPlayground from "./GuardrailTestPlayground";
 
 vi.mock("@/components/networking");
@@ -70,4 +71,26 @@ describe("GuardrailTestPlayground", () => {
     // Verify the selected count
     expect(screen.getByText("1 of 1 selected")).toBeInTheDocument();
   });
+
+  it("localizes the selection counter to Chinese", async () => {
+    await i18n.changeLanguage("zh-CN");
+    const user = userEvent.setup();
+
+    render(
+      <GuardrailTestPlayground
+        guardrailsList={mockGuardrails}
+        isLoading={false}
+        accessToken={mockAccessToken}
+        onClose={vi.fn()}
+      />,
+    );
+
+    await user.click(screen.getByText("test-guardrail"));
+
+    expect(await screen.findByText("已选 1 / 1")).toBeInTheDocument();
+  });
+});
+
+afterEach(async () => {
+  await i18n.changeLanguage("en");
 });

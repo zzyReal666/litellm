@@ -249,7 +249,7 @@ const AddGuardrailForm: React.FC<AddGuardrailFormProps> = ({ visible, onClose, a
   ];
   const form = useForm<GuardrailFormValues>({
     defaultValues: INITIAL_VALUES,
-    mode: "onTouched",
+    mode: "onChange",
     reValidateMode: "onChange",
   });
   const watchedMode = useWatch({ control: form.control, name: "mode" });
