@@ -2,7 +2,7 @@ import { chromium } from "playwright-core";
 import fs from "node:fs";
 
 const BASE = process.env.AIG_BASE_URL || "http://192.168.7.112:4000";
-const USER = process.env.AIG_USER || "admin@sinocipher.local";
+const USER = process.env.AIG_USER || "";
 const PASS = process.env.AIG_PASS || "";
 const ROUTES = (process.env.AIG_ROUTES || "").split(",").filter(Boolean);
 const OUT = "/tmp/aig-dump";

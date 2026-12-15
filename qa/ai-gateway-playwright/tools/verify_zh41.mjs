@@ -12,8 +12,8 @@ const text = () => page.evaluate(() => document.body.innerText);
 
 await page.addInitScript(() => localStorage.setItem("litellm_ui_language", "zh-CN"));
 await page.goto(`${BASE}/ui/login`, { waitUntil: "domcontentloaded" });
-await page.locator('input[name="username"]').fill("admin@sinocipher.local");
-await page.locator('input[name="password"]').fill("Sinocipher@2026");
+await page.locator('input[name="username"]').fill(env.AIG_USER);
+await page.locator('input[name="password"]').fill(env.AIG_PASS);
 await page.locator('button[type="submit"]').first().click();
 await page.waitForURL((u) => !u.toString().includes("/login"), { timeout: 40000 });
 await page.waitForTimeout(2500);

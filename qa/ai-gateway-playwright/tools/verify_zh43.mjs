@@ -8,7 +8,7 @@ const BASE = env.AIG_BASE_URL;
 const MODEL_ID = "9d079edb-9ba4-4c6a-873b-ac9e081b6cff";
 const USER_ID = "1f1532fe-8cfe-4133-88f5-7a3670e80769";
 const TEAM_ID = "e3c3c10d-3217-414a-a429-65b94c738b01";
-const KEY_TOKEN = "10784a0d95f2fd05ec65eb7c4b82ef75a8cf46dc561eb454b2f2d355c978d788";
+const KEY_TOKEN = env.AIG_QA_KEY;
 const LONG_GUARDRAIL = "qa-长名称-这是一段非常非常长的护栏名称用于验证截断与完整提示-20261207";
 const out = {};
 const browser = await chromium.launch({ channel: "chrome", headless: true });
@@ -18,8 +18,8 @@ const shot = async (name) => { await page.screenshot({ path: `/tmp/zh43_${name}.
 
 await page.addInitScript(() => localStorage.setItem("litellm_ui_language", "zh-CN"));
 await page.goto(`${BASE}/ui/login`, { waitUntil: "domcontentloaded" });
-await page.locator('input[name="username"]').fill("admin@sinocipher.local");
-await page.locator('input[name="password"]').fill("Sinocipher@2026");
+await page.locator('input[name="username"]').fill(env.AIG_USER);
+await page.locator('input[name="password"]').fill(env.AIG_PASS);
 await page.locator('button[type="submit"]').first().click();
 await page.waitForURL((u) => !u.toString().includes("/login"), { timeout: 40000 });
 await page.waitForTimeout(2500);
