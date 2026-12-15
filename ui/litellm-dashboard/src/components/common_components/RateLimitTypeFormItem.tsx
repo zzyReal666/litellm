@@ -132,21 +132,20 @@ export const RateLimitTypeFormItem: React.FC<RateLimitTypeFormItemProps> = ({
       <ClearableSelect
         items={options.map((option) => ({
           value: option.value,
-          label: showDetailedDescriptions ? (
+          label: <span title={plainLabelText(t, option.value) ?? option.value}>{option.label}</span>,
+          optionLabel: showDetailedDescriptions ? (
             <span className="flex flex-col py-1">
               <span className="font-medium">{option.label}</span>
               <span className="mt-0.5 text-[11px] text-muted-foreground">{option.description}</span>
             </span>
-          ) : (
-            <span title={plainLabelText(t, option.value) ?? option.value}>
-              {plainLabelText(t, option.value) ?? option.value}
-            </span>
-          ),
+          ) : undefined,
         }))}
         value={value ?? null}
         onValueChange={(next) => onChange?.(next)}
         disabled={disabled}
         aria-label={rateLimitTypeLabelText(t, type)}
+        aria-invalid={ariaInvalid}
+        aria-describedby={ariaDescribedBy}
         placeholder={t("commonComponents.rateLimitTypeFormItem.selectPlaceholder", {
           defaultValue: "Select rate limit type",
         })}

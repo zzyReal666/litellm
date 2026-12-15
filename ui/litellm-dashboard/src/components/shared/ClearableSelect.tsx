@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 export interface ClearableSelectOption {
   readonly value: string;
   readonly label: ReactNode;
+  readonly optionLabel?: ReactNode;
 }
 
 interface ClearableSelectProps {
@@ -20,6 +21,8 @@ interface ClearableSelectProps {
   disabled?: boolean;
   className?: string;
   "aria-label"?: string;
+  "aria-invalid"?: true;
+  "aria-describedby"?: string;
   onBlur?: () => void;
 }
 
@@ -33,6 +36,8 @@ export function ClearableSelect({
   className,
   onBlur,
   "aria-label": ariaLabel,
+  "aria-invalid": ariaInvalid,
+  "aria-describedby": ariaDescribedBy,
 }: ClearableSelectProps) {
   const { t } = useTranslation();
   const hasValue = value !== null && value !== "";
@@ -50,13 +55,15 @@ export function ClearableSelect({
           className={`w-full ${hasValue ? "pr-14" : ""} ${className ?? ""}`}
           onBlur={onBlur}
           aria-label={ariaLabel}
+          aria-invalid={ariaInvalid}
+          aria-describedby={ariaDescribedBy}
         >
           <SelectValue placeholder={placeholder} />
         </SelectTrigger>
         <SelectContent>
           {items.map((item) => (
             <SelectItem key={item.value} value={item.value}>
-              {item.label}
+              {item.optionLabel ?? item.label}
             </SelectItem>
           ))}
         </SelectContent>

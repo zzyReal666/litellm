@@ -9,7 +9,6 @@ import { SimpleTooltip } from "@/components/ui/tooltip";
 import { validatorRules } from "../common_components/formRules";
 import { MountedFormField, type MountedFormValues } from "../common_components/MountedFormField";
 import { Providers } from "../provider_info_helpers";
-import i18n from "@/lib/i18n";
 
 interface ModelMapping {
   public_name: string;
@@ -188,7 +187,7 @@ const ConditionalPublicModelName: React.FC = () => {
       });
       if (!sameMappings(currentMappings, updatedMappings)) {
         form.setValue("model_mappings", updatedMappings);
-        if (updatedMappings.every((mapping) => mapping.public_name && mapping.litellm_model)) {
+        if (updatedMappings.every((mapping) => mapping.public_name?.trim() && mapping.litellm_model?.trim())) {
           form.clearErrors("model_mappings");
         }
       }
@@ -243,7 +242,7 @@ const ConditionalPublicModelName: React.FC = () => {
         });
 
         form.setValue("model_mappings", mappings);
-        if (mappings.every((mapping) => mapping.public_name && mapping.litellm_model)) {
+        if (mappings.every((mapping) => mapping.public_name?.trim() && mapping.litellm_model?.trim())) {
           form.clearErrors("model_mappings");
         }
       }

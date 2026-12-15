@@ -3,7 +3,6 @@ import i18n from "@/lib/i18n";
 import {
   boundedAmountInputField,
   boundedLimitInputField,
-  isValidBoundedLimitValue,
   PARALLEL_REQUESTS_BOUNDS,
   rateLimitInputField,
   RPM_BOUNDS,
@@ -152,7 +151,7 @@ export const toKeyEditFormValues = (keyData: KeyResponse): KeyEditFormValues => 
 });
 
 const isNonBlankModelLimit = (value: unknown, bounds: LimitBounds): boolean =>
-  value !== null && value !== undefined && String(value).trim() !== "" && isValidBoundedLimitValue(value, bounds);
+  typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= bounds.max;
 
 const modelLimitError = (raw: string | undefined, bounds: LimitBounds): string | undefined => {
   const text = raw?.trim() ?? "";

@@ -37,7 +37,6 @@ import {
   type LoggingOnlyScopeChoice,
 } from "./guardrail_info_helpers";
 import { StreamScopeFormField } from "./StreamScopeFields";
-import { visibleGuardrailModes } from "@/lib/hiddenProductEntries";
 import { guardrailModeLabel } from "./guardrail_display_labels";
 import { Logo } from "@/components/molecules/logo/Logo";
 import { MultiSelect } from "@/components/shared/MultiSelect";
@@ -852,9 +851,7 @@ const AddGuardrailForm: React.FC<AddGuardrailFormProps> = ({ visible, onClose, a
       [providerLabels[key] ?? key, ...(guardrail_provider_search_aliases[guardrail_provider_map[key]] ?? [])].some(
         (term) => providerFilter.contains(term, query),
       );
-    const supportedModes = visibleGuardrailModes(
-      getSupportedModesForProvider(guardrailSettings, selectedProvider) ?? DEFAULT_MODES,
-    );
+    const supportedModes = getSupportedModesForProvider(guardrailSettings, selectedProvider) ?? DEFAULT_MODES;
     return (
       <FieldGroup>
         <GuardrailField

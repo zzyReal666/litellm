@@ -1,9 +1,8 @@
 import { LoaderCircle } from "lucide-react";
-import React from "react";
+import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import NumericalInput from "@/components/shared/numerical_input";
 import { MAX_RETRIES, RETRIES_BOUNDS, RETRIES_DIGITS, clampBoundedLimitText } from "@/lib/forms/rateLimitField";
@@ -81,11 +80,38 @@ const ModelRetrySettingsTab = ({
     });
   };
 
+  const [invalidInputs, setInvalidInputs] = useState<Record<string, boolean>>({});
+  const invalidInputKey = (retryPolicyKey: string) =>
+    `${isGlobalScope ? "global" : (selectedModelGroup ?? "")}:${retryPolicyKey}`;
+
+  const setInputInvalid = (retryPolicyKey: string, invalid: boolean) => {
+    const key = invalidInputKey(retryPolicyKey);
+    setInvalidInputs((prev) => {
+      const next = { ...prev };
+      if (invalid) {
+        next[key] = true;
+      } else {
+        delete next[key];
+      }
+      return next;
+    });
+  };
+
   const handleRetryCountChange = (retryPolicyKey: string, rawValue: string) => {
     const value = rawValue === "" ? null : Number(rawValue);
-    if (value !== null && !isValidRetryCount(value)) return;
+    const invalid = value !== null && !isValidRetryCount(value);
+    setInputInvalid(retryPolicyKey, invalid);
+    if (invalid) return;
     if (isGlobalScope) setGlobalValue(retryPolicyKey, value);
     else setModelOverride(retryPolicyKey, value);
+  };
+
+  const handleRetryCountInputChange = (retryPolicyKey: string, event: React.ChangeEvent<HTMLInputElement>) => {
+    const text = clampBoundedLimitText(event.currentTarget.value, RETRIES_BOUNDS);
+    if (text !== event.currentTarget.value) {
+      event.currentTarget.value = text;
+    }
+    handleRetryCountChange(retryPolicyKey, text);
   };
 
   return (
@@ -161,23 +187,31 @@ const ModelRetrySettingsTab = ({
                   )}
                 </td>
                 <td className="flex items-center gap-2">
-                  <Input
+                  <NumericalInput
                     className="w-28"
-                    type="number"
                     aria-label={t("pages.modelRetrySettings.retryCountLabel", {
                       exceptionType,
                       defaultValue: `${exceptionType} retry count`,
                     })}
                     min={0}
                     step={1}
+                    maxLength={RETRIES_DIGITS}
                     value={isGlobalScope ? inheritedValue : hasOverride ? override : ""}
                     placeholder={isGlobalScope ? undefined : String(inheritedValue)}
-                    onChange={(event) => handleRetryCountChange(retryPolicyKey, event.currentTarget.value)}
+                    onChange={(event: React.ChangeEvent<HTMLInputElement>) => handleRetryCountInputChange(retryPolicyKey, event)}
                   />
                   {!isGlobalScope && hasOverride && (
                     <Button variant="ghost" size="xs" onClick={() => setModelOverride(retryPolicyKey, null)}>
                       {t("common.reset", { defaultValue: "Reset" })}
                     </Button>
+                  )}
+                  {invalidInputs[invalidInputKey(retryPolicyKey)] && (
+                    <span className="text-xs text-destructive" role="alert">
+                      {t("pages.modelRetrySettings.retryRange", {
+                        defaultValue: `Enter a whole number from 0 to ${MAX_RETRIES}`,
+                        max: MAX_RETRIES,
+                      })}
+                    </span>
                   )}
                 </td>
               </tr>
@@ -185,7 +219,7 @@ const ModelRetrySettingsTab = ({
           })}
         </tbody>
       </table>
-      <Button onClick={handleSaveRetrySettings} disabled={isSaving}>
+      <Button onClick={handleSaveRetrySettings} disabled={isSaving || Object.keys(invalidInputs).length > 0}>
         {isSaving && <LoaderCircle className="animate-spin" />}
         {t("common.save", { defaultValue: "Save" })}
       </Button>

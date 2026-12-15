@@ -22,6 +22,7 @@ import NumericalInput from "../shared/numerical_input";
 import {
   boundedLimitInputField,
   clampBoundedLimitText,
+  type LimitBounds,
   RPM_BOUNDS,
   RPM_LIMIT_DIGITS,
   TPM_BOUNDS,
@@ -58,6 +59,18 @@ const buildSchema = (keyIsExpired: boolean): z.ZodType<RegenerateKeyFormValues, 
   };
 
   return z.object(shape);
+};
+
+const applyBoundedLimitText = (
+  event: React.ChangeEvent<HTMLInputElement>,
+  bounds: LimitBounds,
+  onChange: (value: string | null) => void,
+): void => {
+  const text = clampBoundedLimitText(event.target.value, bounds);
+  if (text !== event.target.value) {
+    event.target.value = text;
+  }
+  onChange(text === "" ? null : text);
 };
 
 const labelWithHint = (label: string, hint: string): React.ReactNode => (
@@ -259,13 +272,9 @@ export function RegenerateKeyModal({ selectedToken, visible, onClose, onKeyUpdat
                         value={value ?? ""}
                         min={0}
                         maxLength={TPM_LIMIT_DIGITS}
-                        onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
-                          const text = clampBoundedLimitText(event.target.value, TPM_BOUNDS);
-                          if (text !== event.target.value) {
-                            event.target.value = text;
-                          }
-                          onChange(text === "" ? null : text);
-                        }}
+                        onChange={(event: React.ChangeEvent<HTMLInputElement>) =>
+                          applyBoundedLimitText(event, TPM_BOUNDS, onChange)
+                        }
                       />
                     )}
                   </FormField>
@@ -282,13 +291,9 @@ export function RegenerateKeyModal({ selectedToken, visible, onClose, onKeyUpdat
                         value={value ?? ""}
                         min={0}
                         maxLength={RPM_LIMIT_DIGITS}
-                        onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
-                          const text = clampBoundedLimitText(event.target.value, RPM_BOUNDS);
-                          if (text !== event.target.value) {
-                            event.target.value = text;
-                          }
-                          onChange(text === "" ? null : text);
-                        }}
+                        onChange={(event: React.ChangeEvent<HTMLInputElement>) =>
+                          applyBoundedLimitText(event, RPM_BOUNDS, onChange)
+                        }
                       />
                     )}
                   </FormField>

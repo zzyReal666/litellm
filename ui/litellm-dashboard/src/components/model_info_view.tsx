@@ -693,7 +693,7 @@ export default function ModelInfoView({
                 <ModelPricingSummary model={modelData} />
               </Card>
               <Card className="block p-6">
-                <p className="text-sm">{i18n.t("modelInfoView.team", { defaultValue: "Team" })}</p>
+                <p className="text-sm">{i18n.t("modelInfoView.fieldTeam", { defaultValue: "Team" })}</p>
                 <div className="mt-2 overflow-hidden">
                   {teamAlias ? (
                     <>
@@ -719,8 +719,8 @@ export default function ModelInfoView({
                   {i18n.t("molecules.modelsColumns.modelAccessGroup", { defaultValue: "Model Access Group" })}
                 </p>
                 <div className="mt-2 flex flex-wrap gap-1">
-                  {(auditModelInfo?.access_groups ?? []).length > 0 ? (
-                    (auditModelInfo?.access_groups ?? []).map((group: string) => (
+                  {(Array.isArray(auditModelInfo?.access_groups) ? auditModelInfo!.access_groups : []).length > 0 ? (
+                    (auditModelInfo!.access_groups as string[]).map((group: string) => (
                       <Badge key={group} variant="outline" className="max-w-full truncate" title={group}>
                         {group}
                       </Badge>

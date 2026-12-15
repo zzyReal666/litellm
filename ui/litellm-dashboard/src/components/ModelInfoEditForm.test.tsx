@@ -292,6 +292,17 @@ describe("model price and timeout bounds", () => {
     expect(onSubmit.mock.calls[0][0].timeout).toBe("1000");
   });
 
+  it("shows the timeout range error for a stored timeout above the cap instead of silently blocking submit", async () => {
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
+    const user = userEvent.setup({ pointerEventsCheck: PointerEventsCheckLevel.Never });
+    renderForm({ onSubmit, litellmParams: { model: "gpt-4o", timeout: 3600 } });
+
+    await user.click(screen.getByRole("button", { name: /save changes/i }));
+
+    expect(await screen.findByText(/Enter whole seconds from 0 to 1000/)).toBeInTheDocument();
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
   it("rejects a price one above the cap", async () => {
     const onSubmit = vi.fn().mockResolvedValue(undefined);
     const user = userEvent.setup({ pointerEventsCheck: PointerEventsCheckLevel.Never });

@@ -205,6 +205,16 @@ function CredentialsCell({ credentialName, label }: { credentialName: string | u
   );
 }
 
+const displayActor = (
+  actor: string | null | undefined,
+  t: (key: string, options?: { defaultValue?: string }) => string,
+): string => {
+  if (actor === "default_user_id" || actor === "litellm_proxy_admin") {
+    return t("molecules.modelsColumns.adminActor", { defaultValue: "Administrator" });
+  }
+  return actor || t("common.unknown", { defaultValue: "Unknown" });
+};
+
 function CreatedByCell({ model }: { model: ModelData }) {
   const { t } = useTranslation();
   const isConfigModel = !model.model_info?.db_model;
@@ -213,9 +223,7 @@ function CreatedByCell({ model }: { model: ModelData }) {
   const actor = model.model_info.created_by || updatedBy;
   const primary = isConfigModel
     ? t("molecules.modelsColumns.definedInConfig", { defaultValue: "Defined in config" })
-    : actor === "default_user_id" || actor === "litellm_proxy_admin"
-      ? t("molecules.modelsColumns.adminActor", { defaultValue: "Administrator" })
-      : actor || t("common.unknown", { defaultValue: "Unknown" });
+    : displayActor(actor, t);
   const secondaryForDbModel =
     createdAt ??
     formatShortDate(model.model_info.updated_at ?? null) ??

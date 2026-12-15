@@ -500,7 +500,7 @@ const AdvancedSettings: React.FC<AdvancedSettingsProps> = ({
                   <MountedFormField
                     name="input_cost_per_second"
                     label={t("addModel.advancedSettings.costPerSecondLabel", { defaultValue: "Cost Per Second" })}
-                    rules={usageCostRules(t)}
+                    rules={{ validate: (rule: unknown, value: unknown) => validateNumber(t)(rule, value).then(() => true) }}
                     className="mb-4"
                   >
                     {(control) => (
@@ -509,6 +509,9 @@ const AdvancedSettings: React.FC<AdvancedSettingsProps> = ({
                         value={(control.value as string | undefined) ?? ""}
                         onChange={control.onChange}
                         onBlur={control.onBlur}
+                        min={0}
+                        maxLength={MAX_LIMIT_DIGITS}
+                        maxDecimals={8}
                       />
                     )}
                   </MountedFormField>

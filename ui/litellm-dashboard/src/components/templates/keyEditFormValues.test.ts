@@ -88,6 +88,11 @@ describe("keyEditFormSchema bounded numeric limits", () => {
   });
 
   it("rejects per-model limits that are not a JSON object of numbers", () => {
+    expect(parse({ model_tpm_limit: '{"gpt-4": 100}' }).success).toBe(true);
+    expect(parse({ model_tpm_limit: '{"gpt-4": "100"}' }).success).toBe(false);
+    expect(parse({ model_tpm_limit: '{"gpt-4": [100]}' }).success).toBe(false);
+    expect(parse({ model_tpm_limit: '{"gpt-4": "1e5"}' }).success).toBe(false);
+    expect(parse({ model_tpm_limit: '{"gpt-4": true}' }).success).toBe(false);
     expect(parse({ model_tpm_limit: "not json" }).success).toBe(false);
     expect(parse({ model_tpm_limit: "[1, 2]" }).success).toBe(false);
     expect(parse({ model_rpm_limit: '{"gpt-4": "many"}' }).success).toBe(false);

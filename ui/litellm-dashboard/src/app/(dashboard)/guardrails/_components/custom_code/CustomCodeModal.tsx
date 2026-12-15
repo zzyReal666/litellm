@@ -4,7 +4,7 @@ import { createGuardrailCall, updateGuardrailCall, testCustomCodeGuardrail } fro
 import { toast } from "@/lib/toast";
 import i18n from "@/lib/i18n";
 import { loggingOnlyContinueFromParams, loggingOnlyScopeToChoice } from "../guardrail_info_helpers";
-import { isGuardrailModeHidden } from "@/lib/hiddenProductEntries";
+import { visibleGuardrailModes } from "@/lib/hiddenProductEntries";
 import type { LoggingOnlyScope, LoggingOnlyScopeChoice } from "../guardrail_info_helpers";
 import {
   CustomCodeLoggingOnlyScopeSelect,
@@ -316,8 +316,8 @@ const CustomCodeModal: React.FC<CustomCodeModalProps> = ({ visible, onClose, onS
       }
 
       // Use first request-like or response-like mode for test input_type
-      const requestModes = ["pre_call", "pre_mcp_call"];
-      const responseModes = ["post_call", "post_mcp_call"].filter((mode) => !isGuardrailModeHidden(mode));
+      const requestModes = visibleGuardrailModes(["pre_call", "pre_mcp_call"]);
+      const responseModes = visibleGuardrailModes(["post_call", "post_mcp_call"]);
       const testInputType: "request" | "response" = mode.some((m) => requestModes.includes(m))
         ? "request"
         : mode.some((m) => responseModes.includes(m))

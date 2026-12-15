@@ -9,15 +9,12 @@ import {
   MAX_TIMEOUT_SECONDS,
   TIMEOUT_DIGITS,
   clampModelPriceText,
-  clampTimeoutText,
   isValidModelPriceValue,
   isValidTimeoutValue,
   RETRIES_BOUNDS,
   RPM_BOUNDS,
   TPM_BOUNDS,
   boundedLimitValidator,
-  isValidAmountValue,
-  isValidRateLimitValue,
   type LimitBounds,
 } from "@/lib/forms/rateLimitField";
 import { useTranslation } from "react-i18next";
@@ -122,12 +119,11 @@ const RATE_LIMIT_FIELDS: readonly BoundedLimitField[] = [
   { name: "max_retries", bounds: RETRIES_BOUNDS },
 ];
 
-const boundedLimitInputLimits = (bounds: LimitBounds): { readonly maxLength: number; readonly max: number } => ({
+const boundedLimitInputLimits = (bounds: LimitBounds): { readonly maxLength: number } => ({
   maxLength: bounds.maxDigits,
-  max: bounds.max,
 });
 
-const TIMEOUT_INPUT_LIMITS = { maxLength: TIMEOUT_DIGITS, max: MAX_TIMEOUT_SECONDS } as const;
+const TIMEOUT_INPUT_LIMITS = { maxLength: TIMEOUT_DIGITS } as const;
 
 const TIMEOUT_FIELDS: readonly ModelEditFieldName[] = ["timeout", "stream_timeout"];
 
@@ -570,7 +566,7 @@ const ModelInfoEditForm: React.FC<ModelInfoEditFormProps> = ({
     name: ModelEditFieldName,
     field: { readonly label: React.ReactNode; readonly placeholder: string },
     stored: unknown,
-    limits: { readonly maxLength: number; readonly max: number },
+    limits: { readonly maxLength: number },
   ) => {
     const required = REQUIRED_EDIT_FIELDS.has(name);
     return (
@@ -585,7 +581,6 @@ const ModelInfoEditForm: React.FC<ModelInfoEditFormProps> = ({
                 value={value ?? ""}
                 placeholder={field.placeholder}
                 min={0}
-                max={limits.max}
                 maxLength={limits.maxLength}
                 onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
                   onChange(event);

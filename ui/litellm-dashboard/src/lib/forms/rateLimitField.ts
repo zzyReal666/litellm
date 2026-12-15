@@ -230,12 +230,22 @@ export const isValidAmountValue = (value: unknown): boolean => {
   return Number.isFinite(numeric) && numeric >= 0 && numeric <= MAX_AMOUNT;
 };
 
+const normalizeNumberish = (value: string | number | null | undefined): number | null | undefined => {
+  if (value === undefined) {
+    return undefined;
+  }
+  if (value === null || isBlank(value)) {
+    return null;
+  }
+  return Number(value);
+};
+
 export const rateLimitField = (source: TranslateSource) => {
   const message = rateLimitMessage(source);
   return z
     .union([z.string(), z.number()])
     .nullish()
-    .transform((value) => (value === undefined ? undefined : value === null || isBlank(value) ? null : Number(value)))
+    .transform((value) => normalizeNumberish(value))
     .pipe(
       z.number({ error: message }).int(message).nonnegative(message).max(MAX_RATE_LIMIT, message).nullable().optional(),
     );
@@ -254,7 +264,7 @@ export const boundedAmountField = (source: TranslateSource) => {
   return z
     .union([z.string(), z.number()])
     .nullish()
-    .transform((value) => (value === undefined ? undefined : value === null || isBlank(value) ? null : Number(value)))
+    .transform((value) => normalizeNumberish(value))
     .pipe(
       z
         .number({ error: message })

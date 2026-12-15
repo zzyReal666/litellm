@@ -7,7 +7,7 @@ import AddGuardrailForm from "./add_guardrail_form";
 vi.mock("@/components/networking", () => ({
   createGuardrailCall: vi.fn(),
   getGuardrailProviderSpecificParams: vi.fn().mockResolvedValue({}),
-  getGuardrailUISettings: vi.fn().mockResolvedValue({}),
+  getGuardrailUISettings: vi.fn().mockResolvedValue({ supported_modes: ["pre_call", "post_call", "post_mcp_call"] }),
   modelAvailableCall: vi.fn().mockResolvedValue({ data: [] }),
 }));
 

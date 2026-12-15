@@ -206,6 +206,23 @@ describe("ModelRetrySettingsTab", () => {
     expect(updater({ BadRequestErrorRetries: 3 })).toMatchObject({ BadRequestErrorRetries: 0 });
   });
 
+  it("flags a retry count above 100 and blocks saving until it is corrected", async () => {
+    const user = userEvent.setup();
+    const handleSaveRetrySettings = vi.fn();
+    render(<ModelRetrySettingsTab {...buildProps({ handleSaveRetrySettings })} />);
+
+    const input = screen.getByRole("spinbutton", { name: /NotFoundError \(404\) retry count$/ });
+    fireEvent.change(input, { target: { value: "101" } });
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("0 to 100");
+    expect(screen.getByRole("button", { name: /save/i })).toBeDisabled();
+
+    fireEvent.change(input, { target: { value: "100" } });
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /save/i }));
+    expect(handleSaveRetrySettings).toHaveBeenCalledTimes(1);
+  });
+
   it("should disable the Save button while a save is in flight", () => {
     render(<ModelRetrySettingsTab {...buildProps({ isSaving: true })} />);
 

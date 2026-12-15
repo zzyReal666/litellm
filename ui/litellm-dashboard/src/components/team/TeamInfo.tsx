@@ -375,7 +375,10 @@ const toNullableNumber = (value: string | number | null | undefined): number | n
   if (value === undefined) {
     return undefined;
   }
-  return String(value).trim() === "" ? null : Number(value);
+  if (value === null || String(value).trim() === "") {
+    return null;
+  }
+  return Number(value);
 };
 
 const teamUpdateFieldsSchema = z.object({

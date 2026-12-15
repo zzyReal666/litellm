@@ -1,7 +1,7 @@
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import React, { useEffect, useRef } from "react";
-import { useFormContext, useWatch, type UseFormReturn } from "react-hook-form";
+import { useFormContext, useWatch } from "react-hook-form";
 import { describe, expect, it } from "vitest";
 import { MountedFormHost } from "../../../tests/mounted-form-host";
 import type { MountedFormValues } from "../common_components/MountedFormField";
@@ -73,10 +73,8 @@ describe("ConditionalPublicModelName", () => {
 
   it("clears the stale mapping-required error once the public model name is filled", async () => {
     const user = userEvent.setup();
-    let api: UseFormReturn<MountedFormValues> | null = null;
     const Probe: React.FC = () => {
       const form = useFormContext<MountedFormValues>();
-      api = form;
       const message = form.formState.errors.model_mappings?.message;
       return (
         <div>
@@ -84,6 +82,12 @@ describe("ConditionalPublicModelName", () => {
             aria-label="public name"
             onChange={(event) => form.setValue("custom_model_name", event.target.value)}
           />
+          <button
+            type="button"
+            onClick={() => form.setError("model_mappings", { message: "At least one model mapping required" })}
+          >
+            set error
+          </button>
           <span data-testid="mapping-error">{message ? String(message) : ""}</span>
         </div>
       );
@@ -102,9 +106,7 @@ describe("ConditionalPublicModelName", () => {
       </MountedFormHost>,
     );
 
-    act(() => {
-      api!.setError("model_mappings", { message: "At least one model mapping required" });
-    });
+    await user.click(screen.getByRole("button", { name: "set error" }));
     expect(screen.getByTestId("mapping-error")).toHaveTextContent("At least one model mapping required");
 
     await user.type(screen.getByLabelText("public name"), "my-custom-model");

@@ -1196,6 +1196,29 @@ describe("TeamInfoView", () => {
       });
     });
 
+    it("keeps unset team and member rate limits as null instead of zero when saving", async () => {
+      const user = userEvent.setup({ delay: null });
+      vi.mocked(networking.teamInfoCall).mockResolvedValue(createMockTeamData({}));
+      vi.mocked(networking.teamUpdateCall).mockResolvedValue({ data: {}, team_id: "123" } as never);
+
+      renderWithProviders(<TeamInfoView {...defaultProps} />);
+      await waitFor(() => expect(screen.queryAllByText("Test Team").length).toBeGreaterThan(0));
+
+      await user.click(screen.getByRole("tab", { name: "Settings" }));
+      await user.click(await screen.findByRole("button", { name: /edit settings/i }));
+      await screen.findByLabelText("Team Name");
+      await user.click(screen.getByRole("button", { name: /save changes/i }));
+
+      await waitFor(() => {
+        expect(networking.teamUpdateCall).toHaveBeenCalledWith(
+          "test-token",
+          expect.objectContaining({ tpm_limit: null, rpm_limit: null }),
+        );
+        const payload = vi.mocked(networking.teamUpdateCall).mock.calls[0][1] as Record<string, unknown>;
+        expect(payload.team_member_tpm_limit ?? null).toBeNull();
+      });
+    });
+
     it("invalidates the cached team list and team detail queries after saving team settings", async () => {
       const user = userEvent.setup({ delay: null });
       vi.mocked(networking.teamInfoCall).mockResolvedValue(createMockTeamData({ models: ["gpt-4"] }));

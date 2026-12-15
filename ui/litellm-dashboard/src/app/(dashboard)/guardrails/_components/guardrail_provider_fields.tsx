@@ -96,13 +96,14 @@ const commitObjectField = (raw: string, onChange: (value: unknown) => void): voi
   }
   if (isPlainObject(parsed)) {
     onChange(parsed);
-  } else {
-    toast.error(
-      i18n.t("guardrails.guardrailProviderFields.invalidJsonObject", {
-        defaultValue: "Enter a valid JSON object for this configuration",
-      }),
-    );
+    return;
   }
+  toast.error(
+    i18n.t("guardrails.guardrailProviderFields.invalidJsonObject", {
+      defaultValue: "Enter a valid JSON object for this configuration",
+    }),
+  );
+  onChange(next);
 };
 
 const fieldRules = (field: ProviderParam, fieldKey: string): GuardrailFieldRules | undefined => {
@@ -117,6 +118,52 @@ const fieldRules = (field: ProviderParam, fieldKey: string): GuardrailFieldRules
         }),
       )
     : undefined;
+};
+
+interface ObjectFieldInputProps {
+  id?: string;
+  name?: string;
+  value: unknown;
+  placeholder?: string;
+  onChange: (value: unknown) => void;
+  onBlur: () => void;
+  aria: Record<string, unknown>;
+}
+
+const serializeObjectField = (value: unknown): string =>
+  typeof value === "object" && value !== null ? JSON.stringify(value, null, 2) : asText(value);
+
+const ObjectFieldInput: React.FC<ObjectFieldInputProps> = ({
+  id,
+  name,
+  value,
+  placeholder,
+  onChange,
+  onBlur,
+  aria,
+}) => {
+  const [raw, setRaw] = React.useState(() => serializeObjectField(value));
+  const [lastValue, setLastValue] = React.useState(value);
+
+  if (value !== lastValue) {
+    setLastValue(value);
+    setRaw(serializeObjectField(value));
+  }
+
+  return (
+    <Textarea
+      id={id}
+      name={name}
+      placeholder={placeholder}
+      value={raw}
+      onChange={(event) => setRaw(event.target.value)}
+      onBlur={(event) => {
+        commitObjectField(event.target.value, onChange);
+        onBlur();
+      }}
+      {...aria}
+    />
+  );
 };
 
 interface ProviderFieldInputProps {
@@ -211,20 +258,15 @@ const ProviderFieldInput: React.FC<ProviderFieldInputProps> = ({ descriptor, fie
   }
 
   if (descriptor.type === "object") {
-    const objectValue = typeof value === "object" && value !== null ? JSON.stringify(value, null, 2) : asText(value);
     return (
-      <Textarea
+      <ObjectFieldInput
         id={id}
         name={name}
-        ref={ref}
+        value={value}
         placeholder={description}
-        value={objectValue}
-        onChange={(event) => onChange(event.target.value)}
-        onBlur={(event) => {
-          commitObjectField(event.target.value, onChange);
-          onBlur();
-        }}
-        {...aria}
+        onChange={onChange}
+        onBlur={onBlur}
+        aria={aria}
       />
     );
   }

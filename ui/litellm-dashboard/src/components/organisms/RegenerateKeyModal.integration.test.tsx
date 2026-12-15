@@ -129,20 +129,37 @@ describe("RegenerateKeyModal submit payload", () => {
   });
 
   it.each([
-    ["TPM Limit", "tpm_limit"],
-    ["RPM Limit", "rpm_limit"],
-  ])("still submits a fractional %s rather than letting a step constraint block it", async (label, key) => {
+    ["TPM Limit", /Enter a whole number from 0 to .* for TPM/],
+    ["RPM Limit", /Enter a whole number from 0 to .* for RPM/],
+  ])("blocks a fractional %s instead of submitting it", async (label, message) => {
     const user = userEvent.setup();
     renderModal();
 
-    const input = screen.getByLabelText(label);
+    const input = screen.getByLabelText(label as string);
     await user.clear(input);
     await user.type(input, "12.7");
 
     await regenerate(user);
 
+    expect(await screen.findByText(message as RegExp)).toBeInTheDocument();
+    expect(mockRegenerateKeyCall).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["TPM Limit", "tpm_limit", "10000000000"],
+    ["RPM Limit", "rpm_limit", "1000000"],
+  ])("accepts the %s boundary value", async (label, key, boundary) => {
+    const user = userEvent.setup();
+    renderModal();
+
+    const input = screen.getByLabelText(label as string);
+    await user.clear(input);
+    await user.type(input, boundary as string);
+
+    await regenerate(user);
+
     await waitFor(() => expect(mockRegenerateKeyCall).toHaveBeenCalledOnce());
-    expect(submittedPayload()[key]).toBe(12.7);
+    expect(submittedPayload()[key as string]).toBe(Number(boundary));
   });
 
   it("sends null for cleared numbers and an empty string for a cleared duration", async () => {

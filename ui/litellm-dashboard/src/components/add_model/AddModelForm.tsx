@@ -356,8 +356,7 @@ const AddModelForm: React.FC<AddModelFormProps> = ({
                                 aria-label={i18n.t("addModel.addModelForm.clearMode", { defaultValue: "Clear mode" })}
                                 data-testid="clear-model-mode"
                                 className="absolute right-8 top-1/2 -translate-y-1/2 rounded-sm p-0.5 text-muted-foreground hover:text-foreground"
-                                onClick={(event) => {
-                                  event.preventDefault();
+                                onClick={() => {
                                   control.onChange(null);
                                   setTestMode("");
                                 }}
