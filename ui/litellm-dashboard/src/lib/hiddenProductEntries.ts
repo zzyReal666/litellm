@@ -24,6 +24,13 @@ export const HIDE_TEAM_EXPORT_CSV: boolean = true;
 
 export const HIDE_MODEL_TEAM_FIELD: boolean = true;
 
+export const HIDDEN_GUARDRAIL_MODES: ReadonlySet<string> = new Set(["post_mcp_call"]);
+
 export const isMenuGroupHidden = (groupLabel: string): boolean => HIDDEN_MENU_GROUP_LABELS.has(groupLabel);
 
 export const isMenuItemHidden = (itemKey: string): boolean => HIDDEN_MENU_ITEM_KEYS.has(itemKey);
+
+export const isGuardrailModeHidden = (mode: string): boolean => HIDDEN_GUARDRAIL_MODES.has(mode);
+
+export const visibleGuardrailModes = (modes: readonly string[]): string[] =>
+  modes.filter((mode) => !isGuardrailModeHidden(mode));

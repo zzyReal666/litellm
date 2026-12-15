@@ -1,4 +1,5 @@
 import i18n from "@/lib/i18n";
+import { isGuardrailModeHidden } from "@/lib/hiddenProductEntries";
 
 export const CODE_TEMPLATES = {
   empty: {
@@ -77,54 +78,163 @@ export const CODE_TEMPLATES = {
 
 export const PRIMITIVES = {
   [i18n.t("guardrails.customCodeModal.primCategoryReturnValues", { defaultValue: "Return Values" })]: [
-    { name: "allow()", desc: i18n.t("guardrails.customCodeModal.primAllowDesc", { defaultValue: "Let request/response through" }) },
-    { name: "block(reason)", desc: i18n.t("guardrails.customCodeModal.primBlockDesc", { defaultValue: "Reject with message" }) },
-    { name: "flag(reason, metadata={})", desc: i18n.t("guardrails.customCodeModal.primFlagDesc", { defaultValue: "Let through, record a non-blocking violation" }) },
-    { name: "modify(texts=[], images=[], tool_calls=[])", desc: i18n.t("guardrails.customCodeModal.primModifyDesc", { defaultValue: "Transform content" }) },
+    {
+      name: "allow()",
+      desc: i18n.t("guardrails.customCodeModal.primAllowDesc", { defaultValue: "Let request/response through" }),
+    },
+    {
+      name: "block(reason)",
+      desc: i18n.t("guardrails.customCodeModal.primBlockDesc", { defaultValue: "Reject with message" }),
+    },
+    {
+      name: "flag(reason, metadata={})",
+      desc: i18n.t("guardrails.customCodeModal.primFlagDesc", {
+        defaultValue: "Let through, record a non-blocking violation",
+      }),
+    },
+    {
+      name: "modify(texts=[], images=[], tool_calls=[])",
+      desc: i18n.t("guardrails.customCodeModal.primModifyDesc", { defaultValue: "Transform content" }),
+    },
   ],
   [i18n.t("guardrails.customCodeModal.primCategoryHttpRequests", { defaultValue: "HTTP Requests (async)" })]: [
-    { name: "await http_request(url, method, headers, body)", desc: i18n.t("guardrails.customCodeModal.primHttpRequestDesc", { defaultValue: "Make async HTTP request" }) },
-    { name: "await http_get(url, headers)", desc: i18n.t("guardrails.customCodeModal.primHttpGetDesc", { defaultValue: "Async GET request" }) },
-    { name: "await http_post(url, body, headers)", desc: i18n.t("guardrails.customCodeModal.primHttpPostDesc", { defaultValue: "Async POST request" }) },
+    {
+      name: "await http_request(url, method, headers, body)",
+      desc: i18n.t("guardrails.customCodeModal.primHttpRequestDesc", { defaultValue: "Make async HTTP request" }),
+    },
+    {
+      name: "await http_get(url, headers)",
+      desc: i18n.t("guardrails.customCodeModal.primHttpGetDesc", { defaultValue: "Async GET request" }),
+    },
+    {
+      name: "await http_post(url, body, headers)",
+      desc: i18n.t("guardrails.customCodeModal.primHttpPostDesc", { defaultValue: "Async POST request" }),
+    },
   ],
   [i18n.t("guardrails.customCodeModal.primCategoryRegex", { defaultValue: "Regex Functions" })]: [
-    { name: "regex_match(text, pattern)", desc: i18n.t("guardrails.customCodeModal.primRegexMatchDesc", { defaultValue: "Returns True if pattern found" }) },
-    { name: "regex_replace(text, pattern, replacement)", desc: i18n.t("guardrails.customCodeModal.primRegexReplaceDesc", { defaultValue: "Replace all matches" }) },
-    { name: "regex_find_all(text, pattern)", desc: i18n.t("guardrails.customCodeModal.primRegexFindAllDesc", { defaultValue: "Return list of matches" }) },
+    {
+      name: "regex_match(text, pattern)",
+      desc: i18n.t("guardrails.customCodeModal.primRegexMatchDesc", { defaultValue: "Returns True if pattern found" }),
+    },
+    {
+      name: "regex_replace(text, pattern, replacement)",
+      desc: i18n.t("guardrails.customCodeModal.primRegexReplaceDesc", { defaultValue: "Replace all matches" }),
+    },
+    {
+      name: "regex_find_all(text, pattern)",
+      desc: i18n.t("guardrails.customCodeModal.primRegexFindAllDesc", { defaultValue: "Return list of matches" }),
+    },
   ],
   [i18n.t("guardrails.customCodeModal.primCategoryJson", { defaultValue: "JSON Functions" })]: [
-    { name: "json_parse(text)", desc: i18n.t("guardrails.customCodeModal.primJsonParseDesc", { defaultValue: "Parse JSON string, returns None on error" }) },
-    { name: "json_stringify(obj)", desc: i18n.t("guardrails.customCodeModal.primJsonStringifyDesc", { defaultValue: "Convert to JSON string" }) },
-    { name: "json_schema_valid(obj, schema)", desc: i18n.t("guardrails.customCodeModal.primJsonSchemaValidDesc", { defaultValue: "Validate against JSON schema" }) },
+    {
+      name: "json_parse(text)",
+      desc: i18n.t("guardrails.customCodeModal.primJsonParseDesc", {
+        defaultValue: "Parse JSON string, returns None on error",
+      }),
+    },
+    {
+      name: "json_stringify(obj)",
+      desc: i18n.t("guardrails.customCodeModal.primJsonStringifyDesc", { defaultValue: "Convert to JSON string" }),
+    },
+    {
+      name: "json_schema_valid(obj, schema)",
+      desc: i18n.t("guardrails.customCodeModal.primJsonSchemaValidDesc", {
+        defaultValue: "Validate against JSON schema",
+      }),
+    },
   ],
   [i18n.t("guardrails.customCodeModal.primCategoryUrl", { defaultValue: "URL Functions" })]: [
-    { name: "extract_urls(text)", desc: i18n.t("guardrails.customCodeModal.primExtractUrlsDesc", { defaultValue: "Extract all URLs from text" }) },
-    { name: "is_valid_url(url)", desc: i18n.t("guardrails.customCodeModal.primIsValidUrlDesc", { defaultValue: "Check if URL is valid" }) },
-    { name: "all_urls_valid(text)", desc: i18n.t("guardrails.customCodeModal.primAllUrlsValidDesc", { defaultValue: "Check all URLs in text are valid" }) },
+    {
+      name: "extract_urls(text)",
+      desc: i18n.t("guardrails.customCodeModal.primExtractUrlsDesc", { defaultValue: "Extract all URLs from text" }),
+    },
+    {
+      name: "is_valid_url(url)",
+      desc: i18n.t("guardrails.customCodeModal.primIsValidUrlDesc", { defaultValue: "Check if URL is valid" }),
+    },
+    {
+      name: "all_urls_valid(text)",
+      desc: i18n.t("guardrails.customCodeModal.primAllUrlsValidDesc", {
+        defaultValue: "Check all URLs in text are valid",
+      }),
+    },
   ],
   [i18n.t("guardrails.customCodeModal.primCategoryCodeDetection", { defaultValue: "Code Detection" })]: [
-    { name: "detect_code(text)", desc: i18n.t("guardrails.customCodeModal.primDetectCodeDesc", { defaultValue: "Returns True if code detected" }) },
-    { name: "detect_code_languages(text)", desc: i18n.t("guardrails.customCodeModal.primDetectCodeLangsDesc", { defaultValue: "Returns list of detected languages" }) },
-    { name: 'contains_code_language(text, ["sql"])', desc: i18n.t("guardrails.customCodeModal.primContainsCodeLangDesc", { defaultValue: "Check for specific languages" }) },
+    {
+      name: "detect_code(text)",
+      desc: i18n.t("guardrails.customCodeModal.primDetectCodeDesc", { defaultValue: "Returns True if code detected" }),
+    },
+    {
+      name: "detect_code_languages(text)",
+      desc: i18n.t("guardrails.customCodeModal.primDetectCodeLangsDesc", {
+        defaultValue: "Returns list of detected languages",
+      }),
+    },
+    {
+      name: 'contains_code_language(text, ["sql"])',
+      desc: i18n.t("guardrails.customCodeModal.primContainsCodeLangDesc", {
+        defaultValue: "Check for specific languages",
+      }),
+    },
   ],
   [i18n.t("guardrails.customCodeModal.primCategoryTextUtilities", { defaultValue: "Text Utilities" })]: [
-    { name: "contains(text, substring)", desc: i18n.t("guardrails.customCodeModal.primContainsDesc", { defaultValue: "Check if substring exists" }) },
-    { name: "contains_any(text, [substr1, substr2])", desc: i18n.t("guardrails.customCodeModal.primContainsAnyDesc", { defaultValue: "Check if any substring exists" }) },
-    { name: "word_count(text)", desc: i18n.t("guardrails.customCodeModal.primWordCountDesc", { defaultValue: "Count words" }) },
-    { name: "char_count(text)", desc: i18n.t("guardrails.customCodeModal.primCharCountDesc", { defaultValue: "Count characters" }) },
-    { name: "lower(text) / upper(text) / trim(text)", desc: i18n.t("guardrails.customCodeModal.primStringTransformsDesc", { defaultValue: "String transforms" }) },
+    {
+      name: "contains(text, substring)",
+      desc: i18n.t("guardrails.customCodeModal.primContainsDesc", { defaultValue: "Check if substring exists" }),
+    },
+    {
+      name: "contains_any(text, [substr1, substr2])",
+      desc: i18n.t("guardrails.customCodeModal.primContainsAnyDesc", { defaultValue: "Check if any substring exists" }),
+    },
+    {
+      name: "word_count(text)",
+      desc: i18n.t("guardrails.customCodeModal.primWordCountDesc", { defaultValue: "Count words" }),
+    },
+    {
+      name: "char_count(text)",
+      desc: i18n.t("guardrails.customCodeModal.primCharCountDesc", { defaultValue: "Count characters" }),
+    },
+    {
+      name: "lower(text) / upper(text) / trim(text)",
+      desc: i18n.t("guardrails.customCodeModal.primStringTransformsDesc", { defaultValue: "String transforms" }),
+    },
   ],
 };
 
 export const MODE_OPTIONS = [
-  { value: "pre_call", label: i18n.t("guardrails.customCodeModal.modePreCall", { defaultValue: "pre_call (Request)" }) },
-  { value: "post_call", label: i18n.t("guardrails.customCodeModal.modePostCall", { defaultValue: "post_call (Response)" }) },
-  { value: "during_call", label: i18n.t("guardrails.customCodeModal.modeDuringCall", { defaultValue: "during_call (Parallel)" }) },
-  { value: "logging_only", label: i18n.t("guardrails.customCodeModal.modeLoggingOnly", { defaultValue: "logging_only" }) },
-  { value: "pre_mcp_call", label: i18n.t("guardrails.customCodeModal.modePreMcpCall", { defaultValue: "pre_mcp_call (Before MCP Tool Call)" }) },
-  { value: "post_mcp_call", label: i18n.t("guardrails.customCodeModal.modePostMcpCall", { defaultValue: "post_mcp_call (After MCP Tool Call)" }) },
-  { value: "during_mcp_call", label: i18n.t("guardrails.customCodeModal.modeDuringMcpCall", { defaultValue: "during_mcp_call (During MCP Tool Call)" }) },
-];
+  {
+    value: "pre_call",
+    label: i18n.t("guardrails.customCodeModal.modePreCall", { defaultValue: "pre_call (Request)" }),
+  },
+  {
+    value: "post_call",
+    label: i18n.t("guardrails.customCodeModal.modePostCall", { defaultValue: "post_call (Response)" }),
+  },
+  {
+    value: "during_call",
+    label: i18n.t("guardrails.customCodeModal.modeDuringCall", { defaultValue: "during_call (Parallel)" }),
+  },
+  {
+    value: "logging_only",
+    label: i18n.t("guardrails.customCodeModal.modeLoggingOnly", { defaultValue: "logging_only" }),
+  },
+  {
+    value: "pre_mcp_call",
+    label: i18n.t("guardrails.customCodeModal.modePreMcpCall", { defaultValue: "pre_mcp_call (Before MCP Tool Call)" }),
+  },
+  {
+    value: "post_mcp_call",
+    label: i18n.t("guardrails.customCodeModal.modePostMcpCall", {
+      defaultValue: "post_mcp_call (After MCP Tool Call)",
+    }),
+  },
+  {
+    value: "during_mcp_call",
+    label: i18n.t("guardrails.customCodeModal.modeDuringMcpCall", {
+      defaultValue: "during_mcp_call (During MCP Tool Call)",
+    }),
+  },
+].filter((option) => !isGuardrailModeHidden(option.value));
 
 export const TEMPLATE_ITEMS = Object.entries(CODE_TEMPLATES).map(([key, template]) => ({
   value: key,
