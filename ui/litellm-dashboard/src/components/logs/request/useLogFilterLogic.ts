@@ -1,6 +1,7 @@
 import moment from "moment";
 import { keepPreviousData, useQuery, type UseQueryOptions } from "@tanstack/react-query";
 import type { ColumnFiltersState, PaginationState, SortingState } from "@tanstack/react-table";
+import i18n from "@/lib/i18n";
 import { uiSpendLogsCall } from "../../networking";
 import { Team } from "../../key_team_helpers/key_list";
 import { fetchAllTeams } from "../../key_team_helpers/filter_helpers";
@@ -39,37 +40,21 @@ export const LOG_FILTER_IDS = {
 } as const;
 
 export const LOG_FILTER_LABELS: Record<string, string> = {
-  [LOG_FILTER_IDS.TEAM_ID]: "Team ID",
-  [LOG_FILTER_IDS.SPAN_TYPE]: "Span Type",
-  [LOG_FILTER_IDS.STATUS]: "Status",
-  [LOG_FILTER_IDS.CACHE_STATUS]: "Cache",
-  [LOG_FILTER_IDS.CREDENTIAL]: "Credential",
-  [LOG_FILTER_IDS.KEY_ALIAS]: "Key Alias",
-  [LOG_FILTER_IDS.USER_ID]: "User ID",
-  [LOG_FILTER_IDS.END_USER]: "End User",
-  [LOG_FILTER_IDS.ERROR_CODE]: "Error Code",
-  [LOG_FILTER_IDS.ERROR_MESSAGE]: "Error Message",
-  [LOG_FILTER_IDS.KEY_HASH]: "Key Hash",
-  [LOG_FILTER_IDS.SESSION_ID]: "Session ID",
-  [LOG_FILTER_IDS.MODEL_ID]: "Model",
-  [LOG_FILTER_IDS.PUBLIC_MODEL_OR_SEARCH_TOOL]: "Public model / search tool",
-  [LOG_FILTER_IDS.SEARCH]: "Search",
-};
-
-export const LOG_FILTER_LABEL_KEYS: Record<string, string> = {
-  [LOG_FILTER_IDS.TEAM_ID]: "viewLogs.filterOptions.teamIdLabel",
-  [LOG_FILTER_IDS.STATUS]: "viewLogs.filterOptions.statusLabel",
-  [LOG_FILTER_IDS.CACHE_STATUS]: "viewLogs.filterOptions.cacheStatusLabel",
-  [LOG_FILTER_IDS.KEY_ALIAS]: "viewLogs.filterOptions.keyAliasLabel",
-  [LOG_FILTER_IDS.USER_ID]: "viewLogs.filterOptions.userIdLabel",
-  [LOG_FILTER_IDS.END_USER]: "viewLogs.filterOptions.endUserLabel",
-  [LOG_FILTER_IDS.ERROR_CODE]: "viewLogs.filterOptions.errorCodeLabel",
-  [LOG_FILTER_IDS.ERROR_MESSAGE]: "viewLogs.filterOptions.errorMessageLabel",
-  [LOG_FILTER_IDS.KEY_HASH]: "viewLogs.filterOptions.keyHashLabel",
-  [LOG_FILTER_IDS.SESSION_ID]: "viewLogs.filterOptions.sessionIdLabel",
-  [LOG_FILTER_IDS.MODEL_ID]: "viewLogs.filterOptions.modelLabel",
-  [LOG_FILTER_IDS.PUBLIC_MODEL_OR_SEARCH_TOOL]: "viewLogs.filterOptions.publicModelLabel",
-  [LOG_FILTER_IDS.SEARCH]: "commonComponents.dataTable.searchPlaceholder",
+  [LOG_FILTER_IDS.TEAM_ID]: i18n.t("viewLogs.filterOptions.teamIdLabel", { defaultValue: "Team ID" }),
+  [LOG_FILTER_IDS.SPAN_TYPE]: i18n.t("viewLogs.filters.spanType", { defaultValue: "Span Type" }),
+  [LOG_FILTER_IDS.STATUS]: i18n.t("viewLogs.filterOptions.statusLabel", { defaultValue: "Status" }),
+  [LOG_FILTER_IDS.CACHE_STATUS]: i18n.t("viewLogs.filterOptions.cacheStatusLabel", { defaultValue: "Cache" }),
+  [LOG_FILTER_IDS.CREDENTIAL]: i18n.t("viewLogs.filters.credential", { defaultValue: "Credential" }),
+  [LOG_FILTER_IDS.KEY_ALIAS]: i18n.t("viewLogs.filterOptions.keyAliasLabel", { defaultValue: "Key Alias" }),
+  [LOG_FILTER_IDS.USER_ID]: i18n.t("viewLogs.filterOptions.userIdLabel", { defaultValue: "User ID" }),
+  [LOG_FILTER_IDS.END_USER]: i18n.t("viewLogs.filterOptions.endUserLabel", { defaultValue: "End User" }),
+  [LOG_FILTER_IDS.ERROR_CODE]: i18n.t("viewLogs.filterOptions.errorCodeLabel", { defaultValue: "Error Code" }),
+  [LOG_FILTER_IDS.ERROR_MESSAGE]: i18n.t("viewLogs.filterOptions.errorMessageLabel", { defaultValue: "Error Message" }),
+  [LOG_FILTER_IDS.KEY_HASH]: i18n.t("viewLogs.filterOptions.keyHashLabel", { defaultValue: "Key Hash" }),
+  [LOG_FILTER_IDS.SESSION_ID]: i18n.t("viewLogs.filterOptions.sessionIdLabel", { defaultValue: "Session ID" }),
+  [LOG_FILTER_IDS.MODEL_ID]: i18n.t("viewLogs.filterOptions.modelLabel", { defaultValue: "Model" }),
+  [LOG_FILTER_IDS.PUBLIC_MODEL_OR_SEARCH_TOOL]: i18n.t("viewLogs.filterOptions.publicModelLabel", { defaultValue: "Public model / search tool" }),
+  [LOG_FILTER_IDS.SEARCH]: i18n.t("commonComponents.dataTable.searchPlaceholder", { defaultValue: "Search" }),
 };
 
 export interface LogsWindow {

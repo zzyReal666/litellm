@@ -1,10 +1,10 @@
 import { useTranslation } from "react-i18next";
+import i18n from "@/lib/i18n";
 import React, { useState, useEffect } from "react";
 
 import ViewUserSpend from "@/components/view_user_spend";
 import { ProxySettings } from "@/app/(dashboard)/hooks/proxySettings/useProxySettings";
 import AdvancedDatePicker from "@/components/shared/advanced_date_picker";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Combobox,
@@ -581,7 +581,7 @@ const UsagePage: React.FC<UsagePageProps> = ({ accessToken, token, userRole, use
                   <p className="mt-2 mb-2 text-lg text-muted-foreground">
                     {t("usage.projectSpendForMonth", {
                       defaultValue: "Project Spend {{month}} 1 - {{lastDay}}",
-                      month: new Date().toLocaleString(t("common.languageLocale", { defaultValue: "default" }), { month: "long" }),
+                      month: new Date().toLocaleString(i18n.language === "zh-CN" ? "zh-CN" : "en-US", { month: "long" }),
                       lastDay: new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).getDate(),
                     })}
                   </p>
@@ -708,7 +708,10 @@ const UsagePage: React.FC<UsagePageProps> = ({ accessToken, token, userRole, use
                       </div>
                       <div>
                         <p className="text-[15px] font-normal text-muted-foreground">
-                          Tokens {valueFormatterNumbers(globalActivity.sum_total_tokens)}
+                          {t("usage.tokens", {
+                            defaultValue: "Tokens {{count}}",
+                            count: valueFormatterNumbers(globalActivity.sum_total_tokens),
+                          })}
                         </p>
                         <BarChart
                           className="h-40"
@@ -748,7 +751,10 @@ const UsagePage: React.FC<UsagePageProps> = ({ accessToken, token, userRole, use
                         </div>
                         <div>
                           <p className="text-[15px] font-normal text-muted-foreground">
-                            Tokens {valueFormatterNumbers(globalActivity.sum_total_tokens)}
+                            {t("usage.tokens", {
+                              defaultValue: "Tokens {{count}}",
+                              count: valueFormatterNumbers(globalActivity.sum_total_tokens),
+                            })}
                           </p>
                           <BarChart
                             className="h-40"

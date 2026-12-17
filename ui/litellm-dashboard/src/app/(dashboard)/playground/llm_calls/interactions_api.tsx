@@ -1,4 +1,5 @@
 import { toast } from "@/lib/toast";
+import i18n from "@/lib/i18n";
 import { getGlobalLitellmHeaderName, getProxyBaseUrl } from "@/components/networking";
 import {
   buildPlaygroundHeaders,
@@ -18,7 +19,7 @@ export async function makeInteractionsRequest(
   customHeaders?: CustomHeaders,
 ): Promise<void> {
   if (!accessToken) {
-    throw new Error("Virtual Key is required");
+    throw new Error(i18n.t("playground.chatUi.virtualKeyRequired", { defaultValue: "Virtual Key is required" }));
   }
 
   const isLocal = process.env.NODE_ENV === "development";
@@ -58,7 +59,7 @@ export async function makeInteractionsRequest(
     }
 
     if (!response.body) {
-      throw new Error("No response body received");
+      throw new Error(i18n.t("playground.interactionsApi.noResponseBodyReceived", { defaultValue: "No response body received" }));
     }
 
     const reader = response.body.getReader();

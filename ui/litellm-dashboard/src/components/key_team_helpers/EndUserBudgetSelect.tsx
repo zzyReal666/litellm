@@ -22,7 +22,12 @@ interface EndUserBudgetSelectProps {
 const budgetSublabel = (budget: budgetItem): string | undefined => {
   const parts = [
     budget.max_budget != null ? `¥${budget.max_budget}` : null,
-    budget.budget_duration ? `resets ${budget.budget_duration}` : null,
+    budget.budget_duration
+      ? i18n.t("endUserBudgetSelect.resets-duration", {
+          duration: budget.budget_duration,
+          defaultValue: "resets {{duration}}",
+        })
+      : null,
   ].filter((part): part is string => part !== null);
   return parts.length > 0 ? parts.join(", ") : undefined;
 };
@@ -46,7 +51,9 @@ export const EndUserBudgetSelect: React.FC<EndUserBudgetSelectProps> = ({
       inputId={id}
       aria-label={i18n.t("endUserBudgetSelect.default-customer-budget", { defaultValue: "Default Customer Budget" })}
       placeholder={i18n.t("endUserBudgetSelect.no-default-budget", { defaultValue: "No default budget" })}
-      emptyText="No budgets found. Create one under Budgets."
+      emptyText={i18n.t("endUserBudgetSelect.empty-text", {
+        defaultValue: "No budgets found. Create one under Budgets.",
+      })}
       options={options}
       value={value}
       onValueChange={onChange}

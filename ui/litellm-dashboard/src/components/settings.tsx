@@ -23,7 +23,6 @@ import MSTeamsSettings from "./MSTeamsSettings";
 import { Logo } from "@/components/molecules/logo/Logo";
 import { toast } from "@/lib/toast";
 import i18n from "@/lib/i18n";
-import { Trans } from "react-i18next";
 
 import AlertingSettings from "./alerting/alerting_settings";
 import CloudZeroCostTracking from "./CloudZeroCostTracking/CloudZeroCostTracking";
@@ -81,7 +80,14 @@ const DynamicParamsFields: React.FC<DynamicParamsFieldsProps> = ({ params, callb
         const isSelect = paramType === "select" && selectOptions.length > 0;
         const isBoolean = paramType === "boolean";
         const fieldId = `${fieldIdPrefix}-${param}`;
-        const validationRules = isRequired ? { required: `Please enter the ${fieldLabel.toLowerCase()}` } : undefined;
+        const validationRules = isRequired
+          ? {
+              required: i18n.t("settings.dynamicParamRequired", {
+                fieldLabel: fieldLabel.toLowerCase(),
+                defaultValue: "Please enter the {{fieldLabel}}",
+              }),
+            }
+          : undefined;
         const registration = isSelect || isBoolean ? undefined : register(param, validationRules);
 
         return (
@@ -101,7 +107,12 @@ const DynamicParamsFields: React.FC<DynamicParamsFieldsProps> = ({ params, callb
                     onValueChange={(selected: string | null) => field.onChange(selected ?? "")}
                   >
                     <SelectTrigger id={fieldId} className="w-full" onBlur={field.onBlur}>
-                      <SelectValue placeholder={`Select ${fieldLabel.toLowerCase()}`} />
+                      <SelectValue
+                        placeholder={i18n.t("settings.dynamicParamSelect", {
+                          fieldLabel: fieldLabel.toLowerCase(),
+                          defaultValue: "Select {{fieldLabel}}",
+                        })}
+                      />
                     </SelectTrigger>
                     <SelectContent>
                       {selectOptions.map((option) => (
@@ -134,21 +145,34 @@ const DynamicParamsFields: React.FC<DynamicParamsFieldsProps> = ({ params, callb
                 <Input
                   id={fieldId}
                   type="password"
-                  placeholder={`Enter your ${fieldLabel.toLowerCase()}`}
+                  placeholder={i18n.t("settings.dynamicParamEnterYour", {
+                    fieldLabel: fieldLabel.toLowerCase(),
+                    defaultValue: "Enter your {{fieldLabel}}",
+                  })}
                   {...registration}
                 />
               ) : paramType === "number" ? (
                 <Input
                   id={fieldId}
                   type="number"
-                  placeholder={`Enter ${fieldLabel.toLowerCase()}`}
+                  placeholder={i18n.t("settings.dynamicParamEnter", {
+                    fieldLabel: fieldLabel.toLowerCase(),
+                    defaultValue: "Enter {{fieldLabel}}",
+                  })}
                   min={0}
                   max={1}
                   step={0.1}
                   {...registration}
                 />
               ) : (
-                <Input id={fieldId} placeholder={`Enter your ${fieldLabel.toLowerCase()}`} {...registration} />
+                <Input
+                  id={fieldId}
+                  placeholder={i18n.t("settings.dynamicParamEnterYour", {
+                    fieldLabel: fieldLabel.toLowerCase(),
+                    defaultValue: "Enter your {{fieldLabel}}",
+                  })}
+                  {...registration}
+                />
               ))}
             <FieldError errors={[formState.errors[param]]} />
           </Field>
@@ -337,7 +361,12 @@ const Settings: React.FC<SettingsPageProps> = ({ accessToken, userRole, userID, 
         setCallbackConfigs(data || []);
       })
       .catch((error) => {
-        toast.fromError("Failed to load callback configs: " + parseErrorMessage(error));
+        toast.fromError(
+          i18n.t("settings.loadCallbackConfigsFailed", {
+            error: parseErrorMessage(error),
+            defaultValue: "Failed to load callback configs: {{error}}",
+          }),
+        );
       });
   }, [accessToken]);
 
@@ -445,7 +474,14 @@ const Settings: React.FC<SettingsPageProps> = ({ accessToken, userRole, userID, 
 
     try {
       await setCallbacksCall(accessToken, payload);
-      toast.success(isEdit ? "Callback updated successfully" : `Callback ${callbackName} added successfully`);
+      toast.success(
+        isEdit
+          ? i18n.t("settings.callbackUpdatedSuccess", { defaultValue: "Callback updated successfully" })
+          : i18n.t("settings.callbackAddedSuccess", {
+              callbackName,
+              defaultValue: "Callback {{callbackName}} added successfully",
+            }),
+      );
 
       if (isEdit) {
         setShowEditCallback(false);
@@ -536,7 +572,7 @@ const Settings: React.FC<SettingsPageProps> = ({ accessToken, userRole, userID, 
     } catch (error) {
       toast.fromError(error);
     }
-    toast.success("Alerts updated successfully");
+    toast.success(i18n.t("settings.alertsUpdatedSuccess", { defaultValue: "Alerts updated successfully" }));
   };
 
   const handleDeleteCallback = (callback: any) => {
@@ -552,7 +588,12 @@ const Settings: React.FC<SettingsPageProps> = ({ accessToken, userRole, userID, 
     try {
       setIsDeletingCallback(true);
       await deleteCallback(accessToken, callbackToDelete.name);
-      toast.success(`Callback ${callbackToDelete.name} deleted successfully`);
+      toast.success(
+        i18n.t("settings.callbackDeletedSuccess", {
+          name: callbackToDelete.name,
+          defaultValue: "Callback {{name}} deleted successfully",
+        }),
+      );
 
       // Refresh the callbacks list
       if (userID && userRole) {

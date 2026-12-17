@@ -74,7 +74,7 @@ export default function PlaygroundPage() {
             {t("guardrails.guardrailGarden.tags.compliance", { defaultValue: "Compliance" })}
           </TabsTrigger>
           <TabsTrigger value="system-one" className="flex-none">
-            <BetaBadge>Decisions</BetaBadge>
+            <BetaBadge>{t("pages.playgroundPage.tabDecisions", { defaultValue: "Decisions" })}</BetaBadge>
           </TabsTrigger>
           <TabsTrigger value="agent-builder" className="flex-none">
             {t("pages.playgroundPage.tabAgentBuilder", { defaultValue: "Agent Builder (Experimental)" })}
@@ -104,7 +104,9 @@ export default function PlaygroundPage() {
           <SystemOneUI accessToken={accessToken} disabledPersonalKeyCreation={disabledPersonalKeyCreation} />
         </TabsContent>
         <TabsContent value="agent-builder" className="mt-0 h-full data-hidden:hidden" keepMounted>
-          <DeprecationBanner featureName="The Playground's Agent Builder" />
+          <DeprecationBanner
+            featureName={t("pages.playgroundPage.agentBuilderFeatureName", { defaultValue: "The Playground's Agent Builder" })}
+          />
           <AgentBuilderView
             accessToken={accessToken}
             token={token}

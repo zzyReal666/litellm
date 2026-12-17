@@ -1,4 +1,5 @@
 import openai from "openai";
+import i18n from "@/lib/i18n";
 import { getProxyBaseUrl } from "@/components/networking";
 import { buildPlaygroundHeaders, type CustomHeaders } from "@/components/llm_calls/request_headers";
 import { toast } from "@/lib/toast";
@@ -45,10 +46,12 @@ export async function makeOpenAIImageGenerationRequest(
         const base64Data = response.data[0].b64_json;
         updateUI(`data:image/png;base64,${base64Data}`, selectedModel);
       } else {
-        throw new Error("No image data found in response");
+        throw new Error(
+          i18n.t("playground.imageGeneration.noImageDataFound", { defaultValue: "No image data found in response" }),
+        );
       }
     } else {
-      throw new Error("Invalid response format");
+      throw new Error(i18n.t("playground.imageGeneration.invalidResponseFormat", { defaultValue: "Invalid response format" }));
     }
   } catch (error) {
     if (signal?.aborted) {

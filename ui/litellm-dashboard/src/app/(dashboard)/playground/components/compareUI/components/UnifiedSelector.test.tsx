@@ -32,19 +32,19 @@ describe("UnifiedSelector", () => {
   it("prompts with the endpoint's own selector copy", () => {
     render(<UnifiedSelector value="" options={[]} loading={false} config={CHAT} onChange={vi.fn()} />);
 
-    expect(promptIsVisible(CHAT.selectorPlaceholder)).toBe(true);
+    expect(promptIsVisible(CHAT.selectorPlaceholder())).toBe(true);
   });
 
   it("prompts with the agent endpoint's copy when configured for agents", () => {
     render(<UnifiedSelector value="" options={[]} loading={false} config={AGENTS} onChange={vi.fn()} />);
 
-    expect(promptIsVisible(AGENTS.selectorPlaceholder)).toBe(true);
+    expect(promptIsVisible(AGENTS.selectorPlaceholder())).toBe(true);
   });
 
   it("swaps the prompt for a loading message while options are in flight", () => {
     render(<UnifiedSelector value="" options={[]} loading config={CHAT} onChange={vi.fn()} />);
 
-    expect(promptIsVisible(`Loading ${CHAT.selectorLabel.toLowerCase()}s...`)).toBe(true);
+    expect(promptIsVisible(CHAT.loadingSelector())).toBe(true);
   });
 
   it("reports the chosen option's value, not its label", async () => {
@@ -116,6 +116,6 @@ describe("UnifiedSelector", () => {
 
     await openList(user);
 
-    expect(await screen.findByText(`No ${CHAT.selectorLabel.toLowerCase()}s available`)).toBeInTheDocument();
+    expect(await screen.findByText(CHAT.emptySelector())).toBeInTheDocument();
   });
 });

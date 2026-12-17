@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslation } from "react-i18next";
+import i18n from "@/lib/i18n";
 import React, { useMemo, useState } from "react";
 import { ArrowDown, ArrowUp, ArrowUpDown, Info } from "lucide-react";
 
@@ -77,7 +78,10 @@ const SortableHead = ({
         <button
           type="button"
           onClick={() => onSort(column)}
-          aria-label={`Sort by ${label}`}
+          aria-label={i18n.t("costOptimization.cacheLeakageCard.sortBy", {
+            label,
+            defaultValue: "Sort by {{label}}",
+          })}
           className="inline-flex items-center gap-1 font-medium hover:text-foreground"
         >
           {label}

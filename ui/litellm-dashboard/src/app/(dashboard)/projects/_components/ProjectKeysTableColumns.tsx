@@ -61,6 +61,6 @@ export const getProjectKeysTableColumns = (): ColumnDef<KeyResponse>[] => [
     header: i18n.t("projects.projectKeysTable.colLastActive", { defaultValue: "Last Active" }),
     size: 130,
     enableSorting: false,
-    cell: ({ row }) => <DateCell value={row.original.last_active} precision="date" fallback={i18n.t("common.never", { defaultValue: "Never" })} />,
+    cell: ({ row }) => <DateCell value={row.original.last_active} precision="date" fallback={i18n.t("common.neverUsed", { defaultValue: "Never" })} />,
   },
 ];

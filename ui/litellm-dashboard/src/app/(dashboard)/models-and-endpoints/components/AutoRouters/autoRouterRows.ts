@@ -1,4 +1,5 @@
 import { AutoRouterDeployment } from "@/app/(dashboard)/hooks/models/useModels";
+import i18n from "@/lib/i18n";
 import {
   AutoRouterKind,
   EditBlockedReason,
@@ -55,19 +56,23 @@ const asStringArray = (value: unknown): string[] =>
 
 const dedupe = (models: string[]): string[] => Array.from(new Set(models));
 
-const COMPLEXITY_TYPE_LABELS: Record<string, string> = {
-  llm: "LLM Classifier",
-  jev: "OSS Classifier",
-  oss_classifier: "OSS Classifier",
-  capability: "Capability",
-  llm_v2: "Fuse v2",
-  heuristic_first: "Heuristic first",
-  hybrid: "Hybrid",
-  custom: "Custom classifier",
+const COMPLEXITY_TYPE_LABEL_KEYS: Record<string, { key: string; defaultValue: string }> = {
+  llm: { key: "pages.autoRouterRows.llmClassifier", defaultValue: "LLM Classifier" },
+  jev: { key: "pages.autoRouterRows.ossClassifier", defaultValue: "OSS Classifier" },
+  oss_classifier: { key: "pages.autoRouterRows.ossClassifier", defaultValue: "OSS Classifier" },
+  capability: { key: "pages.autoRouterRows.capability", defaultValue: "Capability" },
+  llm_v2: { key: "pages.autoRouterRows.fuseV2", defaultValue: "Fuse v2" },
+  heuristic_first: { key: "pages.autoRouterRows.heuristicFirst", defaultValue: "Heuristic first" },
+  hybrid: { key: "pages.autoRouterRows.hybrid", defaultValue: "Hybrid" },
+  custom: { key: "pages.autoRouterRows.customClassifier", defaultValue: "Custom classifier" },
 };
 
-export const complexityTypeLabel = (config: Record<string, unknown>): string =>
-  (typeof config.classifier_type === "string" && COMPLEXITY_TYPE_LABELS[config.classifier_type]) || "Heuristic";
+export const complexityTypeLabel = (config: Record<string, unknown>): string => {
+  const entry = typeof config.classifier_type === "string" ? COMPLEXITY_TYPE_LABEL_KEYS[config.classifier_type] : undefined;
+  return entry
+    ? i18n.t(entry.key, { defaultValue: entry.defaultValue })
+    : i18n.t("pages.autoRouterRows.heuristic", { defaultValue: "Heuristic" });
+};
 
 interface Presentation {
   typeLabel: string;

@@ -2,6 +2,7 @@
 // A2A Protocol (JSON-RPC 2.0) implementation for sending messages to agents
 
 import { v4 as uuidv4 } from "uuid";
+import i18n from "@/lib/i18n";
 import { getProxyBaseUrl, getGlobalLitellmHeaderName } from "@/components/networking";
 import { type CustomHeaders, withRequiredHeaders } from "@/components/llm_calls/request_headers";
 import { A2ATaskMetadata } from "@/components/chat_ui/types";
@@ -293,7 +294,7 @@ export const makeA2AStreamMessageRequest = async (
 
     const reader = response.body?.getReader();
     if (!reader) {
-      throw new Error("No response body");
+      throw new Error(i18n.t("playground.a2aSendMessage.noResponseBody", { defaultValue: "No response body" }));
     }
 
     const decoder = new TextDecoder();
@@ -381,7 +382,8 @@ export const makeA2AStreamMessageRequest = async (
 
           // Handle JSON-RPC error response
           if (chunk.error) {
-            const errorMessage = chunk.error.message || "Unknown A2A error";
+            const errorMessage =
+              chunk.error.message || i18n.t("playground.a2aSendMessage.unknownError", { defaultValue: "Unknown A2A error" });
             throw new Error(errorMessage);
           }
         } catch (parseError) {

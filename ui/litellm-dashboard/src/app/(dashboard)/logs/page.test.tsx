@@ -1,5 +1,4 @@
 import { screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import LogsPage from "./page";
 import { renderWithProviders } from "../../../../tests/test-utils";
@@ -65,36 +64,32 @@ describe("LogsPage", () => {
     useOrganizationsMock.mockReturnValue({ data: [] });
   });
 
-  it("keeps request logs and deleted pages here while the audit tab is temporarily hidden", () => {
+  it("shows only the request logs tab while the other log tabs are parked", () => {
     renderAs("Admin");
 
-    for (const label of ["Request Logs", "Deleted Keys", "Deleted Teams"]) {
-      expect(screen.getByRole("tab", { name: label })).toBeInTheDocument();
+    expect(tabNames()).toEqual(["Request Logs"]);
+    for (const hidden of ["Audit Logs", "Deleted Keys", "Deleted Teams"]) {
+      expect(screen.queryByRole("tab", { name: hidden })).not.toBeInTheDocument();
     }
-    expect(screen.queryByRole("tab", { name: "Audit Logs" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("tab", { name: /Agent Traces/ })).not.toBeInTheDocument();
     expect(screen.getByRole("tab", { name: "Request Logs" })).toHaveAttribute("aria-selected", "true");
   });
 
-  it("marks only the visible tab's panel active so background tabs do not query", async () => {
-    const user = userEvent.setup();
+  it("mounts only the request logs panel so parked panels do not query", () => {
     renderAs("Admin");
 
     expect(screen.getByTestId("request-logs-panel")).toHaveTextContent("active");
-
-    await user.click(screen.getByRole("tab", { name: "Deleted Keys" }));
-
-    expect(await screen.findByTestId("deleted-keys-page")).toBeInTheDocument();
-    expect(screen.getByTestId("request-logs-panel")).toHaveTextContent("inactive");
+    expect(screen.queryByTestId("audit-logs-panel")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("deleted-keys-page")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("deleted-teams-page")).not.toBeInTheDocument();
   });
 
   describe("admin-only tabs", () => {
-    it.each(["Internal User", "Internal Viewer"])("hides Audit Logs and Deleted Teams from %s", (role) => {
+    it.each(["Internal User", "Internal Viewer"])("keeps every admin tab hidden from %s", (role) => {
       renderAs(role);
 
-      expect(screen.getByRole("tab", { name: "Request Logs" })).toBeInTheDocument();
-      expect(screen.getByRole("tab", { name: "Deleted Keys" })).toBeInTheDocument();
+      expect(tabNames()).toEqual(["Request Logs"]);
       expect(screen.queryByRole("tab", { name: "Audit Logs" })).not.toBeInTheDocument();
+      expect(screen.queryByRole("tab", { name: "Deleted Keys" })).not.toBeInTheDocument();
       expect(screen.queryByRole("tab", { name: "Deleted Teams" })).not.toBeInTheDocument();
     });
 
@@ -103,81 +98,27 @@ describe("LogsPage", () => {
 
       expect(screen.queryByTestId("audit-logs-panel")).not.toBeInTheDocument();
       expect(screen.queryByTestId("deleted-teams-page")).not.toBeInTheDocument();
-      expect(screen.getByTestId("deleted-keys-page")).toBeInTheDocument();
+      expect(screen.queryByTestId("deleted-keys-page")).not.toBeInTheDocument();
+      expect(screen.getByTestId("request-logs-panel")).toBeInTheDocument();
     });
   });
 
   describe("organization admins", () => {
-    it("shows Deleted Teams to an org admin, whose session role reads as a plain internal user", () => {
+    it("keeps the parked deleted tabs and the refused audit tab hidden from an org admin", () => {
       renderAs("Internal User", ORG_ADMIN_MEMBERSHIPS);
 
-      expect(screen.getByRole("tab", { name: "Deleted Teams" })).toBeInTheDocument();
-      expect(screen.getByTestId("deleted-teams-page")).toBeInTheDocument();
-    });
-
-    it("does not hand an org admin the Audit Logs tab, which the backend still refuses them", () => {
-      renderAs("Internal User", ORG_ADMIN_MEMBERSHIPS);
-
-      expect(tabNames()).toEqual(["Request Logs", "Deleted Keys", "Deleted Teams"]);
+      expect(tabNames()).toEqual(["Request Logs"]);
+      expect(screen.queryByTestId("deleted-keys-page")).not.toBeInTheDocument();
+      expect(screen.queryByTestId("deleted-teams-page")).not.toBeInTheDocument();
       expect(screen.queryByTestId("audit-logs-panel")).not.toBeInTheDocument();
     });
 
-    it("keeps an internal user in the same org without an org_admin membership at two tabs", () => {
+    it("keeps an internal user in the same org without an org_admin membership at one tab", () => {
       renderAs("Internal User", [
         { organization_id: "org-1", members: [{ user_id: "user-1", user_role: "internal_user" }] },
       ]);
 
-      expect(tabNames()).toEqual(["Request Logs", "Deleted Keys"]);
-    });
-
-    it("activates the org admin's selected tab rather than the one at the four-tab index", async () => {
-      const user = userEvent.setup();
-      renderAs("Internal User", ORG_ADMIN_MEMBERSHIPS);
-
-      await user.click(screen.getByRole("tab", { name: "Deleted Teams" }));
-
-      expect(screen.getByRole("tab", { name: "Deleted Teams" })).toHaveAttribute("aria-selected", "true");
-      expect(screen.getByTestId("request-logs-panel")).toHaveTextContent("inactive");
-
-      await user.click(screen.getByRole("tab", { name: "Request Logs" }));
-
-      expect(screen.getByTestId("request-logs-panel")).toHaveTextContent("active");
-    });
-  });
-
-  describe("tab index mapping", () => {
-    it("activates the panel the admin selected, not the one at the old hardcoded index", async () => {
-      const user = userEvent.setup();
-      renderAs("Admin");
-
-      await user.click(screen.getByRole("tab", { name: "Deleted Keys" }));
-
-      expect(screen.getByTestId("deleted-keys-page")).toBeInTheDocument();
-      expect(screen.getByTestId("request-logs-panel")).toHaveTextContent("inactive");
-    });
-
-    it("keeps the audit panel inert when an admin selects the last tab", async () => {
-      const user = userEvent.setup();
-      renderAs("Admin");
-
-      await user.click(screen.getByRole("tab", { name: "Deleted Teams" }));
-
-      expect(screen.getByTestId("request-logs-panel")).toHaveTextContent("inactive");
-      expect(screen.getByTestId("deleted-teams-page")).toBeInTheDocument();
-    });
-
-    it("selects the last visible tab for an internal user and returns to Request Logs", async () => {
-      const user = userEvent.setup();
-      renderAs("Internal User");
-
-      await user.click(screen.getByRole("tab", { name: "Deleted Keys" }));
-
-      expect(screen.getByTestId("deleted-keys-page")).toBeInTheDocument();
-      expect(screen.getByTestId("request-logs-panel")).toHaveTextContent("inactive");
-
-      await user.click(screen.getByRole("tab", { name: "Request Logs" }));
-
-      expect(screen.getByTestId("request-logs-panel")).toHaveTextContent("active");
+      expect(tabNames()).toEqual(["Request Logs"]);
     });
   });
 

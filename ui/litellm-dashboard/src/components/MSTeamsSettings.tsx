@@ -77,7 +77,9 @@ const MSTeamsSettings: React.FC<MSTeamsSettingsProps> = ({ accessToken, userID, 
         environment_variables: updatedVariables,
       };
       await setCallbacksCall(accessToken, payload);
-      toast.success("MS Teams settings updated successfully");
+      toast.success(
+        i18n.t("mSTeamsSettings.updateSuccess", { defaultValue: "MS Teams settings updated successfully" }),
+      );
     } catch (error) {
       toast.fromError(error);
     }
@@ -117,7 +119,11 @@ const MSTeamsSettings: React.FC<MSTeamsSettingsProps> = ({ accessToken, userID, 
                           <InputGroupButton
                             size="icon-xs"
                             onClick={() => toggleFieldVisibility(key)}
-                            aria-label={isVisible ? "Hide credential" : "Show credential"}
+                            aria-label={
+                              isVisible
+                                ? i18n.t("mSTeamsSettings.hideCredential", { defaultValue: "Hide credential" })
+                                : i18n.t("mSTeamsSettings.showCredential", { defaultValue: "Show credential" })
+                            }
                           >
                             {isVisible ? <EyeOff /> : <Eye />}
                           </InputGroupButton>
@@ -139,7 +145,11 @@ const MSTeamsSettings: React.FC<MSTeamsSettingsProps> = ({ accessToken, userID, 
               if (!accessToken) return;
               try {
                 await serviceHealthCheck(accessToken, "ms_teams");
-                toast.success("MS Teams test alert triggered. Check your Teams channel.");
+                toast.success(
+                  i18n.t("mSTeamsSettings.testAlertTriggered", {
+                    defaultValue: "MS Teams test alert triggered. Check your Teams channel.",
+                  }),
+                );
               } catch (error) {
                 toast.fromError(error);
               }

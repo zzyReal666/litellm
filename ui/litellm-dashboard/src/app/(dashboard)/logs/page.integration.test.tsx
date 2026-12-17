@@ -1,5 +1,4 @@
-import { screen, waitFor } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
+import { screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import LogsPage from "./page";
 import { renderWithProviders, testQueryClient } from "../../../../tests/test-utils";
@@ -70,43 +69,33 @@ describe("LogsPage network access by role", () => {
     vi.stubGlobal("fetch", fetchMock);
   });
 
-  it("fires neither the audit nor the deleted-teams request for an internal user", async () => {
-    const user = userEvent.setup();
+  const parkedRequests = () =>
+    requestedUrls().filter((url) => /\/audit|status=deleted|\/key\/deleted/.test(url));
+
+  it("keeps the parked log tabs unmounted and makes no admin requests for an internal user", async () => {
     renderAs("Internal User");
 
-    // Liveness gate: the sibling Deleted Keys panel does reach the network, so a
-    // silent absence below means the gate worked, not that nothing rendered.
-    await waitFor(() => expect(requestedUrls().some((url) => url.includes("/key/list"))).toBe(true));
-
-    await user.click(screen.getByRole("tab", { name: "Deleted Keys" }));
-    await user.click(screen.getByRole("tab", { name: "Request Logs" }));
-
-    expect(requestedUrls().filter((url) => url.includes("/audit"))).toEqual([]);
-    expect(requestedUrls().filter((url) => url.includes("/v2/team/list"))).toEqual([]);
+    expect(await screen.findByRole("tab", { name: "Request Logs" })).toBeInTheDocument();
+    for (const hidden of ["Audit Logs", "Deleted Keys", "Deleted Teams"]) {
+      expect(screen.queryByRole("tab", { name: hidden })).not.toBeInTheDocument();
+    }
+    expect(parkedRequests()).toEqual([]);
   });
 
-  it("fetches the deleted teams an org admin is entitled to, and still no audit logs", async () => {
+  it("keeps the parked log tabs unmounted for an org admin", async () => {
     renderAs("Internal User", ORG_ADMIN_MEMBERSHIPS);
 
-    await waitFor(() =>
-      expect(requestedUrls().some((url) => url.includes("/v2/team/list") && url.includes("status=deleted"))).toBe(true),
-    );
-
-    expect(requestedUrls().filter((url) => url.includes("/audit"))).toEqual([]);
+    expect(await screen.findByRole("tab", { name: "Request Logs" })).toBeInTheDocument();
+    expect(screen.queryByRole("tab", { name: "Deleted Teams" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("tab", { name: "Deleted Keys" })).not.toBeInTheDocument();
+    expect(parkedRequests()).toEqual([]);
   });
 
-  it("fetches deleted teams for an admin and never requests the hidden audit logs", async () => {
-    const user = userEvent.setup();
+  it("keeps the parked log tabs unmounted and makes no admin requests for an admin", async () => {
     renderAs("Admin");
 
-    await waitFor(() =>
-      expect(requestedUrls().some((url) => url.includes("/v2/team/list") && url.includes("status=deleted"))).toBe(true),
-    );
-
-    for (const label of ["Deleted Keys", "Deleted Teams", "Request Logs"]) {
-      await user.click(screen.getByRole("tab", { name: label }));
-    }
-
-    expect(requestedUrls().filter((url) => url.includes("/audit"))).toEqual([]);
+    expect(await screen.findByRole("tab", { name: "Request Logs" })).toBeInTheDocument();
+    expect(screen.queryByRole("tab", { name: "Audit Logs" })).not.toBeInTheDocument();
+    expect(parkedRequests()).toEqual([]);
   });
 });

@@ -1,4 +1,5 @@
 import { LoaderCircle } from "lucide-react";
+import i18n from "@/lib/i18n";
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -39,6 +40,31 @@ const retryPolicyMap: Record<string, string> = {
   "ServiceUnavailableError (503)": "ServiceUnavailableErrorRetries",
   "NotFoundError (404)": "NotFoundErrorRetries",
   "All other errors": "DefaultRetries",
+};
+
+const retryExceptionLabel = (exceptionType: string): string => {
+  switch (exceptionType) {
+    case "BadRequestError (400)":
+      return i18n.t("pages.modelRetrySettings.badRequestError", { defaultValue: "BadRequestError (400)" });
+    case "AuthenticationError  (401)":
+      return i18n.t("pages.modelRetrySettings.authenticationError", { defaultValue: "AuthenticationError (401)" });
+    case "TimeoutError (408)":
+      return i18n.t("pages.modelRetrySettings.timeoutError", { defaultValue: "TimeoutError (408)" });
+    case "RateLimitError (429)":
+      return i18n.t("pages.modelRetrySettings.rateLimitError", { defaultValue: "RateLimitError (429)" });
+    case "ContentPolicyViolationError (400)":
+      return i18n.t("pages.modelRetrySettings.contentPolicyViolationError", { defaultValue: "ContentPolicyViolationError (400)" });
+    case "InternalServerError (500)":
+      return i18n.t("pages.modelRetrySettings.internalServerError", { defaultValue: "InternalServerError (500)" });
+    case "ServiceUnavailableError (503)":
+      return i18n.t("pages.modelRetrySettings.serviceUnavailableError", { defaultValue: "ServiceUnavailableError (503)" });
+    case "NotFoundError (404)":
+      return i18n.t("pages.modelRetrySettings.notFoundError", { defaultValue: "NotFoundError (404)" });
+    case "All other errors":
+      return i18n.t("pages.modelRetrySettings.allOtherErrors", { defaultValue: "All other errors" });
+    default:
+      return exceptionType;
+  }
 };
 
 const isValidRetryCount = (value: number) =>
@@ -176,7 +202,7 @@ const ModelRetrySettingsTab = ({
             return (
               <tr key={retryPolicyKey} className="flex items-center justify-between gap-4 border-b py-2 last:border-0">
                 <td className="text-sm">
-                  <span>{exceptionType}</span>
+                  <span>{retryExceptionLabel(exceptionType)}</span>
                   {!isGlobalScope && (
                     <span className="ml-2 text-xs text-muted-foreground">
                       {t("pages.modelRetrySettings.globalValue", {
@@ -190,8 +216,8 @@ const ModelRetrySettingsTab = ({
                   <NumericalInput
                     className="w-28"
                     aria-label={t("pages.modelRetrySettings.retryCountLabel", {
-                      exceptionType,
-                      defaultValue: `${exceptionType} retry count`,
+                      exceptionType: retryExceptionLabel(exceptionType),
+                      defaultValue: "{{exceptionType}} retry count",
                     })}
                     min={0}
                     step={1}
@@ -208,7 +234,7 @@ const ModelRetrySettingsTab = ({
                   {invalidInputs[invalidInputKey(retryPolicyKey)] && (
                     <span className="text-xs text-destructive" role="alert">
                       {t("pages.modelRetrySettings.retryRange", {
-                        defaultValue: `Enter a whole number from 0 to ${MAX_RETRIES}`,
+                        defaultValue: "Enter a whole number from 0 to {{max}}",
                         max: MAX_RETRIES,
                       })}
                     </span>

@@ -132,7 +132,10 @@ const BudgetPanel: React.FC<BudgetSettingsPageProps> = ({ accessToken }) => {
                 { label: t("budgets.budgetPanel.colMaxBudget", { defaultValue: "Max Budget" }), value: selectedBudget?.max_budget },
                 { label: t("budgets.budgetPanel.colTpm", { defaultValue: "TPM" }), value: selectedBudget?.tpm_limit },
                 { label: t("budgets.budgetPanel.colRpm", { defaultValue: "RPM" }), value: selectedBudget?.rpm_limit },
-                { label: "TPD (batch)", value: selectedBudget?.tpd_limit },
+                {
+                  label: t("budgetTableColumns.tpd-batch", { defaultValue: "TPD (batch)" }),
+                  value: selectedBudget?.tpd_limit,
+                },
               ]}
               onCancel={handleDeleteCancel}
               onOk={handleDeleteConfirm}

@@ -79,7 +79,7 @@ const AccessGroupBudgetModal: React.FC<AccessGroupBudgetModalProps> = ({
                 control={form.control}
                 name="max_budget"
                 label={labelWithHint(
-                  "Max Budget (CNY)",
+                  i18n.t("pages.accessGroupBudgets.maxBudgetLabel", { defaultValue: "Max Budget (CNY)" }),
                   i18n.t("pages.accessGroupBudgets.maxBudgetHint", { defaultValue: "Total the whole group may spend. Once its shared spend reaches this, every key that draws from the group is refused" }),
                 )}
               >
@@ -90,7 +90,7 @@ const AccessGroupBudgetModal: React.FC<AccessGroupBudgetModalProps> = ({
                 control={form.control}
                 name="soft_budget"
                 label={labelWithHint(
-                  "Soft Budget (CNY)",
+                  i18n.t("pages.accessGroupBudgets.softBudgetLabel", { defaultValue: "Soft Budget (CNY)" }),
                   i18n.t("pages.accessGroupBudgets.softBudgetHint", { defaultValue: "Fires an alert when the group's spend reaches this. Requests keep succeeding" }),
                 )}
               >

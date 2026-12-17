@@ -20,7 +20,9 @@ interface ProviderMarginRow {
 }
 
 const marginRowDisplayName = (provider: string): string =>
-  provider === "global" ? "Global" : getProviderLogoAndName(provider).displayName;
+  provider === "global"
+    ? i18n.t("costTracking.providerMarginTable.globalDisplayName", { defaultValue: "Global" })
+    : getProviderLogoAndName(provider).displayName;
 
 const ProviderMarginTable: React.FC<ProviderMarginTableProps> = ({
   marginConfig,
@@ -152,7 +154,10 @@ const ProviderMarginTable: React.FC<ProviderMarginTableProps> = ({
                     <Button
                       variant="ghost"
                       size="icon-sm"
-                      aria-label={`Save margin for ${displayName}`}
+                      aria-label={i18n.t("costTracking.providerMarginTable.saveMarginLabel", {
+                        displayName,
+                        defaultValue: "Save margin {{displayName}}",
+                      })}
                       onClick={() => handleSaveEdit(row.provider)}
                       className="cursor-pointer text-success hover:text-success/80"
                     >
@@ -161,7 +166,10 @@ const ProviderMarginTable: React.FC<ProviderMarginTableProps> = ({
                     <Button
                       variant="ghost"
                       size="icon-sm"
-                      aria-label={`Cancel editing margin for ${displayName}`}
+                      aria-label={i18n.t("costTracking.providerMarginTable.cancelEditingMarginLabel", {
+                        displayName,
+                        defaultValue: "Cancel editing margin {{displayName}}",
+                      })}
                       onClick={handleCancelEdit}
                       className="cursor-pointer text-muted-foreground hover:text-foreground"
                     >
@@ -174,7 +182,10 @@ const ProviderMarginTable: React.FC<ProviderMarginTableProps> = ({
                     <Button
                       variant="ghost"
                       size="icon-sm"
-                      aria-label={`Edit margin for ${displayName}`}
+                      aria-label={i18n.t("costTracking.providerMarginTable.editMarginLabel", {
+                        displayName,
+                        defaultValue: "Edit margin {{displayName}}",
+                      })}
                       onClick={() => handleStartEdit(row.provider, row.margin)}
                       className="cursor-pointer text-info hover:text-info/80"
                     >
@@ -195,7 +206,10 @@ const ProviderMarginTable: React.FC<ProviderMarginTableProps> = ({
               <Button
                 variant="ghost"
                 size="icon-sm"
-                aria-label={`Remove margin for ${displayName}`}
+                aria-label={i18n.t("costTracking.providerMarginTable.removeMarginLabel", {
+                  displayName,
+                  defaultValue: "Remove margin {{displayName}}",
+                })}
                 onClick={() => onRemoveProvider(row.provider, displayName)}
                 className="cursor-pointer hover:text-destructive"
               >

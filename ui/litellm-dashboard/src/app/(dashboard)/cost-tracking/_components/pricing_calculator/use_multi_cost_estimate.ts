@@ -1,5 +1,6 @@
 import { useState, useCallback, useRef, useEffect } from "react";
 import { getProxyBaseUrl, getGlobalLitellmHeaderName } from "@/components/networking";
+import i18n from "@/lib/i18n";
 import { CostEstimateRequest, CostEstimateResponse } from "../types";
 import { ModelEntry, MultiModelResult } from "./types";
 
@@ -79,7 +80,10 @@ export function useMultiCostEstimate(accessToken: string | null) {
           });
         } else {
           const errorData = await response.json();
-          const errorMessage = errorData.detail?.error || errorData.detail || "Failed to estimate cost";
+          const errorMessage =
+            errorData.detail?.error ||
+            errorData.detail ||
+            i18n.t("costTracking.pricingCalculator.failedToEstimate", { defaultValue: "Failed to estimate cost" });
           setEntryResults((prev) => {
             const next = new Map(prev);
             next.set(entry.id, {
@@ -99,7 +103,7 @@ export function useMultiCostEstimate(accessToken: string | null) {
             entry,
             result: null,
             loading: false,
-            error: "Network error",
+            error: i18n.t("costTracking.pricingCalculator.networkError", { defaultValue: "Network error" }),
           });
           return next;
         });

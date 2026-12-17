@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useEffect, useMemo, useState } from "react";
+import i18n from "@/lib/i18n";
 import { useTranslation } from "react-i18next";
 import { v4 as uuidv4 } from "uuid";
 import ChatImageUpload from "../chat_ui/ChatImageUpload";
@@ -51,12 +52,16 @@ interface CompareUIProps {
   accessToken: string | null;
   disabledPersonalKeyCreation: boolean;
 }
-const GENERIC_FOLLOW_UPS = [
-  "Can you summarize the key points?",
-  "What assumptions did you make?",
-  "What are the next steps?",
+const getGenericFollowUps = () => [
+  i18n.t("playground.compareUi.followUpSummarize", { defaultValue: "Can you summarize the key points?" }),
+  i18n.t("playground.compareUi.followUpAssumptions", { defaultValue: "What assumptions did you make?" }),
+  i18n.t("playground.compareUi.followUpNextSteps", { defaultValue: "What are the next steps?" }),
 ];
-const SUGGESTED_PROMPTS = ["Write me a poem", "Explain quantum computing", "Draft a polite email requesting a meeting"];
+const getSuggestedPrompts = () => [
+  i18n.t("playground.compareUi.suggestedPoem", { defaultValue: "Write me a poem" }),
+  i18n.t("playground.compareUi.suggestedQuantum", { defaultValue: "Explain quantum computing" }),
+  i18n.t("playground.compareUi.suggestedEmail", { defaultValue: "Draft a polite email requesting a meeting" }),
+];
 const DEFAULT_ENDPOINT = EndpointId.CHAT_COMPLETIONS;
 export default function CompareUI({ accessToken, disabledPersonalKeyCreation }: CompareUIProps) {
   const { t } = useTranslation();
@@ -497,7 +502,7 @@ export default function CompareUI({ accessToken, disabledPersonalKeyCreation }: 
     }
     // Validate selection based on endpoint type
     if (targetComparisons.some((comparison) => !hasValidSelection(comparison, selectedEndpoint))) {
-      toast.fromError(endpointConfig.validationMessage);
+      toast.fromError(endpointConfig.validationMessage());
       return;
     }
 
@@ -770,7 +775,9 @@ export default function CompareUI({ accessToken, disabledPersonalKeyCreation }: 
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent>
-                  {comparisons.length >= maxComparisons ? "Compare up to 3 models at a time" : "Add another comparison"}
+                  {comparisons.length >= maxComparisons
+                    ? t("playground.compareUi.maxComparisonsTooltip", { defaultValue: "Compare up to 3 models at a time" })
+                    : t("playground.compareUi.addAnotherComparisonTooltip", { defaultValue: "Add another comparison" })}
                 </TooltipContent>
               </Tooltip>
             </div>
@@ -807,7 +814,7 @@ export default function CompareUI({ accessToken, disabledPersonalKeyCreation }: 
                   </span>
                 ) : showSuggestedPrompts ? (
                   <div className="flex items-center gap-2 overflow-x-auto">
-                    {SUGGESTED_PROMPTS.map((prompt) => (
+                    {getSuggestedPrompts().map((prompt) => (
                       <button
                         key={prompt}
                         type="button"
@@ -820,7 +827,7 @@ export default function CompareUI({ accessToken, disabledPersonalKeyCreation }: 
                   </div>
                 ) : haveAllResponses && !hasAttachment ? (
                   <div className="flex items-center gap-2 overflow-x-auto">
-                    {GENERIC_FOLLOW_UPS.map((question) => (
+                    {getGenericFollowUps().map((question) => (
                       <button
                         key={question}
                         type="button"
@@ -834,10 +841,10 @@ export default function CompareUI({ accessToken, disabledPersonalKeyCreation }: 
                 ) : isAnyComparisonLoading ? (
                   <span className="flex items-center gap-2 text-sm text-muted-foreground">
                     <span className="h-2 w-2 rounded-full bg-info animate-pulse" aria-hidden />
-                    {endpointConfig.loadingMessage}
+                    {endpointConfig.loadingMessage()}
                   </span>
                 ) : (
-                  <span className="text-sm text-muted-foreground">{endpointConfig.inputPlaceholder}</span>
+                  <span className="text-sm text-muted-foreground">{endpointConfig.inputPlaceholder()}</span>
                 )}
               </div>
               {uploadedFile && (
@@ -858,7 +865,9 @@ export default function CompareUI({ accessToken, disabledPersonalKeyCreation }: 
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="text-sm font-medium text-foreground truncate">{uploadedFile.name}</div>
-                      <div className="text-xs text-muted-foreground">{isUploadedFilePdf ? "PDF" : "Image"}</div>
+                      <div className="text-xs text-muted-foreground">{isUploadedFilePdf
+                        ? t("playground.compareUi.pdf", { defaultValue: "PDF" })
+                        : t("playground.compareUi.image", { defaultValue: "Image" })}</div>
                     </div>
                     <button
                       className="flex items-center justify-center w-6 h-6 text-muted-foreground hover:text-foreground hover:bg-accent rounded-full transition-colors"

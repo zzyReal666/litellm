@@ -62,7 +62,12 @@ const BudgetModal: React.FC<BudgetModalProps> = ({ isModalVisible, setIsModalVis
       setIsModalVisible(false);
     } catch (error) {
       console.error("Error creating the budget:", error);
-      toast.fromError(`Error creating the budget: ${error}`);
+      toast.fromError(
+        t("budgets.budgetModal.errorCreating", {
+          error: String(error),
+          defaultValue: "Error creating the budget: {{error}}",
+        }),
+      );
     }
   };
 
@@ -163,7 +168,9 @@ const BudgetModal: React.FC<BudgetModalProps> = ({ isModalVisible, setIsModalVis
                   onValueChange={onChange}
                 >
                       <SelectTrigger id={id} aria-invalid={ariaInvalid} aria-describedby={ariaDescribedBy}>
-                        <SelectValue placeholder="n/a" />
+                        <SelectValue
+                          placeholder={t("commonComponents.rateLimitCell.notAvailable", { defaultValue: "n/a" })}
+                        />
                       </SelectTrigger>
                       <SelectContent>
                         {BUDGET_DURATION_OPTIONS.map((option) => (

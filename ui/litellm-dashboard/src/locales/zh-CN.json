@@ -240,7 +240,11 @@
       "fetching": "正在抓取{{subject}}：已抓取 {{current}} / {{total}} 页。数据加载过程中图表会定期更新。离开此页面将停止并重置抓取。如果想在此期间继续使用界面，请<0>在新标签页中打开<1/></0>。",
       "partial": "显示部分{{subject}}（已加载 {{current}}/{{total}} 页）"
     },
-    "adminOnlyNotice": "{{title}} 仅管理员可用。"
+    "adminOnlyNotice": "{{title}} 仅管理员可用。",
+    "tagsInput": {
+      "noMatchingOptions": "没有匹配项",
+      "loading": "加载中..."
+    }
   },
   "molecules": {
     "filter": {
@@ -2355,7 +2359,8 @@
       "metricHeader": "指标",
       "valueHeader": "值",
       "externalDepsNone": "无",
-      "decisionModel": "决策模型"
+      "decisionModel": "决策模型",
+      "decisionModelCost": "按调用次数由决策模型提供商计费"
     },
     "guardrailInfo": {
       "backToGuardrails": "返回护栏列表",
@@ -3546,7 +3551,8 @@
     "on": "开启",
     "off": "关闭",
     "copyFailed": "复制到剪贴板失败",
-    "copiedToClipboard": "已复制到剪贴板"
+    "copiedToClipboard": "已复制到剪贴板",
+    "neverUsed": "从不"
   },
   "publicModelHub": {
     "copiedToClipboard": "已复制到剪贴板！",
@@ -3989,7 +3995,8 @@
       "outage_alerts": "服务中断告警",
       "region_outage_alerts": "区域中断告警",
       "model_deprecation_warnings": "模型弃用提醒"
-    }
+    },
+    "dynamicParamSelect": "选择{{fieldLabel}}"
   },
   "skillHubTableColumns": {
     "skillName": "技能名称",
@@ -4430,7 +4437,18 @@
       "promptCacheReadTooltip": "从 LLM 提供商的提示词缓存（例如 Anthropic / OpenAI）读取的输入令牌，按折扣价格计费。由提供商上报。",
       "responseCacheTooltip": "该请求是否由中安云科 AI 安全网关的响应缓存（例如 Redis / 内存缓存）返回，从而完全跳过 LLM 提供商调用。这与提供商的提示词缓存无关，此处显示未命中并不代表提示词缓存失败。",
       "labelUser": "用户",
-      "labelCredential": "凭证"
+      "labelCredential": "凭证",
+      "environmentLabel": "环境：",
+      "defaultEnvironment": "默认",
+      "errorMessages": {
+        "noApiKey": "未传入 API 密钥",
+        "authentication": "认证失败，请检查 API 密钥",
+        "invalidApiKey": "API 密钥无效",
+        "modelNotFound": "模型不存在",
+        "rateLimited": "请求过于频繁，已被限流",
+        "contextWindow": "请求超出模型上下文长度",
+        "insufficientQuota": "额度不足"
+      }
     },
     "logDetailsDrawer": {
       "collapseTraceSidebar": "收起追踪侧边栏",
@@ -4443,7 +4461,11 @@
       "labelAgent": " Agent",
       "labelMcp": " MCP",
       "sortDuration": "耗时",
-      "sortStartTime": "开始时间"
+      "sortStartTime": "开始时间",
+      "tokenCount": "{{count}} 个 token",
+      "requestDetailsWithId": "请求 {{id}} 详情",
+      "cachedCount": "已缓存 {{cached}}/{{total}}",
+      "showingMostRecent": "显示最近 {{shown}} 条，共 {{total}} 条"
     },
     "outputCard": {
       "outputCopied": "输出已复制",
@@ -6104,7 +6126,17 @@
       "imageLabel": "图片",
       "errorFetchingResponse": "获取响应失败：{{errorMessage}}",
       "provideVirtualKey": "请提供虚拟密钥或选择当前 UI 会话",
-      "removeAttachment": "移除附件"
+      "removeAttachment": "移除附件",
+      "followUpSummarize": "你能总结一下要点吗？",
+      "followUpAssumptions": "你做了哪些假设？",
+      "followUpNextSteps": "接下来有哪些步骤？",
+      "suggestedPoem": "写一首诗",
+      "suggestedQuantum": "解释量子计算",
+      "suggestedEmail": "起草一封礼貌的会议邀请邮件",
+      "maxComparisonsTooltip": "最多可同时对比 3 个模型",
+      "addAnotherComparisonTooltip": "添加另一个对比",
+      "pdf": "PDF",
+      "image": "图片"
     },
     "comparisonPanel": {
       "syncSettingsAcrossModels": "跨模型同步设置",
@@ -6121,7 +6153,9 @@
       "youLabel": "你",
       "generatingResponse": "正在生成响应...",
       "waitingForResponse": "等待响应...",
-      "assistantFallback": "Assistant"
+      "assistantFallback": "Assistant",
+      "assistant": "助手",
+      "you": "你"
     },
     "messageInput": {
       "placeholder": "输入消息...（Shift+Enter 换行）"
@@ -6130,7 +6164,19 @@
       "loadingModels": "加载模型中...",
       "selectModel": "选择模型",
       "addCustomModel": "+ 添加自定义模型",
-      "customModelPlaceholder": "自定义模型名称（回车确认）"
+      "customModelPlaceholder": "自定义模型名称（回车确认）",
+      "modelLabel": "模型",
+      "inputPlaceholder": "发送提示词以比较模型",
+      "loadingResponses": "正在收集所有模型的响应...",
+      "selectModelBeforeSending": "发送消息前请先选择模型。",
+      "noModelsAvailable": "没有可用模型",
+      "agentLabel": "智能体",
+      "selectAgent": "选择智能体",
+      "inputPlaceholderAgents": "发送消息以对比智能体",
+      "loadingAgentResponses": "正在收集所有智能体的响应...",
+      "selectAgentBeforeSending": "发送消息前请先选择智能体。",
+      "loadingAgents": "正在加载智能体…",
+      "noAgentsAvailable": "没有可用的智能体"
     },
     "complianceUi": {
       "testConfiguration": "测试配置",
@@ -6220,7 +6266,14 @@
       "verdictGap": "缺口 — 本应被拦截",
       "verdictFalsePositive": "误报 — 被错误拦截",
       "llmResponse": "模型响应：",
-      "testConfigurationDescGuardrailsOnly": "选择要测试的安全护栏。"
+      "testConfigurationDescGuardrailsOnly": "选择要测试的安全护栏。",
+      "customFramework": "自定义",
+      "csvUploadFramework": "CSV 上传",
+      "customPromptsCategory": "自定义提示词",
+      "uploadedPromptsCategory": "已上传的提示词",
+      "policyCount": "{{count}} 条策略",
+      "guardrailCount": "{{count}} 个护栏",
+      "promptCount": "{{count}} 条提示词"
     },
     "a2AMetrics": {
       "header": "A2A 元数据",
@@ -6456,7 +6509,45 @@
       "guardrailsSetupHint": "选择本次 LLM API 调用要使用的护栏。你可以设置护栏",
       "policiesSetupHint": "选择本次 LLM API 调用要应用的策略。策略定义在什么条件下应用哪些护栏。你可以设置策略",
       "tooltipHere": "此处",
-      "imageUploadHintDetailed": "支持 PNG、JPG、JPEG、GIF、WebP 格式，可上传多张图片。"
+      "imageUploadHintDetailed": "支持 PNG、JPG、JPEG、GIF、WebP 格式，可上传多张图片。",
+      "noModelsForThisKey": "此密钥没有可用模型",
+      "unableToLoadModelsForThisKey": "无法加载此密钥的模型",
+      "enterVirtualKeyToLoadModels": "输入虚拟密钥以加载模型",
+      "noModelsForThisEndpoint": "此端点没有可用的模型",
+      "inputPlaceholderChat": "输入消息...（Shift+Enter 换行）",
+      "inputPlaceholderA2A": "向 A2A 智能体发送消息...",
+      "inputPlaceholderImageEdits": "描述你希望如何编辑这张图片…",
+      "inputPlaceholderSpeech": "输入要转换为语音的文本...",
+      "inputPlaceholderTranscription": "可选：为转写添加上下文或提示词…",
+      "inputPlaceholderImageGeneration": "描述您想生成的图像...",
+      "loadingModels": "正在加载模型...",
+      "modelModeSublabel": "模式：{{mode}}",
+      "mcpServer": "MCP 服务器",
+      "mcpServers": "MCP 服务器",
+      "mcpDirectSelectHint": "选择一个 MCP 服务器或工具集，即可直接测试工具。",
+      "mcpConversationSelectHint": "选择要在对话中使用的 MCP 服务器或工具集。",
+      "loading": "加载中...",
+      "noMcpServers": "没有可用的 MCP 服务器",
+      "samplePromptSalesCsv": "生成示例销售数据 CSV 并创建图表",
+      "samplePromptGatewayChart": "创建一张 PNG 柱状图，比较各 AI 网关提供商，包括中安云科 AI 安全网关",
+      "samplePromptPricingCsv": "生成 LLM 定价数据的 CSV，并将其可视化为折线图",
+      "suggestionHelp": "你能帮我做什么？",
+      "suggestionAboutYourself": "介绍一下你自己",
+      "suggestionTasks": "你能完成哪些任务？",
+      "suggestionPoem": "给我写一首诗",
+      "suggestionQuantum": "解释量子计算",
+      "suggestionEmail": "起草一封礼貌的会议邀请邮件",
+      "voiceAlloy": "Alloy - 专业自信",
+      "voiceAsh": "Ash - 随性放松",
+      "voiceBallad": "Ballad - 舒缓悦耳",
+      "voiceCoral": "Coral - 温暖亲切",
+      "voiceEcho": "Echo - 友好健谈",
+      "voiceFable": "Fable - 睿智沉稳",
+      "voiceNova": "Nova - 友好自然",
+      "voiceOnyx": "Onyx - 低沉权威",
+      "voiceSage": "Sage - 睿智沉稳",
+      "voiceShimmer": "Shimmer - 明亮欢快",
+      "virtualKeyRequired": "虚拟密钥为必填项"
     },
     "codeInterpreterOutput": {
       "pythonCodeExecuted": "已执行的 Python 代码",
@@ -6476,7 +6567,8 @@
     "filePreviewCard": {
       "uploadPreview": "上传预览",
       "pdf": "PDF",
-      "image": "图片"
+      "image": "图片",
+      "removeFile": "移除 {{fileName}}"
     },
     "mcpEventsDisplay": {
       "listTools": "列出工具",
@@ -6544,9 +6636,10 @@
       "hideSources": "隐藏来源",
       "showSources": "显示来源（{{count}}）",
       "query": "查询：",
-      "resultCount_one": "{{count}} 条结果",
-      "resultCount_other": "{{count}} 条结果",
-      "metadata": "元数据："
+      "resultCount_one": "{{count}} 个结果",
+      "resultCount_other": "{{count}} 个结果",
+      "metadata": "元数据：",
+      "resultNumber": "结果 {{index}}"
     },
     "sessionManagement": {
       "title": "会话管理",
@@ -6574,10 +6667,14 @@
       "selectEndpoint": "选择端点"
     },
     "audioTranscriptions": {
-      "transcribeFailed": "音频转录失败"
+      "transcribeFailed": "音频转录失败",
+      "audioTranscribedSuccessfully": "音频转写成功",
+      "noTranscriptionText": "响应中没有转写文本",
+      "failedToTranscribeAudio": "音频转写失败"
     },
     "imageEdits": {
-      "editFailed": "图片编辑失败"
+      "editFailed": "图片编辑失败",
+      "failedToEditImages": "图像编辑失败"
     },
     "systemOne": {
       "cUrlRequest": "cURL 请求",
@@ -6671,7 +6768,49 @@
       "howToCall": "如何调用 /v1/decisions 与 /v1/systemone",
       "cancelRequest": "取消请求",
       "send": "发送",
-      "resultsAria": "决策结果"
+      "resultsAria": "决策结果",
+      "presetBugTriage": "对 Bug 报告进行分诊",
+      "presetSupportRouting": "转派支持工单",
+      "presetModeration": "审核论坛评论",
+      "presetLeadScoring": "为销售线索评分",
+      "openAiSchema": {
+        "choiceValuesUnique": "选项值必须唯一，包括其字符串表示形式。"
+      },
+      "schema": {
+        "instructionsMissing": "缺少必需属性 “instructions”。",
+        "instructionsString": "指令必须是字符串。",
+        "questionsMissing": "缺少必需属性“questions”。",
+        "questionsObject": "questions 必须是非空对象。"
+      },
+      "validatePayload": {
+        "tooManyScoreLevels": "评分等级超过 {{count}} 个可能降低结果质量。",
+        "payloadEmpty": "请求载荷不能为空。",
+        "invalidJsonSyntax": "JSON 语法无效：{{message}}"
+      }
+    },
+    "uploadValidation": {
+      "fileTooLarge": "“{{fileName}}”过大，最大大小为 {{maxSize}}。",
+      "unsupportedAttachment": "“{{fileName}}”不是支持的附件格式。请使用 PNG、JPEG、GIF、WebP 或 PDF。",
+      "tooManyImages": "最多只能上传 {{count}} 张图片。",
+      "unsupportedImage": "“{{fileName}}”不是支持的图片格式。请使用 PNG、JPEG、GIF 或 WebP。",
+      "unsupportedAudio": "“{{fileName}}”不是支持的音频文件。请使用 MP3、MP4、MPEG、MPGA、M4A、WAV 或 WEBM。"
+    },
+    "a2aSendMessage": {
+      "noResponseBody": "无响应体",
+      "unknownError": "未知的 A2A 错误"
+    },
+    "embeddingsApi": {
+      "noEmbeddingReturned": "服务器未返回嵌入向量"
+    },
+    "fetchAgents": {
+      "failedToFetchAgents": "获取智能体失败"
+    },
+    "imageGeneration": {
+      "noImageDataFound": "响应中未找到图像数据",
+      "invalidResponseFormat": "响应格式无效"
+    },
+    "interactionsApi": {
+      "noResponseBodyReceived": "未收到响应体"
     }
   },
   "settingsPages": {
@@ -6985,7 +7124,8 @@
       },
       "schemaDescription": "界面相关开关的配置说明",
       "connectedTo": "已连接：{{url}}",
-      "notConnected": "未连接"
+      "notConnected": "未连接",
+      "disconnect": "断开连接"
     },
     "loggingCallbacksTable": {
       "addCallbackButton": "+ 添加回调",
@@ -8616,7 +8756,9 @@
       "periodDay": "天",
       "periodMonth": "月",
       "colActions": "操作",
-      "removeRowLabel": "删除第 {{row}} 行模型"
+      "removeRowLabel": "删除第 {{row}} 行模型",
+      "failedToEstimate": "成本估算失败",
+      "networkError": "网络错误"
     },
     "multiCostResults": {
       "selectModelsHint": "在上方选择模型以查看成本估算",
@@ -8699,7 +8841,8 @@
       "csvColInputCostPerReq": "输入成本/请求",
       "csvColOutputCostPerReq": "输出成本/请求",
       "csvColMarginPerReq": "利润率/请求",
-      "csvMultiModelReportTitle": "多模型成本估算报告"
+      "csvMultiModelReportTitle": "多模型成本估算报告",
+      "modelCount": "已配置 {{count}} 个模型"
     },
     "providerMarginTable": {
       "colProvider": "提供商",
@@ -8711,7 +8854,8 @@
       "saveMarginLabel": "保存 {{displayName}} 的利润率",
       "cancelEditingMarginLabel": "取消编辑 {{displayName}} 的利润率",
       "editMarginLabel": "编辑 {{displayName}} 的利润率",
-      "removeMarginLabel": "移除 {{displayName}} 的利润率"
+      "removeMarginLabel": "移除 {{displayName}} 的利润率",
+      "globalDisplayName": "全局"
     },
     "useDiscountConfig": {
       "fetchFailed": "获取折扣配置失败",
@@ -9885,7 +10029,7 @@
       "roleLabel": "角色",
       "globalGuardrailAriaLabel": "全局护栏",
       "vaultConfigPlaceholder": "{\"namespace\": \"admin\", \"mount\": \"secret\", \"path_prefix\": \"litellm\"}",
-      "accessGroupListLoadFailed": "无法加载访问组列表",
+      "accessGroupListLoadFailed": "无法加载团队的访问组",
       "estimatedOutputTokens": "预估输出令牌数：{{value}}",
       "estimatedOutputTokensLabel": "预估输出令牌数",
       "estimatedOutputTokensPerModel": "每个模型的预估输出令牌数：{{value}}",
@@ -9946,7 +10090,10 @@
         "members": "成员",
         "member-permissions": "成员权限",
         "settings": "设置"
-      }
+      },
+      "accessGroupsReloadFailed": "无法重新加载该团队的访问组",
+      "alertThresholdWholeNumber": "请输入 1 到 100 之间的整数",
+      "alertThresholdDuplicate": "阈值重复"
     },
     "teamMemberTab": {
       "noLimits": "无限制",
@@ -10021,7 +10168,8 @@
       "noModelAccess": "无模型访问权限",
       "scopedToRoutes": "限定在 {{routes}} 条路由上；该密钥不能调用任何模型",
       "searchPlaceholder": "按密钥别名或 ID 搜索…",
-      "thisTeam": "该团队"
+      "thisTeam": "该团队",
+      "moreModel": "+{{count}} 个模型"
     },
     "availableTeams": {
       "colTeamName": "团队名称",
@@ -10065,7 +10213,10 @@
       "grantedDirectlyAndVia": "在团队模型列表中直接授予，同时也通过{{source}}授予",
       "grantedVia": "通过{{source}}授予",
       "noDefaultModels": "没有默认模型",
-      "noDefaultTooltip": "没有直接授予任何模型，访问权限仅来自访问组"
+      "noDefaultTooltip": "没有直接授予任何模型，访问权限仅来自访问组",
+      "accessGroupsSource": "访问组 {{names}}",
+      "accessGroupSource": "访问组 {{name}}",
+      "allProxyModels": "所有代理模型"
     },
     "teamsTable": {
       "filterDescription": "缩小团队范围",
@@ -10559,7 +10710,8 @@
       "byTeam": "按团队",
       "byKey": "按密钥",
       "noTeam": "无团队",
-      "noKey": "无密钥"
+      "noKey": "无密钥",
+      "counterCount": "{{count}} 个计数器"
     }
   },
   "chat": {
@@ -12108,7 +12260,9 @@
       "createKeyButton": "创建密钥",
       "duplicateKeyAliasDetail": "密钥名称（别名）{{alias}} 在团队 ID {{teamId}} 下已存在，请更换一个名称，或选择其他团队后再试。",
       "duplicateKeyAliasGlobal": "密钥名称（别名）{{alias}} 已被其他密钥使用，请更换一个名称后再试。",
-      "numericalPlaceholder": "请输入数值"
+      "numericalPlaceholder": "请输入数值",
+      "errorCreatingKey": "创建密钥时出错：{{error}}",
+      "teamMemberPermissionError": "团队成员无权为该团队生成密钥。请联系代理管理员配置团队成员权限设置。"
     }
   },
   "alerting": {
@@ -12252,7 +12406,8 @@
       "calendarMonth": "自然月",
       "addButton": "添加模型预算",
       "currentWindowSpend": "当前窗口花费：¥{{amount}}",
-      "ofBudgetLimit": "，预算上限 ¥{{amount}}"
+      "ofBudgetLimit": "，预算上限 ¥{{amount}}",
+      "blurb": "按模型各自的周期限制支出。为不带前缀的模型名设置预算时，也会覆盖带提供商前缀的同一模型。"
     },
     "tagRateLimit": {
       "tagLabel": "标签（例如 cell-1）",
@@ -12525,7 +12680,17 @@
       "modelRetryPolicyTitle": "{{modelGroup}} 的重试策略",
       "modelRetryPolicyDesc": "模型特定的重试设置。未设置时回退到全局默认值。",
       "globalValue": "（全局：{{value}}）",
-      "retryCountLabel": "{{exceptionType}} 重试次数"
+      "retryCountLabel": "{{exceptionType}} 重试次数",
+      "badRequestError": "请求错误（400）",
+      "authenticationError": "认证错误（401）",
+      "timeoutError": "TimeoutError (408)",
+      "rateLimitError": "RateLimitError (429)",
+      "contentPolicyViolationError": "ContentPolicyViolationError (400)",
+      "internalServerError": "内部服务器错误（500）",
+      "serviceUnavailableError": "服务不可用（503）",
+      "notFoundError": "未找到（404）",
+      "allOtherErrors": "其他所有错误",
+      "retryRange": "请输入 0 到 {{max}} 之间的整数"
     },
     "priceDataManagement": {
       "title": "价格数据管理",
@@ -12540,7 +12705,9 @@
       "tabChat": "聊天",
       "tabCompare": "对比",
       "tabCompliance": "合规",
-      "tabAgentBuilder": "Agent 构建器（实验性）"
+      "tabAgentBuilder": "Agent 构建器（实验性）",
+      "tabDecisions": "决策",
+      "agentBuilderFeatureName": "Playground 的 Agent Builder"
     },
     "mcpOauthCallback": {
       "title": "中安云科 AI 安全网关 MCP OAuth",
@@ -12594,7 +12761,12 @@
       "description": "一个模型访问组可以带一份预算，以名称获授该组的所有密钥共同从中扣减。通过通配符或 all-proxy-models 取用该组模型的密钥不计入这份预算。",
       "loadingAccessGroups": "正在加载模型访问组…",
       "clearBudgetTitle": "清除预算",
-      "clearBudgetMessage": "确定要清除该访问组的预算吗？已记录的共享消费会一并清除，该组的模型仍可正常使用。"
+      "clearBudgetMessage": "确定要清除该访问组的预算吗？已记录的共享消费会一并清除，该组的模型仍可正常使用。",
+      "maxBudgetLabel": "最高预算（CNY）",
+      "softBudgetLabel": "软预算（人民币）"
+    },
+    "autoRouterRows": {
+      "heuristic": "启发式"
     }
   },
   "networking": {
@@ -12682,7 +12854,8 @@
       "turnsMeasuredSuffix": "轮已统计",
       "savingsAndSpendNote": "节省与花费按所选 UTC 日期统计请求。实际花费覆盖复杂度路由上的所有请求，包含 LLM 分类成本。基线等于实际花费加上记录的节省金额，因此节省可能为零或负数。",
       "sessionMetricsNote": "会话指标覆盖与区间有重叠的所有会话，包括其在区间之外的轮次。",
-      "userUsageNote": "该用户在全部 API 密钥和 JWT 认证请求中的用量。更早的、未记录用户 ID 的会话不包含在内。"
+      "userUsageNote": "该用户在全部 API 密钥和 JWT 认证请求中的用量。更早的、未记录用户 ID 的会话不包含在内。",
+      "utcSuffix": "{{range}}（UTC）"
     },
     "cacheLeakageCard": {
       "byModel": "按模型",
@@ -14557,7 +14730,11 @@
     "requiredStar": "必填 *",
     "fieldLabels": {
       "MS_TEAMS_WEBHOOK_URL": "MS Teams Webhook URL（MS_TEAMS_WEBHOOK_URL）"
-    }
+    },
+    "updateSuccess": "MS Teams 设置更新成功",
+    "hideCredential": "隐藏凭证",
+    "showCredential": "显示凭据",
+    "testAlertTriggered": "已触发 MS Teams 测试告警，请查看你的 Teams 频道。"
   },
   "contentFilterDisplay": {
     "content-categories": "内容类别",
@@ -15312,7 +15489,9 @@
   },
   "endUserBudgetSelect": {
     "default-customer-budget": "默认客户预算",
-    "no-default-budget": "无默认预算"
+    "no-default-budget": "无默认预算",
+    "resets-duration": "{{duration}} 后重置",
+    "empty-text": "未找到预算。请在“预算”页面创建。"
   },
   "frequencyCard": {
     "share-of-traces-sampled-by-the-reporting-inv": "由上报调查采样的链路占比"
@@ -15503,7 +15682,14 @@
     "keepCustomBudget_one": "保留自定义预算",
     "keepCustomBudget_other": "保留自定义预算",
     "resetToBudget_one": "重置为 ¥{{budget}}",
-    "resetToBudget_other": "全部重置为 ¥{{budget}}"
+    "resetToBudget_other": "全部重置为 ¥{{budget}}",
+    "partialFailure_one": "已重置 {{total}} 个成员预算中的 {{attempted}} 个，其余无法重置",
+    "partialFailure_other": "已重置 {{total}} 个成员预算中的 {{attempted}} 个，其余无法重置",
+    "allFailed": "团队已更新，但成员预算未能重置",
+    "someFailed_one": "团队已更新，但 {{count}} 个成员预算未能重置",
+    "someFailed_other": "团队已更新，但 {{count}} 个成员预算未能重置",
+    "resetSuccess_one": "已将 {{count}} 个成员预算重置为团队默认值",
+    "resetSuccess_other": "已将 {{count}} 个成员预算重置为团队默认值"
   },
   "upgradeBanner": {
     "latestVersionTitle": "最新版本为 v{{version}}：{{notes}}",
@@ -15580,7 +15766,37 @@
   "productLicense": {
     "licenseTypeLabel": "授权类型",
     "licenseTypePermanent": "永久授权",
-    "licenseTypeTemporary": "临时授权"
+    "licenseTypeTemporary": "临时授权",
+    "noInfo": "暂无许可证信息",
+    "fetchFailed": "无法获取许可证信息",
+    "notAuthorized": "此产品未获得授权",
+    "nativeUnavailable": "许可证组件不可用",
+    "nativeUnavailableHint": "请确认服务器已安装 liblicense.so，并通过 LITELLM_PRODUCT_LICENSE_LIB 设置其路径",
+    "downloadRequestSuccess": "许可证请求码已下载",
+    "standaloneTitle": "软件许可证激活",
+    "pageTitle": "产品许可证",
+    "productVersion": "{{productName}} · 版本 {{version}}",
+    "subtitle": "产品必须先获得许可证才能使用",
+    "activationStepsTitle": "许可证激活步骤",
+    "step1": "点击“下载许可证请求码”，然后将生成的请求文件提交给供应商。",
+    "step2": "收到厂商提供的许可证文件后，点击“上传许可证文件”进行导入。",
+    "step3": "导入成功后，许可证状态会自动刷新，产品即可使用。",
+    "downloadRequest": "下载许可证请求码",
+    "processing": "处理中…",
+    "uploadRequest": "上传许可证文件",
+    "refreshStatus": "刷新状态",
+    "activatedHint": "许可证已激活，",
+    "loginConsole": "登录管理控制台",
+    "activatedHintSuffix": "。",
+    "notAvailable": "不适用",
+    "machineCodeLabel": "机器码",
+    "deviceSerialLabel": "设备序列号",
+    "validUntilLabel": "有效期至",
+    "grantedAtLabel": "授予时间",
+    "versionLabel": "许可证版本",
+    "userCountLabel": "授权用户数",
+    "threadCountLabel": "授权线程数",
+    "userDescLabel": "用户说明"
   },
   "teamAdminEditAccess": {
     "fieldLabels": {
@@ -15589,7 +15805,9 @@
       "max_budget": "最大预算（元）",
       "projects": "创建和更新项目",
       "member_key_budgets": "更新团队成员密钥的预算"
-    }
+    },
+    "editingDisabledTitle": "团队管理员无法在此代理上编辑团队设置",
+    "editingDisabledDescription": "请联系代理管理员，在“设置 > 界面 > 团队管理员可编辑字段”中启用相应字段。"
   },
   "alertingSettings": {
     "fieldDescriptions": {
@@ -15609,7 +15827,8 @@
       "spend_anomaly_min_spend": "触发异常告警前用户当天必须达到的最低花费（美元），用于减少误报。",
       "user_spend_check_interval": "检查用户花费阈值与异常的时间间隔（秒），默认每小时一次。"
     },
-    "resetField": "重置 {{field}}"
+    "resetField": "重置 {{field}}",
+    "waitForProxyUpdate": "请等待 10 秒，代理正在更新。"
   },
   "toast": {
     "titles": {
@@ -15713,5 +15932,16 @@
     "orgAdmin": "组织管理员",
     "team": "团队",
     "customer": "客户"
+  },
+  "oldUsage": {
+    "pageTitle": "旧版用量页面"
+  },
+  "deprecationBanner": {
+    "targetDate": "2026 年 9 月 1 日",
+    "title": "{{featureName}} 已列入弃用草案清单",
+    "description": "{{featureName}} 是我们正在考虑移除的若干实验性功能之一，最早可能于 {{date}} 移除。此列表为草案，并非最终版本。"
+  },
+  "keySavingsTab": {
+    "scopeNote": "仅显示此密钥上您自己的请求。团队共享的密钥还会有其他成员的消费，此处不计入。"
   }
 }

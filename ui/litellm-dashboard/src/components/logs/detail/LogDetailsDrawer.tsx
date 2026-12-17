@@ -94,7 +94,7 @@ function TraceEventRow({ row, isSelected, onClick }: TraceEventRowProps) {
         {row.total_tokens ? (
           <>
             <span>·</span>
-            <span>{row.total_tokens} tok</span>
+            <span>{i18n.t("viewLogs.logDetailsDrawer.tokenCount", { count: row.total_tokens, defaultValue: "{{count}} tok" })}</span>
           </>
         ) : null}
       </div>
@@ -267,9 +267,14 @@ export function LogDetailsDrawer({
   const metadata = currentLog?.metadata || {};
 
   // Status display values
-  const statusLabel = metadata.status === "failure" ? "Failure" : "Success";
+  const statusLabel =
+    metadata.status === "failure"
+      ? i18n.t("viewLogs.columns.statusFailure", { defaultValue: "Failure" })
+      : i18n.t("viewLogs.columns.statusSuccess", { defaultValue: "Success" });
   const statusColor = metadata.status === "failure" ? ("error" as const) : ("success" as const);
-  const environment = metadata?.user_api_key_team_alias || "default";
+  const environment =
+    metadata?.user_api_key_team_alias ||
+    i18n.t("viewLogs.logDetailContent.defaultEnvironment", { defaultValue: "default" });
 
   const totalSessionCost = sessionLogs.reduce((sum, row) => sum + (row.spend || 0), 0);
   const sessionStart =
@@ -315,7 +320,12 @@ export function LogDetailsDrawer({
         style={{ width: DRAWER_WIDTH }}
       >
         <SheetTitle className="sr-only">
-          {logEntry?.request_id ? `Request ${logEntry.request_id} details` : "Request details"}
+          {logEntry?.request_id
+            ? i18n.t("viewLogs.logDetailsDrawer.requestDetailsWithId", {
+                id: logEntry.request_id,
+                defaultValue: "Request {{id}} details",
+              })
+            : i18n.t("viewLogs.logDetailContent.requestDetails", { defaultValue: "Request Details" })}
         </SheetTitle>
         <div style={{ height: "100%" }} className="flex relative">
           {!isSidebarCollapsed && (
@@ -347,7 +357,10 @@ export function LogDetailsDrawer({
                   </div>
                 </div>
                 <div className="mt-1 text-[11px] text-muted-foreground font-mono">
-                  {logsForList.length} req
+                  {i18n.t("viewLogs.logDetailsDrawer.labelReqCount", {
+                    count: logsForList.length,
+                    defaultValue: "{{count}} req",
+                  })}
                   {[
                     isSessionMode
                       ? llmCount
@@ -361,7 +374,7 @@ export function LogDetailsDrawer({
                       ? mcpCount
                       : logsForList.filter((row) => MCP_CALL_TYPES.includes(row.call_type)).length,
                   ].map((count, i) => {
-                    const label = [" LLM", " Agent", " MCP"][i];
+                    const label = [" LLM", " " + i18n.t("viewLogs.logDetailsDrawer.labelAgent", { defaultValue: "Agent" }), " MCP"][i];
                     return count > 0 ? (
                       <span key={label}>
                         <span className="mx-1.5">·</span>
@@ -381,12 +394,20 @@ export function LogDetailsDrawer({
                 </div>
                 {isSessionMode && (
                   <div className="text-[11px] text-muted-foreground font-mono whitespace-nowrap">
-                    {cacheHitCount}/{logsForList.length} cached
+                    {i18n.t("viewLogs.logDetailsDrawer.cachedCount", {
+                      cached: cacheHitCount,
+                      total: logsForList.length,
+                      defaultValue: "{{cached}}/{{total}} cached",
+                    })}
                   </div>
                 )}
                 {isSessionMode && sessionTruncated && (
                   <div className="mt-1 text-[11px] text-warning font-mono">
-                    {i18n.t("logDetailsDrawer.showing-most-recent", { defaultValue: "Showing most recent" })}{" "}{logsForList.length} of {sessionTotalCount}
+                    {i18n.t("viewLogs.logDetailsDrawer.showingMostRecent", {
+                      shown: logsForList.length,
+                      total: sessionTotalCount,
+                      defaultValue: "Showing most recent {{shown}} of {{total}}",
+                    })}
                   </div>
                 )}
                 {isSessionMode && (
@@ -397,7 +418,7 @@ export function LogDetailsDrawer({
                   >
                     <TabsList className="w-full">
                       <TabsTrigger value="duration" className="text-[11px]">
-                        Duration
+                        {i18n.t("viewLogs.logDetailsDrawer.sortDuration", { defaultValue: "Duration" })}
                       </TabsTrigger>
                       <TabsTrigger value="start_time" className="text-[11px]">
                         {i18n.t("logDetailsDrawer.start-time", { defaultValue: "Start time" })}</TabsTrigger>

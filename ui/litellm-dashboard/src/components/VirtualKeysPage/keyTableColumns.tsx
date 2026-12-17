@@ -318,7 +318,7 @@ export const getKeyTableColumns = ({
       <DateCell
         value={info.getValue() as string | null}
         precision="date"
-        fallback={i18n.t("common.unknown", { defaultValue: "Unknown" })}
+        fallback={i18n.t("common.neverUsed", { defaultValue: "Never" })}
       />
     ),
   },

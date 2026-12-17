@@ -1,4 +1,5 @@
 import { z } from "zod";
+import i18n from "@/lib/i18n";
 
 const contentPart = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("input_text"), text: z.string() }),
@@ -23,7 +24,10 @@ const choiceQuestion = z
   .refine(
     (question) => new Set(question.choices.map((choice) => String(choice.value))).size === question.choices.length,
     {
-      message: "Choice values must be unique, including their string representations.",
+      error: () =>
+        i18n.t("playground.systemOne.openAiSchema.choiceValuesUnique", {
+          defaultValue: "Choice values must be unique, including their string representations.",
+        }),
       path: ["choices"],
     },
   );

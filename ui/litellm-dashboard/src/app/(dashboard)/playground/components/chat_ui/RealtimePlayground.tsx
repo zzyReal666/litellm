@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { getProxyBaseUrl } from "@/components/networking";
-import { OPEN_AI_VOICE_SELECT_OPTIONS } from "./chatConstants";
+import { getOpenAIVoiceSelectOptions } from "./chatConstants";
 
 interface RealtimeMessage {
   role: "user" | "assistant" | "system" | "status";
@@ -415,10 +415,10 @@ const RealtimePlayground: React.FC<RealtimePlaygroundProps> = ({
               className="w-[220px]"
               aria-label={t("viewLogs.realtimePrettyView.labelVoice", { defaultValue: "Voice" })}
             >
-              <SelectValue>{OPEN_AI_VOICE_SELECT_OPTIONS.find((v) => v.value === selectedVoice)?.label}</SelectValue>
+              <SelectValue>{getOpenAIVoiceSelectOptions().find((v) => v.value === selectedVoice)?.label}</SelectValue>
             </SelectTrigger>
             <SelectContent>
-              {OPEN_AI_VOICE_SELECT_OPTIONS.map((voice) => (
+              {getOpenAIVoiceSelectOptions().map((voice) => (
                 <SelectItem key={voice.value} value={voice.value}>
                   {voice.label}
                 </SelectItem>

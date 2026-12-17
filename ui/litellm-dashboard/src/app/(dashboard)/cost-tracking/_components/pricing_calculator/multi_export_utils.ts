@@ -78,7 +78,7 @@ export const exportMultiToPDF = (multiResult: MultiModelResult, t: TFunction): v
     <!DOCTYPE html>
     <html>
     <head>
-      <title>Multi-Model Cost Estimate Report</title>
+      <title>${t("costTracking.multiExportUtils.csvMultiModelReportTitle", { defaultValue: "Multi-Model Cost Estimate Report" })}</title>
       <style>
         body {
           font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;

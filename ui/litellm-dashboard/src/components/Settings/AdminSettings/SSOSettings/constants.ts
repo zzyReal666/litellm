@@ -1,5 +1,6 @@
 import googleLogo from "../../../../../public/assets/logos/google.svg";
 import microsoftAzureLogo from "../../../../../public/assets/logos/microsoft_azure.svg";
+import i18n from "@/lib/i18n";
 
 // SSO Provider logos
 export const ssoProviderLogoMap: Record<string, string> = {
@@ -18,6 +19,13 @@ export const ssoProviderDisplayNames: Record<string, string> = {
   generic: "Generic SSO",
   saml: "SAML SSO",
 };
+
+export const getSSOProviderDisplayName = (provider: string): string =>
+  i18n.t(`settingsPages.sSOSettings.providerNames.${provider}`, {
+    defaultValue:
+      ssoProviderDisplayNames[provider] ??
+      `${provider.charAt(0).toUpperCase()}${provider.slice(1)} SSO`,
+  });
 
 export const defaultRoleDisplayNames: Record<string, string> = {
   internal_user_viewer: "Internal Viewer",

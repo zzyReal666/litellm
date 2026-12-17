@@ -114,6 +114,25 @@ export function ModelMaxBudgetEditor({
   const updateEntry = (id: string, patch: Partial<ModelBudgetEntry>) =>
     emitChange(entries.map((entry) => (entry.id === id ? { ...entry, ...patch } : entry)));
 
+  const handleBudgetLimitChange = (entry: ModelBudgetEntry, event: React.ChangeEvent<HTMLInputElement>) => {
+    const text = clampAmountText(event.target.value);
+    if (text !== event.target.value) {
+      event.target.value = text;
+    }
+    const valid = text === "" || isValidAmountValue(text);
+    setInvalidBudgetIds((current) => {
+      const next = new Set(current);
+      if (valid) {
+        next.delete(entry.id);
+      } else {
+        next.add(entry.id);
+      }
+      return next;
+    });
+    const typed = Number(text);
+    updateEntry(entry.id, { budgetLimit: valid && text !== "" ? typed : null });
+  };
+
   const usedModels = new Set(entries.map((entry) => entry.model).filter(Boolean));
   const premiumHint = i18n.t("teams.perModelBudgetPremiumHint", {
     defaultValue: MODEL_MAX_BUDGET_PREMIUM_HINT,
@@ -123,7 +142,10 @@ export function ModelMaxBudgetEditor({
   const blurb = (
     <div className="text-xs text-muted-foreground">
       {premiumUser
-        ? "Cap spend per model over its own window. A budget set on the bare model name also covers the provider-prefixed spelling of that model."
+        ? t("keyTeamHelpers.modelMaxBudget.blurb", {
+            defaultValue:
+              "Cap spend per model over its own window. A budget set on the bare model name also covers the provider-prefixed spelling of that model.",
+          })
         : premiumHint}
     </div>
   );
@@ -186,24 +208,7 @@ export function ModelMaxBudgetEditor({
                   min={0}
                   maxLength={MAX_LIMIT_DIGITS}
                   value={entry.budgetLimit ?? ""}
-                  onChange={(event) => {
-                    const text = clampAmountText(event.target.value);
-                    if (text !== event.target.value) {
-                      event.target.value = text;
-                    }
-                    const valid = text === "" || isValidAmountValue(text);
-                    setInvalidBudgetIds((current) => {
-                      const next = new Set(current);
-                      if (valid) {
-                        next.delete(entry.id);
-                      } else {
-                        next.add(entry.id);
-                      }
-                      return next;
-                    });
-                    const typed = Number(text);
-                    updateEntry(entry.id, { budgetLimit: valid && text !== "" ? typed : null });
-                  }}
+                  onChange={(event) => handleBudgetLimitChange(entry, event)}
                   placeholder={t("keyTeamHelpers.budgetWindowsEditor.maxSpendPlaceholder", {
                     defaultValue: "Max spend (¥)",
                   })}

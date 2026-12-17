@@ -90,7 +90,10 @@ function TotalCostMath({
         total={formatCost(total)}
       />
       <p className="text-xs text-muted-foreground">
-        {`Each guardrail's cost is its units per counter × that counter's per-unit price from the cost map. Open a guardrail for its per-counter math.`}
+        {i18n.t("guardrailsMonitor.guardrailsOverview.costMathNote", {
+          defaultValue:
+            "Each guardrail's cost is its units per counter × that counter's per-unit price from the cost map. Open a guardrail for its per-counter math.",
+        })}
       </p>
       <UnpricedNote unpriced={untracked} />
     </CalcPopover>
@@ -103,7 +106,10 @@ function CostCell({ row }: { row: GuardrailUsageOverviewRow }) {
     <span className="inline-flex w-full items-center justify-end gap-1">
       {unpriced && (
         <CellTooltip
-          content={`${unpriced}: these units have no known price and are left out of the cost`}
+          content={i18n.t("guardrailsMonitor.guardrailsOverview.unpricedTooltip", {
+            unpriced,
+            defaultValue: "{{unpriced}}: these units have no known price and are left out of the cost",
+          })}
           trigger={<TriangleAlert aria-label={unpriced} className="size-3.5 shrink-0 text-warning" />}
         />
       )}

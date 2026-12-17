@@ -1,4 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
+import i18n from "@/lib/i18n";
 import { MessageType } from "@/components/chat_ui/types";
 import { TokenUsage } from "@/components/chat_ui/ResponseMetrics";
 import { buildMcpToolBlocks } from "@/components/llm_calls/mcp_tool_blocks";
@@ -38,7 +39,7 @@ export async function makeAnthropicMessagesRequest(
   customHeaders?: CustomHeaders,
 ) {
   if (!accessToken) {
-    throw new Error("Virtual Key is required");
+    throw new Error(i18n.t("playground.chatUi.virtualKeyRequired", { defaultValue: "Virtual Key is required" }));
   }
 
   const isLocal = process.env.NODE_ENV === "development";

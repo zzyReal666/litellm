@@ -91,7 +91,9 @@ export function ProjectDetail({ projectId, onBack }: ProjectDetailProps) {
               />
             </div>
             <div className="flex items-center gap-1 text-sm text-muted-foreground">
-              <span>ID: {project.project_id}</span>
+              <span>
+                {t("projects.projectDetailsPage.id", { defaultValue: "ID:" })} {project.project_id}
+              </span>
               <CopyButton value={project.project_id} label={t("projects.projectDetailsPage.copyProjectId", { defaultValue: "Copy project ID" })} />
             </div>
           </div>
@@ -148,7 +150,12 @@ export function ProjectDetail({ projectId, onBack }: ProjectDetailProps) {
             <div>
               <p className="text-[28px] leading-none font-medium text-foreground">¥{spend.toFixed(2)}</p>
               <p className="mt-1 text-sm text-muted-foreground">
-                {hasLimit ? `of ¥${maxBudget.toFixed(2)} budget` : t("projects.projectDetailsPage.noBudgetLimit", { defaultValue: "No budget limit" })}
+                {hasLimit
+                  ? t("projects.projectDetailsPage.budgetOf", {
+                      budget: maxBudget.toFixed(2),
+                      defaultValue: "of ¥{{budget}} budget",
+                    })
+                  : t("projects.projectDetailsPage.noBudgetLimit", { defaultValue: "No budget limit" })}
               </p>
             </div>
             {hasLimit && (
@@ -159,7 +166,10 @@ export function ProjectDetail({ projectId, onBack }: ProjectDetailProps) {
                   </MeterTrack>
                 </Meter>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  {(Math.round(spendPercent * 10) / 10).toFixed(1)}% utilized
+                  {t("projects.projectDetailsPage.utilized", {
+                    percent: (Math.round(spendPercent * 10) / 10).toFixed(1),
+                    defaultValue: "{{percent}}% utilized",
+                  })}
                 </p>
               </div>
             )}
@@ -213,7 +223,9 @@ export function ProjectDetail({ projectId, onBack }: ProjectDetailProps) {
                     <div>
                       <p className="text-base font-medium text-foreground">{teamInfo.team_alias || teamInfo.team_id}</p>
                       <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                        <span>ID: {teamInfo.team_id}</span>
+                        <span>
+                          {t("projects.projectDetailsPage.id", { defaultValue: "ID:" })} {teamInfo.team_id}
+                        </span>
                         <CopyButton value={teamInfo.team_id} label={t("teamPage.teamsTable.copyTeamId", { defaultValue: "Copy team ID" })} />
                       </div>
                     </div>
@@ -239,7 +251,9 @@ export function ProjectDetail({ projectId, onBack }: ProjectDetailProps) {
                         <span className="text-xs text-foreground">
                           ¥{teamSpend.toFixed(2)}
                           <span className="text-muted-foreground">
-                            {teamHasLimit ? ` / ¥${teamBudget.toFixed(2)}` : " (Unlimited)"}
+                            {teamHasLimit
+                              ? ` / ¥${teamBudget.toFixed(2)}`
+                              : ` (${t("projects.projectDetailsPage.unlimited", { defaultValue: "Unlimited" })})`}
                           </span>
                         </span>
                       </div>

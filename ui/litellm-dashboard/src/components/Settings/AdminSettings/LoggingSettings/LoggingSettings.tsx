@@ -281,7 +281,9 @@ const LoggingSettingsForm: React.FC<LoggingSettingsFormProps> = ({
         </FieldGroup>
 
         <Button type="submit" className="mt-6" disabled={isSaving}>
-          {isSaving && <UiLoadingSpinner role="img" aria-label="loading" className="size-4" />}
+          {isSaving && (
+            <UiLoadingSpinner role="img" aria-label="loading" className="size-4" />
+          )}
           {isSaving
             ? t("common.saving", { defaultValue: "Saving..." })
             : t("settingsPages.loggingSettings.saveSettingsButton", { defaultValue: "Save Settings" })}

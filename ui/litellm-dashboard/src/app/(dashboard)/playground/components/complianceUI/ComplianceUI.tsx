@@ -143,6 +143,30 @@ export default function ComplianceUI({
   const canViewPolicies = useCan("viewPolicies");
   const frameworks = getFrameworks();
 
+  const localizeFrameworkName = (name: string): string => {
+    switch (name) {
+      case "Custom":
+        return t("playground.complianceUi.customFramework", { defaultValue: "Custom" });
+      case "CSV Upload":
+        return t("playground.complianceUi.csvUploadFramework", { defaultValue: "CSV Upload" });
+      default:
+        return name;
+    }
+  };
+
+  const localizeCategoryName = (name: string): string => {
+    switch (name) {
+      case "Custom Prompts":
+        return t("playground.complianceUi.customPromptsCategory", { defaultValue: "Custom Prompts" });
+      case "Uploaded Prompts":
+        return t("playground.complianceUi.uploadedPromptsCategory", { defaultValue: "Uploaded Prompts" });
+      case "CSV Upload":
+        return t("playground.complianceUi.csvUploadFramework", { defaultValue: "CSV Upload" });
+      default:
+        return name;
+    }
+  };
+
   const [policyValueToLabel, setPolicyValueToLabel] = useState<Map<string, string>>(new Map());
   const [guardrailOptions, setGuardrailOptions] = useState<GuardrailOption[]>([]);
   const [selectedPolicies, setSelectedPolicies] = useState<string[]>([]);
@@ -1169,7 +1193,7 @@ export default function ComplianceUI({
                         )}
                         <CategoryIcon iconKey={fw.icon} className="w-4 h-4 text-muted-foreground shrink-0" />
                         <div className="flex-1 min-w-0">
-                          <span className="text-xs font-semibold text-foreground">{fw.name}</span>
+                          <span className="text-xs font-semibold text-foreground">{localizeFrameworkName(fw.name)}</span>
                           <span className="text-[10px] text-muted-foreground ml-1.5">
                             {t("playground.complianceUi.promptCount", {
                               count: fwPromptCount,
@@ -1224,7 +1248,7 @@ export default function ComplianceUI({
                                     />
                                   </span>
                                   <span className="text-[11px] font-medium text-foreground flex-1 min-w-0 truncate">
-                                    {category.name}
+                                    {localizeCategoryName(category.name)}
                                   </span>
                                   <span className="text-[10px] text-muted-foreground shrink-0">
                                     {category.prompts.length}
@@ -1649,7 +1673,7 @@ export default function ComplianceUI({
                                   <div className="flex items-center gap-1.5 flex-wrap">
                                     <span className="text-[9px] text-muted-foreground inline-flex items-center gap-0.5">
                                       <CategoryIcon iconKey={result.categoryIcon} className="w-3 h-3" />
-                                      {result.category}
+                                      {localizeCategoryName(result.category)}
                                     </span>
                                     <span
                                       className={`text-[9px] font-semibold px-1 py-0.5 rounded-sm ${result.expectedResult === "fail" ? "bg-destructive/10 text-destructive" : "bg-success/10 text-success"}`}

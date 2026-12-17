@@ -2,8 +2,9 @@
 
 import React, { useState } from "react";
 import { Info, X } from "lucide-react";
+import i18n from "@/lib/i18n";
 
-const DEPRECATION_TARGET_DATE = "September 1, 2026";
+const DEPRECATION_TARGET_DATE = () => i18n.t("deprecationBanner.targetDate", { defaultValue: "September 1, 2026" });
 
 interface DeprecationBannerProps {
   featureName: string;
@@ -23,14 +24,24 @@ export const DeprecationBanner: React.FC<DeprecationBannerProps> = ({ featureNam
     >
       <Info className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
       <div className="min-w-0 flex-1">
-        <p className="font-medium">{`${featureName} is on a draft deprecation list`}</p>
+        <p className="font-medium">
+          {i18n.t("deprecationBanner.title", {
+            featureName,
+            defaultValue: "{{featureName}} is on a draft deprecation list",
+          })}
+        </p>
         <p className="mt-1 break-words text-muted-foreground">
-          {`${featureName} is one of several experimental features we're considering removing, potentially as early as ${DEPRECATION_TARGET_DATE}. This list is a draft and is not final.`}
+          {i18n.t("deprecationBanner.description", {
+            featureName,
+            date: DEPRECATION_TARGET_DATE(),
+            defaultValue:
+              "{{featureName}} is one of several experimental features we're considering removing, potentially as early as {{date}}. This list is a draft and is not final.",
+          })}
         </p>
       </div>
       <button
         type="button"
-        aria-label="Close"
+        aria-label={i18n.t("common.close", { defaultValue: "Close" })}
         onClick={() => setIsClosed(true)}
         className="shrink-0 rounded-md p-0.5 text-muted-foreground transition-colors hover:text-foreground"
       >

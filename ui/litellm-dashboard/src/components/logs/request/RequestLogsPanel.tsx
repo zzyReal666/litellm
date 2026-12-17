@@ -291,7 +291,7 @@ export default function RequestLogsPanel({ accessToken, token, userRole, userID,
         keyData={selectedKeyInfo}
         teams={allTeams ?? []}
         onClose={() => setSelectedKeyIdInfoView(null)}
-        backButtonText="Back to Logs"
+        backButtonText={i18n.t("viewLogs.index.backToLogs", { defaultValue: "Back to Logs" })}
       />
     );
   }

@@ -1,5 +1,7 @@
 import dayjs from "dayjs";
 import "dayjs/locale/zh-cn";
+import moment from "moment";
+import "moment/locale/zh-cn";
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 import en from "@/locales/en.json";
@@ -36,6 +38,7 @@ export function detectLanguage(): LanguageCode {
 // Registered before init so the initial language also syncs these side effects
 i18n.on("languageChanged", (lng) => {
   dayjs.locale(DAYJS_LOCALES[lng] ?? "en");
+  moment.locale(lng === "zh-CN" ? "zh-cn" : "en");
   if (typeof window !== "undefined") {
     document.documentElement.lang = lng;
   }

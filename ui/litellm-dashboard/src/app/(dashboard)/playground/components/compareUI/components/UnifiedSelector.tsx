@@ -27,7 +27,6 @@ const matchesQuery = (option: SelectorOption, query: string): boolean =>
 
 export function UnifiedSelector({ value, options, loading, config, onChange }: UnifiedSelectorProps) {
   const selected = options.find((option) => option.value === value) ?? null;
-  const noun = config.selectorLabel.toLowerCase();
 
   return (
     <Combobox
@@ -39,7 +38,7 @@ export function UnifiedSelector({ value, options, loading, config, onChange }: U
       filter={matchesQuery}
     >
       <ComboboxInput
-        placeholder={loading ? `Loading ${noun}s...` : config.selectorPlaceholder}
+        placeholder={loading ? config.loadingSelector() : config.selectorPlaceholder()}
         className="w-48 md:w-64 lg:w-72"
       />
       <ComboboxContent>
@@ -49,7 +48,7 @@ export function UnifiedSelector({ value, options, loading, config, onChange }: U
               <UiLoadingSpinner className="size-4" />
             </span>
           ) : (
-            `No ${noun}s available`
+            config.emptySelector()
           )}
         </ComboboxEmpty>
         <ComboboxList>

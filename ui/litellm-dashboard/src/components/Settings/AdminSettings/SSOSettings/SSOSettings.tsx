@@ -18,7 +18,7 @@ import RedactableField from "./RedactableField";
 import RoleMappings from "./RoleMappings";
 import SSOSettingsEmptyPlaceholder from "./SSOSettingsEmptyPlaceholder";
 import SSOSettingsLoadingSkeleton from "./SSOSettingsLoadingSkeleton";
-import { ssoProviderDisplayNames, ssoProviderLogoMap } from "./constants";
+import { getSSOProviderDisplayName, ssoProviderLogoMap } from "./constants";
 import { detectSSOProvider } from "./utils";
 
 function NotConfigured() {
@@ -93,7 +93,7 @@ export default function SSOSettings() {
 
   const providerConfigs = {
     google: {
-      providerText: ssoProviderDisplayNames.google,
+      providerText: getSSOProviderDisplayName("google"),
       fields: [
         {
           label: t("settingsPages.sSOSettings.clientId", { defaultValue: "Client ID" }),
@@ -110,7 +110,7 @@ export default function SSOSettings() {
       ],
     },
     microsoft: {
-      providerText: ssoProviderDisplayNames.microsoft,
+      providerText: getSSOProviderDisplayName("microsoft"),
       fields: [
         {
           label: t("settingsPages.sSOSettings.clientId", { defaultValue: "Client ID" }),
@@ -131,7 +131,7 @@ export default function SSOSettings() {
       ],
     },
     okta: {
-      providerText: ssoProviderDisplayNames.okta,
+      providerText: getSSOProviderDisplayName("okta"),
       fields: [
         {
           label: t("settingsPages.sSOSettings.clientId", { defaultValue: "Client ID" }),
@@ -170,7 +170,7 @@ export default function SSOSettings() {
       ],
     },
     generic: {
-      providerText: ssoProviderDisplayNames.generic,
+      providerText: getSSOProviderDisplayName("generic"),
       fields: [
         {
           label: t("settingsPages.sSOSettings.clientId", { defaultValue: "Client ID" }),
@@ -209,7 +209,7 @@ export default function SSOSettings() {
       ],
     },
     saml: {
-      providerText: ssoProviderDisplayNames.saml,
+      providerText: getSSOProviderDisplayName("saml"),
       fields: [
         {
           label: t("settingsPages.sSOSettings.idpMetadataUrl", { defaultValue: "IdP Metadata URL" }),
@@ -260,7 +260,7 @@ export default function SSOSettings() {
             {ssoProviderLogoMap[selectedProvider] && (
               <Logo
                 src={ssoProviderLogoMap[selectedProvider]}
-                label={ssoProviderDisplayNames[selectedProvider] || selectedProvider}
+                label={getSSOProviderDisplayName(selectedProvider)}
                 className="size-6 object-contain"
               />
             )}

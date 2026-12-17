@@ -53,7 +53,7 @@ import { makeOpenAIImageGenerationRequest } from "../../llm_calls/image_generati
 import { makeOpenAIResponsesRequest } from "@/components/llm_calls/responses_api";
 import { makeInteractionsRequest } from "../../llm_calls/interactions_api";
 import AdditionalModelSettings from "./AdditionalModelSettings";
-import { OPEN_AI_VOICE_SELECT_OPTIONS, OpenAIVoice } from "./chatConstants";
+import { getOpenAIVoiceSelectOptions, OpenAIVoice } from "./chatConstants";
 import ChatComposer, { CodeInterpreterToggle } from "./ChatComposer";
 import ChatImageUpload from "./ChatImageUpload";
 import { createChatDisplayMessage, createChatMultimodalMessage } from "./ChatImageUtils";
@@ -92,8 +92,8 @@ import {
 } from "./uploadValidation";
 
 const SDK_ITEMS = [
-  { value: "openai", label: "OpenAI SDK" },
-  { value: "azure", label: "Azure SDK" },
+  { value: "openai", labelKey: "playground.chatUi.openAiSdk", defaultLabel: "OpenAI SDK" },
+  { value: "azure", labelKey: "playground.chatUi.azureSdk", defaultLabel: "Azure SDK" },
 ] as const;
 
 interface ChatUIProps {
@@ -833,7 +833,7 @@ const ChatUI: React.FC<ChatUIProps> = ({
       try {
         newUserMessage = await createMultimodalMessage(inputMessage, responsesUploadedImage);
       } catch (error) {
-        toast.fromError("Failed to process image. Please try again.");
+        toast.fromError(i18n.t("playground.chatUi.failedToProcessImage", { defaultValue: "Failed to process image. Please try again." }));
         return;
       }
     }
@@ -1123,7 +1123,7 @@ const ChatUI: React.FC<ChatUIProps> = ({
                   2,
                 )
               : JSON.stringify(result, null, 2);
-          updateTextUI("assistant", resultText || "Tool executed successfully.");
+          updateTextUI("assistant", resultText || i18n.t("playground.chatUi.toolExecutedSuccessfully", { defaultValue: "Tool executed successfully." }));
         }
       }
 
@@ -1147,7 +1147,7 @@ const ChatUI: React.FC<ChatUIProps> = ({
       if (signal.aborted) {
       } else {
         console.error("Error fetching response", error);
-        updateTextUI("assistant", "Error fetching response:" + error);
+        updateTextUI("assistant", i18n.t("playground.chatUi.errorFetchingResponse", { defaultValue: "Error fetching response:" }) + error);
       }
     } finally {
       setIsLoading(false);
@@ -1179,7 +1179,7 @@ const ChatUI: React.FC<ChatUIProps> = ({
     handleRemoveResponsesImage();
     handleRemoveChatImage();
     handleRemoveAudio();
-    toast.success("Chat history cleared.");
+    toast.success(i18n.t("playground.chatUi.chatHistoryCleared", { defaultValue: "Chat history cleared." }));
   };
 
   const onModelChange = (value: string | null) => {
@@ -1213,13 +1213,13 @@ const ChatUI: React.FC<ChatUIProps> = ({
     () => filterModelsForEndpoint(modelInfo, endpointType as EndpointType),
     [modelInfo, endpointType],
   );
-  let modelEmptyText = "No models available for this key";
+  let modelEmptyText = i18n.t("playground.chatUi.noModelsForThisKey", { defaultValue: "No models available for this key" });
   if (modelLoadError) {
-    modelEmptyText = "Unable to load models for this key";
+    modelEmptyText = i18n.t("playground.chatUi.unableToLoadModelsForThisKey", { defaultValue: "Unable to load models for this key" });
   } else if (apiKeySource === "custom" && !apiKey.trim()) {
-    modelEmptyText = "Enter a Virtual Key to load models";
+    modelEmptyText = i18n.t("playground.chatUi.enterVirtualKeyToLoadModels", { defaultValue: "Enter a Virtual Key to load models" });
   } else if (modelInfo.length > 0 && modelsForEndpoint.length === 0) {
-    modelEmptyText = "No models available for this endpoint";
+    modelEmptyText = i18n.t("playground.chatUi.noModelsForThisEndpoint", { defaultValue: "No models available for this endpoint" });
   }
 
   const inputPlaceholder =
@@ -1228,16 +1228,16 @@ const ChatUI: React.FC<ChatUIProps> = ({
     endpointType === EndpointType.RESPONSES ||
     endpointType === EndpointType.ANTHROPIC_MESSAGES ||
     endpointType === EndpointType.INTERACTIONS
-      ? "Type your message... (Shift+Enter for new line)"
+      ? i18n.t("playground.chatUi.inputPlaceholderChat", { defaultValue: "Type your message... (Shift+Enter for new line)" })
       : endpointType === EndpointType.A2A_AGENTS
-        ? "Send a message to the A2A agent..."
+        ? i18n.t("playground.chatUi.inputPlaceholderA2A", { defaultValue: "Send a message to the A2A agent..." })
         : endpointType === EndpointType.IMAGE_EDITS
-          ? "Describe how you want to edit the image..."
+          ? i18n.t("playground.chatUi.inputPlaceholderImageEdits", { defaultValue: "Describe how you want to edit the image..." })
           : endpointType === EndpointType.SPEECH
-            ? "Enter text to convert to speech..."
+            ? i18n.t("playground.chatUi.inputPlaceholderSpeech", { defaultValue: "Enter text to convert to speech..." })
             : endpointType === EndpointType.TRANSCRIPTION
-              ? "Optional: Add context or prompt for transcription..."
-              : "Describe the image you want to generate...";
+              ? i18n.t("playground.chatUi.inputPlaceholderTranscription", { defaultValue: "Optional: Add context or prompt for transcription..." })
+              : i18n.t("playground.chatUi.inputPlaceholderImageGeneration", { defaultValue: "Describe the image you want to generate..." });
 
   const sendDisabled =
     endpointType === null ||
@@ -1364,7 +1364,7 @@ const ChatUI: React.FC<ChatUIProps> = ({
                         {i18n.t("playground.chatUi.voiceLabel", { defaultValue: "Voice" })}
                       </label>
                       <ShadcnSelect
-                        items={OPEN_AI_VOICE_SELECT_OPTIONS}
+                        items={getOpenAIVoiceSelectOptions()}
                         value={selectedVoice}
                         onValueChange={handleVoiceChange}
                       >
@@ -1372,7 +1372,7 @@ const ChatUI: React.FC<ChatUIProps> = ({
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          {OPEN_AI_VOICE_SELECT_OPTIONS.map((voice) => (
+                          {getOpenAIVoiceSelectOptions().map((voice) => (
                             <SelectItem key={voice.value} value={voice.value}>
                               {voice.label}
                             </SelectItem>
@@ -1453,7 +1453,7 @@ const ChatUI: React.FC<ChatUIProps> = ({
                     </div>
                     <SearchSelect
                       value={selectedModel}
-                      placeholder={isLoadingModels ? "Loading models..." : i18n.t("playground.chatUi.selectModelLabel", { defaultValue: "Select a Model" })}
+                      placeholder={isLoadingModels ? i18n.t("playground.chatUi.loadingModels", { defaultValue: "Loading models..." }) : i18n.t("playground.chatUi.selectModelPlaceholder", { defaultValue: "Select a Model" })}
                       emptyText={modelEmptyText}
                       disabled={isLoadingModels}
                       onValueChange={onModelChange}
@@ -1462,7 +1462,7 @@ const ChatUI: React.FC<ChatUIProps> = ({
                         ...modelsForEndpoint.map((model) => ({
                           value: model.model_group,
                           label: model.model_group,
-                          sublabel: model.mode ? `Mode: ${model.mode}` : undefined,
+                          sublabel: model.mode ? i18n.t("playground.chatUi.modelModeSublabel", { defaultValue: "Mode: {{mode}}", mode: model.mode }) : undefined,
                         })),
                       ]}
                     />
@@ -1503,7 +1503,7 @@ const ChatUI: React.FC<ChatUIProps> = ({
 
                 <div>
                   <label className="mb-2 flex items-center text-sm font-medium text-foreground">
-                    <Tags className="mr-2 size-4" aria-hidden="true" /> Tags
+                    <Tags className="mr-2 size-4" aria-hidden="true" /> {i18n.t("playground.chatUi.tagsLabel", { defaultValue: "Tags" })}
                   </label>
                   <TagSelector
                     value={selectedTags}
@@ -1531,7 +1531,7 @@ const ChatUI: React.FC<ChatUIProps> = ({
                 <div>
                   <div className="mb-2 flex items-center gap-1 text-sm font-medium text-foreground">
                     <Wrench className="mr-1 size-4" aria-hidden="true" />
-                    {endpointType === EndpointType.MCP ? "MCP Server" : "MCP Servers"}
+                    {endpointType === EndpointType.MCP ? i18n.t("playground.chatUi.mcpServer", { defaultValue: "MCP Server" }) : i18n.t("playground.chatUi.mcpServers", { defaultValue: "MCP Servers" })}
                     <Tooltip>
                       <TooltipTrigger
                         render={
@@ -1547,8 +1547,12 @@ const ChatUI: React.FC<ChatUIProps> = ({
                       </TooltipTrigger>
                       <TooltipContent className="max-w-xs">
                         {endpointType === EndpointType.MCP
-                          ? "Select an MCP server or toolset to test tools directly."
-                          : "Select MCP servers or toolsets to use in your conversation."}
+                          ? i18n.t("playground.chatUi.mcpDirectSelectHint", {
+                              defaultValue: "Select an MCP server or toolset to test tools directly.",
+                            })
+                          : i18n.t("playground.chatUi.mcpConversationSelectHint", {
+                              defaultValue: "Select MCP servers or toolsets to use in your conversation.",
+                            })}
                       </TooltipContent>
                     </Tooltip>
                   </div>
@@ -1560,7 +1564,7 @@ const ChatUI: React.FC<ChatUIProps> = ({
                           : undefined
                       }
                       placeholder={i18n.t("playground.chatUi.selectMCPServerPlaceholder", { defaultValue: "Select MCP server" })}
-                      emptyText={isLoadingMCPServers ? "Loading..." : "No MCP servers"}
+                      emptyText={isLoadingMCPServers ? i18n.t("playground.chatUi.loading", { defaultValue: "Loading..." }) : i18n.t("playground.chatUi.noMcpServers", { defaultValue: "No MCP servers" })}
                       disabled={!MCP_SUPPORTED_ENDPOINTS.has(endpointType as EndpointType) || isLoadingMCPServers}
                       onValueChange={(value) => handleMcpServersChange(value ? [value] : [])}
                       options={mcpServerOptions}
@@ -1678,7 +1682,7 @@ const ChatUI: React.FC<ChatUIProps> = ({
                               {server.has_user_credential ? (
                                 <div className="flex items-center gap-2">
                                   <span className="flex items-center gap-1 text-xs font-medium text-success">
-                                    <Key className="size-3" /> Connected
+                                    <Key className="size-3" /> {i18n.t("playground.chatUi.connected", { defaultValue: "Connected" })}
                                   </span>
                                   <button
                                     type="button"
@@ -1734,7 +1738,7 @@ const ChatUI: React.FC<ChatUIProps> = ({
 
                 <div>
                   <div className="mb-2 flex items-center gap-1 text-sm font-medium text-foreground">
-                    <Shield className="mr-1 size-4" aria-hidden="true" /> Guardrails
+                    <Shield className="mr-1 size-4" aria-hidden="true" /> {i18n.t("playground.chatUi.guardrailsLabel", { defaultValue: "Guardrails" })}
                     <Tooltip>
                       <TooltipTrigger aria-label={i18n.t("playground.chatUi.aboutGuardrails", { defaultValue: "About guardrails" })}>
                         <Info className="size-3.5 text-muted-foreground" />
@@ -1762,7 +1766,7 @@ const ChatUI: React.FC<ChatUIProps> = ({
                 {canViewPolicies && (
                   <div>
                     <div className="mb-2 flex items-center gap-1 text-sm font-medium text-foreground">
-                      <Shield className="mr-1 size-4" aria-hidden="true" /> Policies
+                      <Shield className="mr-1 size-4" aria-hidden="true" /> {i18n.t("playground.chatUi.policiesLabel", { defaultValue: "Policies" })}
                       <Tooltip>
                         <TooltipTrigger aria-label={i18n.t("playground.chatUi.aboutPolicies", { defaultValue: "About policies" })}>
                           <Info className="size-3.5 text-muted-foreground" />
@@ -1815,7 +1819,7 @@ const ChatUI: React.FC<ChatUIProps> = ({
             ) : (
               <>
                 <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border p-3 sm:p-4">
-                  <h2 className="mb-0 text-xl font-semibold">{simplified ? "Chat" : "Test Key"}</h2>
+                  <h2 className="mb-0 text-xl font-semibold">{simplified ? i18n.t("playground.chatUi.chatTitle", { defaultValue: "Chat" }) : i18n.t("playground.chatUi.testKeyTitle", { defaultValue: "Test Key" })}</h2>
                   <div className="flex flex-wrap justify-end gap-2">
                     <Button type="button" variant="outline" size="sm" onClick={clearChatHistory}>
                       <Eraser className="size-3.5" />
@@ -2069,9 +2073,15 @@ const ChatUI: React.FC<ChatUIProps> = ({
                       {!isLoading && (
                         <div className="flex flex-wrap gap-2">
                           {[
-                            "Generate sample sales data CSV and create a chart",
-                            "Create a PNG bar chart comparing AI gateway providers including 中安云科 AI 安全网关",
-                            "Generate a CSV of LLM pricing data and visualize it as a line chart",
+                            i18n.t("playground.chatUi.samplePromptSalesCsv", {
+                              defaultValue: "Generate sample sales data CSV and create a chart",
+                            }),
+                            i18n.t("playground.chatUi.samplePromptGatewayChart", {
+                              defaultValue: "Create a PNG bar chart comparing AI gateway providers including 中安云科 AI 安全网关",
+                            }),
+                            i18n.t("playground.chatUi.samplePromptPricingCsv", {
+                              defaultValue: "Generate a CSV of LLM pricing data and visualize it as a line chart",
+                            }),
                           ].map((prompt, idx) => (
                             <button
                               key={idx}
@@ -2099,8 +2109,16 @@ const ChatUI: React.FC<ChatUIProps> = ({
                     showSuggestions={chatHistory.length === 0 && !isLoading && endpointType !== EndpointType.MCP}
                     suggestions={
                       endpointType === EndpointType.A2A_AGENTS
-                        ? ["What can you help me with?", "Tell me about yourself", "What tasks can you perform?"]
-                        : ["Write me a poem", "Explain quantum computing", "Draft a polite email requesting a meeting"]
+                        ? [
+                            i18n.t("playground.chatUi.suggestionHelp", { defaultValue: "What can you help me with?" }),
+                            i18n.t("playground.chatUi.suggestionAboutYourself", { defaultValue: "Tell me about yourself" }),
+                            i18n.t("playground.chatUi.suggestionTasks", { defaultValue: "What tasks can you perform?" }),
+                          ]
+                        : [
+                            i18n.t("playground.chatUi.suggestionPoem", { defaultValue: "Write me a poem" }),
+                            i18n.t("playground.chatUi.suggestionQuantum", { defaultValue: "Explain quantum computing" }),
+                            i18n.t("playground.chatUi.suggestionEmail", { defaultValue: "Draft a polite email requesting a meeting" }),
+                          ]
                     }
                     onSuggestionSelect={setInputMessage}
                     tools={
@@ -2182,7 +2200,10 @@ const ChatUI: React.FC<ChatUIProps> = ({
             <div>
               <p className="mb-1 text-sm font-medium text-foreground">{i18n.t("playground.chatUi.sdkTypeLabel", { defaultValue: "SDK Type" })}</p>
               <ShadcnSelect
-                items={SDK_ITEMS}
+                items={SDK_ITEMS.map((item) => ({
+                  value: item.value,
+                  label: i18n.t(item.labelKey, { defaultValue: item.defaultLabel }),
+                }))}
                 value={selectedSdk}
                 onValueChange={(value) => setSelectedSdk(value as "openai" | "azure")}
               >
@@ -2192,7 +2213,7 @@ const ChatUI: React.FC<ChatUIProps> = ({
                 <SelectContent>
                   {SDK_ITEMS.map((item) => (
                     <SelectItem key={item.value} value={item.value}>
-                      {item.label}
+                      {i18n.t(item.labelKey, { defaultValue: item.defaultLabel })}
                     </SelectItem>
                   ))}
                 </SelectContent>

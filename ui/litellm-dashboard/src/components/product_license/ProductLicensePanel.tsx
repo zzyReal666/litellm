@@ -2,6 +2,7 @@
 
 import React, { useRef, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import { Alert, AlertDescription, AlertTitle } from "@/components/shared/Alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -23,11 +24,16 @@ interface LicenseDetailsCardProps {
 }
 
 const LicenseDetailsCard = ({ info, loading }: LicenseDetailsCardProps) => {
+  const { t } = useTranslation();
   if (loading) {
-    return <p className="text-sm text-muted-foreground">加载中...</p>;
+    return <p className="text-sm text-muted-foreground">{t("common.loading", { defaultValue: "Loading..." })}</p>;
   }
   if (!info) {
-    return <p className="text-sm text-muted-foreground">暂无授权信息</p>;
+    return (
+      <p className="text-sm text-muted-foreground">
+        {t("productLicense.noInfo", { defaultValue: "No license information available" })}
+      </p>
+    );
   }
   return (
     <dl className="grid gap-4 sm:grid-cols-2">
@@ -42,10 +48,11 @@ const LicenseDetailsCard = ({ info, loading }: LicenseDetailsCardProps) => {
 };
 
 const LicenseStatusAlerts = ({ info, error }: { info: ProductLicenseInfo | null; error: string | null }) => {
+  const { t } = useTranslation();
   if (error) {
     return (
       <Alert variant="error">
-        <AlertTitle>无法获取授权信息</AlertTitle>
+        <AlertTitle>{t("productLicense.fetchFailed", { defaultValue: "Unable to fetch license information" })}</AlertTitle>
         <AlertDescription>{error}</AlertDescription>
       </Alert>
     );
@@ -56,7 +63,7 @@ const LicenseStatusAlerts = ({ info, error }: { info: ProductLicenseInfo | null;
   if (info.auth_state !== "authorized") {
     return (
       <Alert variant="warning">
-        <AlertTitle>本产品尚未授权</AlertTitle>
+        <AlertTitle>{t("productLicense.notAuthorized", { defaultValue: "This product is not licensed" })}</AlertTitle>
         <AlertDescription>{info.message}</AlertDescription>
       </Alert>
     );
@@ -64,9 +71,14 @@ const LicenseStatusAlerts = ({ info, error }: { info: ProductLicenseInfo | null;
   if (!info.native_available) {
     return (
       <Alert variant="warning">
-        <AlertTitle>授权组件不可用</AlertTitle>
+        <AlertTitle>
+          {t("productLicense.nativeUnavailable", { defaultValue: "License component unavailable" })}
+        </AlertTitle>
         <AlertDescription>
-          请确认服务器已安装 liblicense.so，并通过 LITELLM_PRODUCT_LICENSE_LIB 指定其路径
+          {t("productLicense.nativeUnavailableHint", {
+            defaultValue:
+              "Make sure liblicense.so is installed on the server and its path is set via LITELLM_PRODUCT_LICENSE_LIB",
+          })}
         </AlertDescription>
       </Alert>
     );
@@ -75,6 +87,7 @@ const LicenseStatusAlerts = ({ info, error }: { info: ProductLicenseInfo | null;
 };
 
 export default function ProductLicensePanel({ standalone = false }: ProductLicensePanelProps) {
+  const { t } = useTranslation();
   const licenseQuery = useProductLicenseInfo();
   const [busy, setBusy] = useState<boolean>(false);
   const [importedInfo, setImportedInfo] = useState<ProductLicenseInfo | null>(null);
@@ -107,7 +120,9 @@ export default function ProductLicensePanel({ standalone = false }: ProductLicen
       link.click();
       link.remove();
       URL.revokeObjectURL(objectUrl);
-      toast.success("授权申请码已下载");
+      toast.success(
+        t("productLicense.downloadRequestSuccess", { defaultValue: "License request code downloaded" }),
+      );
     } catch (downloadError) {
       toast.fromError(downloadError);
     } finally {
@@ -131,9 +146,19 @@ export default function ProductLicensePanel({ standalone = false }: ProductLicen
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{standalone ? "软件授权激活" : "授权信息"}</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">
+            {standalone
+              ? t("productLicense.standaloneTitle", { defaultValue: "Software license activation" })
+              : t("productLicense.pageTitle", { defaultValue: "Product license" })}
+          </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            {info ? `${info.product_name} · 版本 ${info.product_version}` : "产品必须先完成授权才能使用"}
+            {info
+              ? t("productLicense.productVersion", {
+                  productName: info.product_name,
+                  version: info.product_version,
+                  defaultValue: "{{productName}} · version {{version}}",
+                })
+              : t("productLicense.subtitle", { defaultValue: "The product must be licensed before use" })}
           </p>
         </div>
         {info ? (
@@ -154,13 +179,28 @@ export default function ProductLicensePanel({ standalone = false }: ProductLicen
       {info && !authorized ? (
         <Card>
           <CardHeader>
-            <CardTitle>授权激活步骤</CardTitle>
+            <CardTitle>{t("productLicense.activationStepsTitle", { defaultValue: "License activation steps" })}</CardTitle>
           </CardHeader>
           <CardContent>
             <ol className="list-decimal space-y-1 pl-5 text-sm text-muted-foreground">
-              <li>点击“下载授权申请码”，把生成的申请码文件提交给厂商。</li>
-              <li>拿到厂商签发的授权文件后，点击“上传授权文件”完成导入。</li>
-              <li>导入成功后会自动刷新授权状态，即可正常使用本产品。</li>
+              <li>
+                {t("productLicense.step1", {
+                  defaultValue:
+                    'Click "Download license request code" and submit the generated request file to the vendor.',
+                })}
+              </li>
+              <li>
+                {t("productLicense.step2", {
+                  defaultValue:
+                    'Once you receive the license file from the vendor, click "Upload license file" to import it.',
+                })}
+              </li>
+              <li>
+                {t("productLicense.step3", {
+                  defaultValue:
+                    "The license status refreshes automatically after a successful import, and the product is ready to use.",
+                })}
+              </li>
             </ol>
           </CardContent>
         </Card>
@@ -168,10 +208,12 @@ export default function ProductLicensePanel({ standalone = false }: ProductLicen
 
       <div className="flex flex-wrap gap-2">
         <Button variant="secondary" onClick={handleDownloadRequest} disabled={pending}>
-          下载授权申请码
+          {t("productLicense.downloadRequest", { defaultValue: "Download license request code" })}
         </Button>
         <Button onClick={() => fileInputRef.current?.click()} disabled={pending}>
-          {pending ? "处理中..." : "上传授权文件"}
+          {pending
+            ? t("productLicense.processing", { defaultValue: "Processing..." })
+            : t("productLicense.uploadRequest", { defaultValue: "Upload license file" })}
         </Button>
         <Button
           variant="outline"
@@ -180,7 +222,7 @@ export default function ProductLicensePanel({ standalone = false }: ProductLicen
           }}
           disabled={pending || licenseQuery.isFetching}
         >
-          刷新状态
+          {t("productLicense.refreshStatus", { defaultValue: "Refresh status" })}
         </Button>
         <input
           ref={fileInputRef}
@@ -192,12 +234,12 @@ export default function ProductLicensePanel({ standalone = false }: ProductLicen
       </div>
 
       {authorized && standalone ? (
-        <p className="text-sm text-muted-foreground">
-          授权已生效，{" "}
+        <p className="inline-flex flex-wrap items-baseline gap-1 text-sm text-muted-foreground">
+          <span>{t("productLicense.activatedHint", { defaultValue: "The license is active," })}</span>
           <a className="underline" href={consoleLoginHref}>
-            登录管理控制台
+            {t("productLicense.loginConsole", { defaultValue: "sign in to the management console" })}
           </a>
-          。
+          <span>{t("productLicense.activatedHintSuffix", { defaultValue: "." })}</span>
         </p>
       ) : null}
     </div>

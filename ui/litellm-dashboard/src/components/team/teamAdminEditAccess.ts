@@ -4,9 +4,15 @@ import { numberOrNull } from "@/lib/forms/numberOrNull";
 
 export const TEAM_ADMIN_EDITABLE_TEAM_FIELDS_SETTING = "team_admin_editable_team_fields";
 
-export const TEAM_ADMIN_EDITING_DISABLED_TITLE = "Team admins cannot edit team settings on this proxy";
-export const TEAM_ADMIN_EDITING_DISABLED_DESCRIPTION =
-  "Ask a proxy admin to enable fields under Settings > UI > Team admin editable fields.";
+export const teamAdminEditingDisabledTitle = (): string =>
+  i18n.t("teamAdminEditAccess.editingDisabledTitle", {
+    defaultValue: "Team admins cannot edit team settings on this proxy",
+  });
+
+export const teamAdminEditingDisabledDescription = (): string =>
+  i18n.t("teamAdminEditAccess.editingDisabledDescription", {
+    defaultValue: "Ask a proxy admin to enable fields under Settings > UI > Team admin editable fields.",
+  });
 
 const callerEditAccessSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("unrestricted") }),

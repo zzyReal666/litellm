@@ -1,4 +1,5 @@
 import openai from "openai";
+import i18n from "@/lib/i18n";
 import { getProxyBaseUrl } from "@/components/networking";
 import { buildPlaygroundHeaders, type CustomHeaders } from "@/components/llm_calls/request_headers";
 import { toast } from "@/lib/toast";
@@ -47,16 +48,20 @@ export async function makeOpenAIAudioTranscriptionRequest(
     // The response is a transcription object with a text field
     if (response && response.text) {
       updateUI(response.text, selectedModel);
-      toast.success(`Audio transcribed successfully`);
+      toast.success(i18n.t("playground.audioTranscriptions.audioTranscribedSuccessfully", { defaultValue: "Audio transcribed successfully" }));
     } else {
-      throw new Error("No transcription text in response");
+      throw new Error(
+        i18n.t("playground.audioTranscriptions.noTranscriptionText", { defaultValue: "No transcription text in response" }),
+      );
     }
   } catch (error: any) {
     console.error("Error making audio transcription request:", error);
 
     if (signal?.aborted) {
     } else {
-      let errorMessage = "Failed to transcribe audio";
+      let errorMessage = i18n.t("playground.audioTranscriptions.failedToTranscribeAudio", {
+        defaultValue: "Failed to transcribe audio",
+      });
 
       if (error?.error?.message) {
         errorMessage = error.error.message;

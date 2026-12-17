@@ -30,13 +30,13 @@ function FilePreviewCard({ file, previewUrl, onRemove }: FilePreviewCardProps) {
         </div>
         <div className="flex-1 min-w-0">
           <div className="text-sm font-medium text-foreground truncate">{file.name}</div>
-          <div className="text-xs text-muted-foreground">{isPdf ? "PDF" : "Image"}</div>
+          <div className="text-xs text-muted-foreground">{isPdf ? t("playground.filePreviewCard.pdf", { defaultValue: "PDF" }) : t("playground.filePreviewCard.image", { defaultValue: "Image" })}</div>
         </div>
         <Button
           type="button"
           variant="ghost"
           size="icon-xs"
-          aria-label={`Remove ${file.name}`}
+          aria-label={t("playground.filePreviewCard.removeFile", { defaultValue: "Remove {{fileName}}", fileName: file.name })}
           className="text-muted-foreground hover:text-foreground hover:bg-accent"
           onClick={onRemove}
         >

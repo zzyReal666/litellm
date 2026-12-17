@@ -65,8 +65,8 @@ import GuardrailsSelect from "./GuardrailsSelect";
 import {
   type CallerEditAccess,
   parseTeamEditAccess,
-  TEAM_ADMIN_EDITING_DISABLED_DESCRIPTION,
-  TEAM_ADMIN_EDITING_DISABLED_TITLE,
+  teamAdminEditingDisabledDescription,
+  teamAdminEditingDisabledTitle,
   type TeamAdminSettingsChanges,
 } from "./teamAdminEditAccess";
 import TeamAdminSettingsForm from "./TeamAdminSettingsForm";
@@ -241,7 +241,12 @@ export const grantedMcpServerIds = async ({
   }
   const loadedTeamGroups = await loadTeamGroups().catch(() => null);
   if (loadedTeamGroups === null) {
-    return { kind: "unresolvable", reason: "the team's access groups could not be reloaded" };
+    return {
+      kind: "unresolvable",
+      reason: i18n.t("teamPage.teamInfo.accessGroupsReloadFailed", {
+        defaultValue: "the team's access groups could not be reloaded",
+      }),
+    };
   }
   if (sameIdSelection(selectedAccessGroupIds, loadedTeamGroups.ids)) {
     return {
@@ -249,7 +254,12 @@ export const grantedMcpServerIds = async ({
       serverIds: new Set([...direct, ...loadedTeamGroups.serverIds, ...standingServerIds]),
     };
   }
-  return { kind: "unresolvable", reason: "the team's access groups could not be loaded" };
+  return {
+    kind: "unresolvable",
+    reason: i18n.t("teamPage.teamInfo.accessGroupListLoadFailed", {
+      defaultValue: "the access group list could not be loaded",
+    }),
+  };
 };
 
 export const retainedMcpToolPermissions = (
@@ -278,7 +288,10 @@ export const retainedMcpToolPermissions = (
 };
 
 export const mcpUnresolvableSaveError = (reason: string): string =>
-  `Cannot save MCP tool permissions because ${reason}. Retry once the page has finished loading`;
+  i18n.t("teamPage.teamInfo.mcpUnresolvableSaveError", {
+    reason,
+    defaultValue: "Cannot save MCP tool permissions because {{reason}}. Retry once the page has finished loading",
+  });
 
 export type TeamMemberBudgetSource = components["schemas"]["TeamMemberResetBudgetResponse"]["budget_source"];
 
@@ -400,9 +413,19 @@ const teamUpdateFieldsSchema = z.object({
     .superRefine((rows, ctx) => {
       rows.forEach((row, index) => {
         if (!isValidThreshold(row.threshold)) {
-          ctx.addIssue({ code: "custom", message: "Enter a whole number from 1 to 100", path: [index, "threshold"] });
+          ctx.addIssue({
+            code: "custom",
+            message: i18n.t("teamPage.teamInfo.alertThresholdWholeNumber", {
+              defaultValue: "Enter a whole number from 1 to 100",
+            }),
+            path: [index, "threshold"],
+          });
         } else if (rows.filter((other) => other.threshold === row.threshold).length > 1) {
-          ctx.addIssue({ code: "custom", message: "Duplicate threshold", path: [index, "threshold"] });
+          ctx.addIssue({
+            code: "custom",
+            message: i18n.t("teamPage.teamInfo.alertThresholdDuplicate", { defaultValue: "Duplicate threshold" }),
+            path: [index, "threshold"],
+          });
         }
       });
     })
@@ -762,7 +785,7 @@ const TeamInfoView: React.FC<TeamInfoProps> = ({
 
   const openSettingsEditor = (modelAliases: Record<string, string>) => {
     if (teamEditAccess.kind === "team_admin_disabled") {
-      toast.error(TEAM_ADMIN_EDITING_DISABLED_TITLE, { description: TEAM_ADMIN_EDITING_DISABLED_DESCRIPTION });
+      toast.error(teamAdminEditingDisabledTitle(), { description: teamAdminEditingDisabledDescription() });
       return;
     }
     setTeamModelAliases(modelAliases);
@@ -1418,12 +1441,22 @@ const TeamInfoView: React.FC<TeamInfoProps> = ({
             <div className="mt-2">
               <h3 className="text-lg font-medium">¥{formatNumberWithCommas(info.spend, 2)}</h3>
               <p>
-                of{" "}
-                {info.max_budget === null
-                  ? i18n.t("teamPage.teamInfo.unlimited", { defaultValue: "Unlimited" })
-                  : `¥${formatNumberWithCommas(info.max_budget, 2)}`}
+                {i18n.t("usageStatStrip.ofBudget", {
+                  amount:
+                    info.max_budget === null
+                      ? i18n.t("teamPage.teamInfo.unlimited", { defaultValue: "Unlimited" })
+                      : `¥${formatNumberWithCommas(info.max_budget, 2)}`,
+                  defaultValue: "of {{amount}} budget",
+                })}
               </p>
-              {info.budget_duration && <p className="text-muted-foreground">Reset: {info.budget_duration}</p>}
+              {info.budget_duration && (
+                <p className="text-muted-foreground">
+                  {i18n.t("teamPage.teamInfo.budgetResetDisplay", {
+                    value: info.budget_duration,
+                    defaultValue: "Budget Reset: {{value}}",
+                  })}
+                </p>
+              )}
               <br />
               {info.team_member_budget_table && (
                 <p className="text-muted-foreground">
@@ -1487,8 +1520,12 @@ const TeamInfoView: React.FC<TeamInfoProps> = ({
           <Card className="block p-6">
             <p>{i18n.t("teamPage.teamInfo.modelsLabel", { defaultValue: "Models" })}</p>
             <div className="mt-2 flex flex-wrap gap-2">
-              {computeTeamModelBadges(info.models, info.access_group_models || [], info.access_group_details).map(
-                (badge, index) => (
+              {computeTeamModelBadges(
+                info.models,
+                info.access_group_models || [],
+                info.access_group_details,
+                i18n.t,
+              ).map((badge, index) => (
                   <SimpleTooltip key={`${badge.kind}-${badge.label}-${index}`} content={badge.tooltip}>
                     <span>
                       <StatusBadge
@@ -1498,8 +1535,7 @@ const TeamInfoView: React.FC<TeamInfoProps> = ({
                       />
                     </span>
                   </SimpleTooltip>
-                ),
-              )}
+              ))}
             </div>
           </Card>
 

@@ -1,3 +1,5 @@
+import i18n from "@/lib/i18n";
+
 export type UploadValidationResult = { ok: true } | { ok: false; error: string };
 
 export const CHAT_ATTACHMENT_ACCEPT = "image/png,image/jpeg,image/jpg,image/gif,image/webp,application/pdf,.pdf";
@@ -56,7 +58,11 @@ function validateSize(file: File, maxBytes: number): UploadValidationResult {
   }
   return {
     ok: false,
-    error: `"${file.name}" is too large. Maximum size is ${formatMb(maxBytes)}.`,
+    error: i18n.t("playground.uploadValidation.fileTooLarge", {
+      defaultValue: '"{{fileName}}" is too large. Maximum size is {{maxSize}}.',
+      fileName: file.name,
+      maxSize: formatMb(maxBytes),
+    }),
   };
 }
 
@@ -64,7 +70,10 @@ export function validateChatAttachment(file: File): UploadValidationResult {
   if (!isImageFile(file) && !isPdfFile(file)) {
     return {
       ok: false,
-      error: `"${file.name}" is not a supported attachment. Use PNG, JPEG, GIF, WebP, or PDF.`,
+      error: i18n.t("playground.uploadValidation.unsupportedAttachment", {
+        defaultValue: '"{{fileName}}" is not a supported attachment. Use PNG, JPEG, GIF, WebP, or PDF.',
+        fileName: file.name,
+      }),
     };
   }
   return validateSize(file, MAX_CHAT_ATTACHMENT_BYTES);
@@ -74,13 +83,19 @@ export function validateImageEditFile(file: File, currentCount: number): UploadV
   if (currentCount >= MAX_IMAGE_EDIT_COUNT) {
     return {
       ok: false,
-      error: `You can upload at most ${MAX_IMAGE_EDIT_COUNT} images.`,
+      error: i18n.t("playground.uploadValidation.tooManyImages", {
+        defaultValue: "You can upload at most {{count}} images.",
+        count: MAX_IMAGE_EDIT_COUNT,
+      }),
     };
   }
   if (!isImageFile(file)) {
     return {
       ok: false,
-      error: `"${file.name}" is not a supported image. Use PNG, JPEG, GIF, or WebP.`,
+      error: i18n.t("playground.uploadValidation.unsupportedImage", {
+        defaultValue: '"{{fileName}}" is not a supported image. Use PNG, JPEG, GIF, or WebP.',
+        fileName: file.name,
+      }),
     };
   }
   return validateSize(file, MAX_IMAGE_EDIT_BYTES);
@@ -90,7 +105,10 @@ export function validateAudioFile(file: File): UploadValidationResult {
   if (!isAudioFile(file)) {
     return {
       ok: false,
-      error: `"${file.name}" is not a supported audio file. Use MP3, MP4, MPEG, MPGA, M4A, WAV, or WEBM.`,
+      error: i18n.t("playground.uploadValidation.unsupportedAudio", {
+        defaultValue: '"{{fileName}}" is not a supported audio file. Use MP3, MP4, MPEG, MPGA, M4A, WAV, or WEBM.',
+        fileName: file.name,
+      }),
     };
   }
   return validateSize(file, MAX_AUDIO_BYTES);

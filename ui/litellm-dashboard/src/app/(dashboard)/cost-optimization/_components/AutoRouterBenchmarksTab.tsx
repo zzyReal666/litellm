@@ -493,7 +493,14 @@ export const AutoRouterUsageView: React.FC<AutoRouterBenchmarksTabProps> = ({
           <h2 className="text-xl font-semibold text-foreground">
             {i18n.t("templates.keyInfoView.tabAutoRouterUsage", { defaultValue: "Auto-router usage" })}
           </h2>
-          {rangeLabel && <p className="mt-1 text-sm text-muted-foreground">{rangeLabel} (UTC)</p>}
+          {rangeLabel && (
+            <p className="mt-1 text-sm text-muted-foreground">
+              {i18n.t("costOptimization.autoRouterBenchmarks.utcSuffix", {
+                range: rangeLabel,
+                defaultValue: "{{range}} (UTC)",
+              })}
+            </p>
+          )}
         </div>
         <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center">
           <AdvancedDatePicker value={dateValue} onValueChange={onDateChange} />

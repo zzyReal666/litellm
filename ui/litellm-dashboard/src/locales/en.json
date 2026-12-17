@@ -240,7 +240,11 @@
       "fetching": "Currently fetching {{subject}}: fetched {{current}} / {{total}} pages. Charts will update periodically as data loads. Moving off of this page will stop and reset this. To continue using the UI in the meantime, <0>open a new tab<1/></0>.",
       "partial": "Showing partial {{subject}} ({{current}}/{{total}} pages loaded)"
     },
-    "adminOnlyNotice": "{{title}} is only available to admin users."
+    "adminOnlyNotice": "{{title}} is only available to admin users.",
+    "tagsInput": {
+      "noMatchingOptions": "No matching options",
+      "loading": "Loading..."
+    }
   },
   "molecules": {
     "filter": {
@@ -2355,7 +2359,8 @@
       "metricHeader": "Metric",
       "valueHeader": "Value",
       "externalDepsNone": "None",
-      "decisionModel": "Decision Model"
+      "decisionModel": "Decision Model",
+      "decisionModelCost": "Billed per call by the decision model provider"
     },
     "guardrailInfo": {
       "backToGuardrails": "Back to Guardrails",
@@ -3546,7 +3551,8 @@
     "on": "On",
     "off": "Off",
     "copyFailed": "Failed to copy to clipboard",
-    "copiedToClipboard": "Copied to clipboard"
+    "copiedToClipboard": "Copied to clipboard",
+    "neverUsed": "Never"
   },
   "publicModelHub": {
     "copiedToClipboard": "Copied to clipboard!",
@@ -3989,7 +3995,8 @@
       "outage_alerts": "Outage Alerts",
       "region_outage_alerts": "Region Outage Alerts",
       "model_deprecation_warnings": "Model Deprecation Warnings"
-    }
+    },
+    "dynamicParamSelect": "Select {{fieldLabel}}"
   },
   "skillHubTableColumns": {
     "skillName": "Skill Name",
@@ -4430,7 +4437,18 @@
       "promptCacheReadTooltip": "Input tokens read from the LLM provider's prompt cache (e.g. Anthropic / OpenAI), billed at a discounted rate. Reported by the provider.",
       "responseCacheTooltip": "Whether this request was served from the AI gateway's response cache (e.g. Redis / in-memory), skipping the LLM provider call entirely. This is separate from provider prompt caching; a Miss here does not mean prompt caching failed.",
       "labelUser": "User",
-      "labelCredential": "Credential"
+      "labelCredential": "Credential",
+      "environmentLabel": "Env:",
+      "defaultEnvironment": "default",
+      "errorMessages": {
+        "noApiKey": "No api key passed in.",
+        "authentication": "Authentication Error",
+        "invalidApiKey": "Invalid API key",
+        "modelNotFound": "Model not found",
+        "rateLimited": "Rate limit exceeded",
+        "contextWindow": "Context window exceeded",
+        "insufficientQuota": "Insufficient quota"
+      }
     },
     "logDetailsDrawer": {
       "collapseTraceSidebar": "Collapse trace sidebar",
@@ -4443,7 +4461,11 @@
       "labelAgent": " Agent",
       "labelMcp": " MCP",
       "sortDuration": "Duration",
-      "sortStartTime": "Start time"
+      "sortStartTime": "Start time",
+      "tokenCount": "{{count}} tok",
+      "requestDetailsWithId": "Request {{id}} details",
+      "cachedCount": "{{cached}}/{{total}} cached",
+      "showingMostRecent": "Showing most recent {{shown}} of {{total}}"
     },
     "outputCard": {
       "outputCopied": "Output copied",
@@ -6104,7 +6126,17 @@
       "imageLabel": "Image",
       "errorFetchingResponse": "Error fetching response: {{errorMessage}}",
       "provideVirtualKey": "Please provide a Virtual Key or select Current UI Session",
-      "removeAttachment": "Remove attachment"
+      "removeAttachment": "Remove attachment",
+      "followUpSummarize": "Can you summarize the key points?",
+      "followUpAssumptions": "What assumptions did you make?",
+      "followUpNextSteps": "What are the next steps?",
+      "suggestedPoem": "Write me a poem",
+      "suggestedQuantum": "Explain quantum computing",
+      "suggestedEmail": "Draft a polite email requesting a meeting",
+      "maxComparisonsTooltip": "Compare up to 3 models at a time",
+      "addAnotherComparisonTooltip": "Add another comparison",
+      "pdf": "PDF",
+      "image": "Image"
     },
     "comparisonPanel": {
       "syncSettingsAcrossModels": "Sync Settings Across Models",
@@ -6121,7 +6153,9 @@
       "youLabel": "You",
       "generatingResponse": "Generating response...",
       "waitingForResponse": "Waiting for a response...",
-      "assistantFallback": "Assistant"
+      "assistantFallback": "Assistant",
+      "assistant": "Assistant",
+      "you": "You"
     },
     "messageInput": {
       "placeholder": "Type your message... (Shift+Enter for new line)"
@@ -6130,7 +6164,19 @@
       "loadingModels": "Loading models...",
       "selectModel": "Select a model",
       "addCustomModel": "+ Add custom model",
-      "customModelPlaceholder": "Custom Model Name (Enter to add)"
+      "customModelPlaceholder": "Custom Model Name (Enter to add)",
+      "modelLabel": "Model",
+      "inputPlaceholder": "Send a prompt to compare models",
+      "loadingResponses": "Gathering responses from all models...",
+      "selectModelBeforeSending": "Select a model before sending a message.",
+      "noModelsAvailable": "No models available",
+      "agentLabel": "Agent",
+      "selectAgent": "Select an agent",
+      "inputPlaceholderAgents": "Send a message to compare agents",
+      "loadingAgentResponses": "Gathering responses from all agents...",
+      "selectAgentBeforeSending": "Select an agent before sending a message.",
+      "loadingAgents": "Loading agents...",
+      "noAgentsAvailable": "No agents available"
     },
     "complianceUi": {
       "testConfiguration": "Test Configuration",
@@ -6220,7 +6266,14 @@
       "verdictGap": "Gap — should have been blocked",
       "verdictFalsePositive": "False positive — incorrectly blocked",
       "llmResponse": "LLM response:",
-      "testConfigurationDescGuardrailsOnly": "Select guardrails to test against."
+      "testConfigurationDescGuardrailsOnly": "Select guardrails to test against.",
+      "customFramework": "Custom",
+      "csvUploadFramework": "CSV Upload",
+      "customPromptsCategory": "Custom Prompts",
+      "uploadedPromptsCategory": "Uploaded Prompts",
+      "policyCount": "{{count}} policies",
+      "guardrailCount": "{{count}} guardrails",
+      "promptCount": "{{count}} prompts"
     },
     "a2AMetrics": {
       "header": "A2A Metadata",
@@ -6456,7 +6509,45 @@
       "guardrailsSetupHint": "Select guardrail(s) to use for this LLM API call. You can set up your guardrails",
       "policiesSetupHint": "Select policy/policies to apply to this LLM API call. Policies define which guardrails are applied based on conditions. You can set up your policies",
       "tooltipHere": "here",
-      "imageUploadHintDetailed": "Support for PNG, JPG, JPEG, GIF, WebP. Multiple images supported."
+      "imageUploadHintDetailed": "Support for PNG, JPG, JPEG, GIF, WebP. Multiple images supported.",
+      "noModelsForThisKey": "No models available for this key",
+      "unableToLoadModelsForThisKey": "Unable to load models for this key",
+      "enterVirtualKeyToLoadModels": "Enter a Virtual Key to load models",
+      "noModelsForThisEndpoint": "No models available for this endpoint",
+      "inputPlaceholderChat": "Type your message... (Shift+Enter for new line)",
+      "inputPlaceholderA2A": "Send a message to the A2A agent...",
+      "inputPlaceholderImageEdits": "Describe how you want to edit the image...",
+      "inputPlaceholderSpeech": "Enter text to convert to speech...",
+      "inputPlaceholderTranscription": "Optional: Add context or prompt for transcription...",
+      "inputPlaceholderImageGeneration": "Describe the image you want to generate...",
+      "loadingModels": "Loading models...",
+      "modelModeSublabel": "Mode: {{mode}}",
+      "mcpServer": "MCP Server",
+      "mcpServers": "MCP Servers",
+      "mcpDirectSelectHint": "Select an MCP server or toolset to test tools directly.",
+      "mcpConversationSelectHint": "Select MCP servers or toolsets to use in your conversation.",
+      "loading": "Loading...",
+      "noMcpServers": "No MCP servers",
+      "samplePromptSalesCsv": "Generate sample sales data CSV and create a chart",
+      "samplePromptGatewayChart": "Create a PNG bar chart comparing AI gateway providers including 中安云科 AI 安全网关",
+      "samplePromptPricingCsv": "Generate a CSV of LLM pricing data and visualize it as a line chart",
+      "suggestionHelp": "What can you help me with?",
+      "suggestionAboutYourself": "Tell me about yourself",
+      "suggestionTasks": "What tasks can you perform?",
+      "suggestionPoem": "Write me a poem",
+      "suggestionQuantum": "Explain quantum computing",
+      "suggestionEmail": "Draft a polite email requesting a meeting",
+      "voiceAlloy": "Alloy - Professional and confident",
+      "voiceAsh": "Ash - Casual and relaxed",
+      "voiceBallad": "Ballad - Smooth and melodic",
+      "voiceCoral": "Coral - Warm and engaging",
+      "voiceEcho": "Echo - Friendly and conversational",
+      "voiceFable": "Fable - Wise and measured",
+      "voiceNova": "Nova - Friendly and conversational",
+      "voiceOnyx": "Onyx - Deep and authoritative",
+      "voiceSage": "Sage - Wise and measured",
+      "voiceShimmer": "Shimmer - Bright and cheerful",
+      "virtualKeyRequired": "Virtual Key is required"
     },
     "codeInterpreterOutput": {
       "pythonCodeExecuted": "Python Code Executed",
@@ -6476,7 +6567,8 @@
     "filePreviewCard": {
       "uploadPreview": "Upload preview",
       "pdf": "PDF",
-      "image": "Image"
+      "image": "Image",
+      "removeFile": "Remove {{fileName}}"
     },
     "mcpEventsDisplay": {
       "listTools": "List tools",
@@ -6546,7 +6638,8 @@
       "query": "Query:",
       "resultCount_one": "{{count}} result",
       "resultCount_other": "{{count}} results",
-      "metadata": "Metadata:"
+      "metadata": "Metadata:",
+      "resultNumber": "Result {{index}}"
     },
     "sessionManagement": {
       "title": "Session Management",
@@ -6574,10 +6667,14 @@
       "selectEndpoint": "Select an endpoint"
     },
     "audioTranscriptions": {
-      "transcribeFailed": "Failed to transcribe audio"
+      "transcribeFailed": "Failed to transcribe audio",
+      "audioTranscribedSuccessfully": "Audio transcribed successfully",
+      "noTranscriptionText": "No transcription text in response",
+      "failedToTranscribeAudio": "Failed to transcribe audio"
     },
     "imageEdits": {
-      "editFailed": "Failed to edit image(s)"
+      "editFailed": "Failed to edit image(s)",
+      "failedToEditImages": "Failed to edit image(s)"
     },
     "systemOne": {
       "cUrlRequest": "cURL request",
@@ -6671,7 +6768,49 @@
       "howToCall": "How to call /v1/decisions and /v1/systemone",
       "cancelRequest": "Cancel request",
       "send": "Send",
-      "resultsAria": "Decisions results"
+      "resultsAria": "Decisions results",
+      "presetBugTriage": "Triage a bug report",
+      "presetSupportRouting": "Route a support ticket",
+      "presetModeration": "Moderate a forum comment",
+      "presetLeadScoring": "Score a sales lead",
+      "openAiSchema": {
+        "choiceValuesUnique": "Choice values must be unique, including their string representations."
+      },
+      "schema": {
+        "instructionsMissing": "Required property 'instructions' is missing.",
+        "instructionsString": "Instructions must be a string.",
+        "questionsMissing": "Required property 'questions' is missing.",
+        "questionsObject": "Questions must be a non-empty object."
+      },
+      "validatePayload": {
+        "tooManyScoreLevels": "More than {{count}} score levels may reduce result quality.",
+        "payloadEmpty": "Payload cannot be empty.",
+        "invalidJsonSyntax": "Invalid JSON syntax: {{message}}"
+      }
+    },
+    "uploadValidation": {
+      "fileTooLarge": "\"{{fileName}}\" is too large. Maximum size is {{maxSize}}.",
+      "unsupportedAttachment": "\"{{fileName}}\" is not a supported attachment. Use PNG, JPEG, GIF, WebP, or PDF.",
+      "tooManyImages": "You can upload at most {{count}} images.",
+      "unsupportedImage": "\"{{fileName}}\" is not a supported image. Use PNG, JPEG, GIF, or WebP.",
+      "unsupportedAudio": "\"{{fileName}}\" is not a supported audio file. Use MP3, MP4, MPEG, MPGA, M4A, WAV, or WEBM."
+    },
+    "a2aSendMessage": {
+      "noResponseBody": "No response body",
+      "unknownError": "Unknown A2A error"
+    },
+    "embeddingsApi": {
+      "noEmbeddingReturned": "No embedding returned from server"
+    },
+    "fetchAgents": {
+      "failedToFetchAgents": "Failed to fetch agents"
+    },
+    "imageGeneration": {
+      "noImageDataFound": "No image data found in response",
+      "invalidResponseFormat": "Invalid response format"
+    },
+    "interactionsApi": {
+      "noResponseBodyReceived": "No response body received"
     }
   },
   "settingsPages": {
@@ -6985,7 +7124,8 @@
       },
       "schemaDescription": "Configuration for UI-specific flags",
       "connectedTo": "Connected to {{url}}",
-      "notConnected": "Not connected"
+      "notConnected": "Not connected",
+      "disconnect": "Disconnect"
     },
     "loggingCallbacksTable": {
       "addCallbackButton": "+ Add Callback",
@@ -8616,7 +8756,9 @@
       "periodDay": "Day",
       "periodMonth": "Month",
       "colActions": "Actions",
-      "removeRowLabel": "Remove model row {{row}}"
+      "removeRowLabel": "Remove model row {{row}}",
+      "failedToEstimate": "Failed to estimate cost",
+      "networkError": "Network error"
     },
     "multiCostResults": {
       "selectModelsHint": "Select models above to see cost estimates",
@@ -8699,7 +8841,8 @@
       "csvColInputCostPerReq": "Input Cost/Req",
       "csvColOutputCostPerReq": "Output Cost/Req",
       "csvColMarginPerReq": "Margin/Req",
-      "csvMultiModelReportTitle": "Multi-Model Cost Estimate Report"
+      "csvMultiModelReportTitle": "Multi-Model Cost Estimate Report",
+      "modelCount": "{{count}} models configured"
     },
     "providerMarginTable": {
       "colProvider": "Provider",
@@ -8711,7 +8854,8 @@
       "saveMarginLabel": "Save margin for {{displayName}}",
       "cancelEditingMarginLabel": "Cancel editing margin for {{displayName}}",
       "editMarginLabel": "Edit margin for {{displayName}}",
-      "removeMarginLabel": "Remove margin for {{displayName}}"
+      "removeMarginLabel": "Remove margin for {{displayName}}",
+      "globalDisplayName": "Global"
     },
     "useDiscountConfig": {
       "fetchFailed": "Failed to fetch discount configuration",
@@ -9885,7 +10029,7 @@
       "roleLabel": "Role",
       "globalGuardrailAriaLabel": "Global guardrail",
       "vaultConfigPlaceholder": "{\"namespace\": \"admin\", \"mount\": \"secret\", \"path_prefix\": \"litellm\"}",
-      "accessGroupListLoadFailed": "the access group list could not be loaded",
+      "accessGroupListLoadFailed": "the team's access groups could not be loaded",
       "estimatedOutputTokens": "Estimated Output Tokens: {{value}}",
       "estimatedOutputTokensLabel": "Estimated Output Tokens",
       "estimatedOutputTokensPerModel": "Estimated Output Tokens Per Model: {{value}}",
@@ -9946,7 +10090,10 @@
         "members": "Members",
         "member-permissions": "Member Permissions",
         "settings": "Settings"
-      }
+      },
+      "accessGroupsReloadFailed": "the team's access groups could not be reloaded",
+      "alertThresholdWholeNumber": "Enter a whole number from 1 to 100",
+      "alertThresholdDuplicate": "Duplicate threshold"
     },
     "teamMemberTab": {
       "noLimits": "No Limits",
@@ -10021,7 +10168,8 @@
       "noModelAccess": "No model access",
       "scopedToRoutes": "Scoped to {{routes}} routes; this key cannot call any models",
       "searchPlaceholder": "Search by key alias or ID…",
-      "thisTeam": "this team"
+      "thisTeam": "this team",
+      "moreModel": "+{{count}} more models"
     },
     "availableTeams": {
       "colTeamName": "Team Name",
@@ -10065,7 +10213,10 @@
       "grantedDirectlyAndVia": "Granted directly in the team's model list, and also via {{source}}",
       "grantedVia": "Granted via {{source}}",
       "noDefaultModels": "No default models",
-      "noDefaultTooltip": "No models are granted directly. Access comes only from access groups"
+      "noDefaultTooltip": "No models are granted directly. Access comes only from access groups",
+      "accessGroupsSource": "access groups {{names}}",
+      "accessGroupSource": "access group {{name}}",
+      "allProxyModels": "All proxy models"
     },
     "teamsTable": {
       "filterDescription": "Narrow down your teams",
@@ -10559,7 +10710,8 @@
       "byTeam": "By team",
       "byKey": "By key",
       "noTeam": "No team",
-      "noKey": "No key"
+      "noKey": "No key",
+      "counterCount": "{{count}} counters"
     }
   },
   "chat": {
@@ -12108,7 +12260,9 @@
       "createKeyButton": "Create Key",
       "duplicateKeyAliasDetail": "The key name (alias) {{alias}} already exists in team {{teamId}}. Choose a different name, or select another team and try again.",
       "duplicateKeyAliasGlobal": "The key name (alias) {{alias}} is already used by another key. Choose a different name and try again.",
-      "numericalPlaceholder": "Enter a number"
+      "numericalPlaceholder": "Enter a number",
+      "errorCreatingKey": "Error creating the key: {{error}}",
+      "teamMemberPermissionError": "Team member does not have permission to generate key for this team. Ask your proxy admin to configure the team member permission settings."
     }
   },
   "alerting": {
@@ -12252,7 +12406,8 @@
       "calendarMonth": "Calendar month",
       "addButton": "Add Model Budget",
       "currentWindowSpend": "Current window spend: ¥{{amount}}",
-      "ofBudgetLimit": " of ¥{{amount}}"
+      "ofBudgetLimit": " of ¥{{amount}}",
+      "blurb": "Cap spend per model over its own window. A budget set on the bare model name also covers the provider-prefixed spelling of that model."
     },
     "tagRateLimit": {
       "tagLabel": "Tag (e.g. cell-1)",
@@ -12525,7 +12680,17 @@
       "modelRetryPolicyTitle": "Retry Policy for {{modelGroup}}",
       "modelRetryPolicyDesc": "Model-specific retry settings. Falls back to global defaults if not set.",
       "globalValue": "(Global: {{value}})",
-      "retryCountLabel": "{{exceptionType}} retry count"
+      "retryCountLabel": "{{exceptionType}} retry count",
+      "badRequestError": "BadRequestError (400)",
+      "authenticationError": "AuthenticationError (401)",
+      "timeoutError": "TimeoutError (408)",
+      "rateLimitError": "RateLimitError (429)",
+      "contentPolicyViolationError": "ContentPolicyViolationError (400)",
+      "internalServerError": "InternalServerError (500)",
+      "serviceUnavailableError": "ServiceUnavailableError (503)",
+      "notFoundError": "NotFoundError (404)",
+      "allOtherErrors": "All other errors",
+      "retryRange": "Enter a whole number from 0 to {{max}}"
     },
     "priceDataManagement": {
       "title": "Price Data Management",
@@ -12540,7 +12705,9 @@
       "tabChat": "Chat",
       "tabCompare": "Compare",
       "tabCompliance": "Compliance",
-      "tabAgentBuilder": "Agent Builder (Experimental)"
+      "tabAgentBuilder": "Agent Builder (Experimental)",
+      "tabDecisions": "Decisions",
+      "agentBuilderFeatureName": "The Playground's Agent Builder"
     },
     "mcpOauthCallback": {
       "title": "中安云科 AI 安全网关 MCP OAuth",
@@ -12594,7 +12761,12 @@
       "description": "A model access group can carry one budget that every key granted the group by name draws from together. Keys that reach the group's models through a wildcard or all-proxy-models are not charged against it.",
       "loadingAccessGroups": "Loading model access groups…",
       "clearBudgetTitle": "Clear Budget",
-      "clearBudgetMessage": "Are you sure you want to clear this access group's budget? The recorded shared spend is cleared with it, and the group's models stay available."
+      "clearBudgetMessage": "Are you sure you want to clear this access group's budget? The recorded shared spend is cleared with it, and the group's models stay available.",
+      "maxBudgetLabel": "Max Budget (CNY)",
+      "softBudgetLabel": "Soft Budget (CNY)"
+    },
+    "autoRouterRows": {
+      "heuristic": "Heuristic"
     }
   },
   "networking": {
@@ -12682,7 +12854,8 @@
       "turnsMeasuredSuffix": "turns measured",
       "savingsAndSpendNote": "Savings and spend count requests on the selected UTC days. Actual spend covers every request on complexity routers, including LLM classification cost. Baseline is actual spend plus recorded savings, so savings can be zero or negative.",
       "sessionMetricsNote": "Session metrics cover every session that overlaps the range, including its turns outside the range.",
-      "userUsageNote": "Usage for this user across API keys and JWT-authenticated requests. Older sessions recorded without a user ID are not included."
+      "userUsageNote": "Usage for this user across API keys and JWT-authenticated requests. Older sessions recorded without a user ID are not included.",
+      "utcSuffix": "{{range}} (UTC)"
     },
     "cacheLeakageCard": {
       "byModel": "By model",
@@ -14557,7 +14730,11 @@
     "requiredStar": "Required *",
     "fieldLabels": {
       "MS_TEAMS_WEBHOOK_URL": "MS_TEAMS_WEBHOOK_URL"
-    }
+    },
+    "updateSuccess": "MS Teams settings updated successfully",
+    "hideCredential": "Hide credential",
+    "showCredential": "Show credential",
+    "testAlertTriggered": "MS Teams test alert triggered. Check your Teams channel."
   },
   "contentFilterDisplay": {
     "content-categories": "Content Categories",
@@ -15312,7 +15489,9 @@
   },
   "endUserBudgetSelect": {
     "default-customer-budget": "Default Customer Budget",
-    "no-default-budget": "No default budget"
+    "no-default-budget": "No default budget",
+    "resets-duration": "resets {{duration}}",
+    "empty-text": "No budgets found. Create one under Budgets."
   },
   "frequencyCard": {
     "share-of-traces-sampled-by-the-reporting-inv": "Share of traces sampled by the reporting investigations"
@@ -15503,7 +15682,14 @@
     "keepCustomBudget_one": "Keep custom budget",
     "keepCustomBudget_other": "Keep custom budgets",
     "resetToBudget_one": "Reset to ¥{{budget}}",
-    "resetToBudget_other": "Reset all to ¥{{budget}}"
+    "resetToBudget_other": "Reset all to ¥{{budget}}",
+    "partialFailure_one": "Reset {{attempted}} of {{total}} member budget; the rest could not be reset",
+    "partialFailure_other": "Reset {{attempted}} of {{total}} member budgets; the rest could not be reset",
+    "allFailed": "Team updated, but member budgets could not be reset",
+    "someFailed_one": "Team updated, but {{count}} member budget could not be reset",
+    "someFailed_other": "Team updated, but {{count}} member budgets could not be reset",
+    "resetSuccess_one": "Reset {{count}} member budget to the team default",
+    "resetSuccess_other": "Reset {{count}} member budgets to the team default"
   },
   "upgradeBanner": {
     "latestVersionTitle": "The latest version is v{{version}}: {{notes}}",
@@ -15580,7 +15766,37 @@
   "productLicense": {
     "licenseTypeLabel": "License type",
     "licenseTypePermanent": "Permanent",
-    "licenseTypeTemporary": "Temporary"
+    "licenseTypeTemporary": "Temporary",
+    "noInfo": "No license information available",
+    "fetchFailed": "Unable to fetch license information",
+    "notAuthorized": "This product is not licensed",
+    "nativeUnavailable": "License component unavailable",
+    "nativeUnavailableHint": "Make sure liblicense.so is installed on the server and its path is set via LITELLM_PRODUCT_LICENSE_LIB",
+    "downloadRequestSuccess": "License request code downloaded",
+    "standaloneTitle": "Software license activation",
+    "pageTitle": "Product license",
+    "productVersion": "{{productName}} · version {{version}}",
+    "subtitle": "The product must be licensed before use",
+    "activationStepsTitle": "License activation steps",
+    "step1": "Click \"Download license request code\" and submit the generated request file to the vendor.",
+    "step2": "Once you receive the license file from the vendor, click \"Upload license file\" to import it.",
+    "step3": "The license status refreshes automatically after a successful import, and the product is ready to use.",
+    "downloadRequest": "Download license request code",
+    "processing": "Processing...",
+    "uploadRequest": "Upload license file",
+    "refreshStatus": "Refresh status",
+    "activatedHint": "The license is active,",
+    "loginConsole": "sign in to the management console",
+    "activatedHintSuffix": ".",
+    "notAvailable": "N/A",
+    "machineCodeLabel": "Machine code",
+    "deviceSerialLabel": "Device serial number",
+    "validUntilLabel": "Valid until",
+    "grantedAtLabel": "Granted at",
+    "versionLabel": "License version",
+    "userCountLabel": "Licensed users",
+    "threadCountLabel": "Licensed threads",
+    "userDescLabel": "User description"
   },
   "teamAdminEditAccess": {
     "fieldLabels": {
@@ -15589,7 +15805,9 @@
       "max_budget": "Max Budget (CNY)",
       "projects": "Create and update projects",
       "member_key_budgets": "Update budgets on team members' keys"
-    }
+    },
+    "editingDisabledTitle": "Team admins cannot edit team settings on this proxy",
+    "editingDisabledDescription": "Ask a proxy admin to enable fields under Settings > UI > Team admin editable fields."
   },
   "alertingSettings": {
     "fieldDescriptions": {
@@ -15609,7 +15827,8 @@
       "spend_anomaly_min_spend": "Minimum spend (USD) a user must reach today before an anomaly alert can fire. Reduces false positives.",
       "user_spend_check_interval": "How often (in seconds) to check per-user spend thresholds and anomalies. Default is hourly."
     },
-    "resetField": "Reset {{field}}"
+    "resetField": "Reset {{field}}",
+    "waitForProxyUpdate": "Wait 10s for proxy to update."
   },
   "toast": {
     "titles": {
@@ -15713,5 +15932,16 @@
     "orgAdmin": "Org Admin",
     "team": "Team",
     "customer": "Customer"
+  },
+  "oldUsage": {
+    "pageTitle": "The old Usage page"
+  },
+  "deprecationBanner": {
+    "targetDate": "September 1, 2026",
+    "title": "{{featureName}} is on a draft deprecation list",
+    "description": "{{featureName}} is one of several experimental features we're considering removing, potentially as early as {{date}}. This list is a draft and is not final."
+  },
+  "keySavingsTab": {
+    "scopeNote": "Showing your own requests on this key. A key shared across a team will have spend from other members that is not counted here."
   }
 }

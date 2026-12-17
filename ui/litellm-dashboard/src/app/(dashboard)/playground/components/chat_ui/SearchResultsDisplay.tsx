@@ -42,7 +42,9 @@ export function SearchResultsDisplay({ searchResults }: SearchResultsDisplayProp
           }
         >
           <Database className="size-4" />
-          {isExpanded ? "Hide sources" : `Show sources (${totalResults})`}
+          {isExpanded
+              ? t("playground.searchResultsDisplay.hideSources", { defaultValue: "Hide sources" })
+              : t("playground.searchResultsDisplay.showSources", { defaultValue: "Show sources ({{count}})", count: totalResults })}
           {isExpanded ? <ChevronDown className="size-3" /> : <ChevronRight className="size-3" />}
         </CollapsibleTrigger>
 
@@ -56,7 +58,11 @@ export function SearchResultsDisplay({ searchResults }: SearchResultsDisplayProp
                     <span className="italic">&quot;{resultPage.search_query}&quot;</span>
                     <span className="text-muted-foreground">•</span>
                     <span className="text-muted-foreground">
-                      {resultPage.data.length} result{resultPage.data.length !== 1 ? "s" : ""}
+                      {t("playground.searchResultsDisplay.resultCount", {
+                        defaultValue_one: "{{count}} result",
+                        defaultValue_other: "{{count}} results",
+                        count: resultPage.data.length,
+                      })}
                     </span>
                   </div>
 
@@ -78,7 +84,7 @@ export function SearchResultsDisplay({ searchResults }: SearchResultsDisplayProp
                               />
                               <FileText className="size-3 shrink-0 text-muted-foreground" />
                               <span className="text-xs font-medium text-foreground truncate">
-                                {result.filename || result.file_id || `Result ${resultIndex + 1}`}
+                                {result.filename || result.file_id || t("playground.searchResultsDisplay.resultNumber", { defaultValue: "Result {{index}}", index: resultIndex + 1 })}
                               </span>
                               <span className="text-xs px-2 py-0.5 rounded-sm bg-info/15 text-info font-mono shrink-0">
                                 {result.score.toFixed(3)}

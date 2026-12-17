@@ -457,7 +457,7 @@ const menuGroups: MenuGroup[] = [
           {
             key: "product-license",
             page: "product-license",
-            label: "授权信息",
+            label: "Product License",
             icon: <ShieldCheck {...ICON} />,
             roles: all_admin_roles,
           },
@@ -559,6 +559,7 @@ const NAV_LABEL_KEYS: Record<string, string> = {
   "router-settings": "nav.routerSettings",
   "logging-and-alerts": "nav.loggingAlerts",
   "admin-panel": "nav.adminSettings",
+  "product-license": "nav.productLicense",
   "cost-tracking": "nav.costTracking",
   "ui-theme": "nav.uiTheme",
 };

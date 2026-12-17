@@ -535,7 +535,7 @@ export default function KeyInfoView({
           lastUpdated: lastConfiguredAt ? formatTimestamp(lastConfiguredAt) : "",
           lastActive: currentKeyData.last_active
             ? formatTimestamp(currentKeyData.last_active)
-            : i18n.t("common.never", { defaultValue: "Never" }),
+            : i18n.t("common.neverUsed", { defaultValue: "Never" }),
           expires: currentKeyData.expires
             ? formatTimestamp(currentKeyData.expires)
             : t("common.neverExpires", { defaultValue: i18n.t("common.never", { defaultValue: "Never" }) }),

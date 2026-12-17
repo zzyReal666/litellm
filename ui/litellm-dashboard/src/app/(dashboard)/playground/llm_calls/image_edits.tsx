@@ -1,4 +1,5 @@
 import openai from "openai";
+import i18n from "@/lib/i18n";
 import { getProxyBaseUrl } from "@/components/networking";
 import { buildPlaygroundHeaders, type CustomHeaders } from "@/components/llm_calls/request_headers";
 import { toast } from "@/lib/toast";
@@ -72,7 +73,7 @@ export async function makeOpenAIImageEditsRequest(
 
     if (signal?.aborted) {
     } else {
-      let errorMessage = "Failed to edit image(s)";
+      let errorMessage = i18n.t("playground.imageEdits.failedToEditImages", { defaultValue: "Failed to edit image(s)" });
 
       if (error?.error?.message) {
         errorMessage = error.error.message;

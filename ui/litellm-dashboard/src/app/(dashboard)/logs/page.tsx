@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import i18n from "@/lib/i18n";
-import { HIDE_AUDIT_LOGS_TAB } from "@/lib/hiddenProductEntries";
+import { HIDE_AUDIT_LOGS_TAB, HIDE_DELETED_KEYS_TAB, HIDE_DELETED_TEAMS_TAB } from "@/lib/hiddenProductEntries";
 import useAuthorized from "@/app/(dashboard)/hooks/useAuthorized";
 import useCan from "@/app/(dashboard)/hooks/useCan";
 import DeletedKeysPage from "@/components/DeletedKeysPage/DeletedKeysPage";
@@ -37,8 +37,8 @@ export default function LogsPage() {
         <PageTabsList>
           <PageTabsTrigger value="request logs">{i18n.t("logsPage.request-logs", { defaultValue: "Request Logs" })}</PageTabsTrigger>
           {canViewAuditLogs && !HIDE_AUDIT_LOGS_TAB && <PageTabsTrigger value="audit logs">{i18n.t("logsPage.audit-logs", { defaultValue: "Audit Logs" })}</PageTabsTrigger>}
-          <PageTabsTrigger value="deleted keys">{i18n.t("logsPage.deleted-keys", { defaultValue: "Deleted Keys" })}</PageTabsTrigger>
-          {canViewDeletedTeams && <PageTabsTrigger value="deleted teams">{i18n.t("logsPage.deleted-teams", { defaultValue: "Deleted Teams" })}</PageTabsTrigger>}
+          {!HIDE_DELETED_KEYS_TAB && <PageTabsTrigger value="deleted keys">{i18n.t("logsPage.deleted-keys", { defaultValue: "Deleted Keys" })}</PageTabsTrigger>}
+          {canViewDeletedTeams && !HIDE_DELETED_TEAMS_TAB && <PageTabsTrigger value="deleted teams">{i18n.t("logsPage.deleted-teams", { defaultValue: "Deleted Teams" })}</PageTabsTrigger>}
         </PageTabsList>
 
         <PageTabsContent value="request logs" keepMounted>
@@ -62,10 +62,12 @@ export default function LogsPage() {
             />
           </PageTabsContent>
         )}
-        <PageTabsContent value="deleted keys" keepMounted>
-          <DeletedKeysPage />
-        </PageTabsContent>
-        {canViewDeletedTeams && (
+        {!HIDE_DELETED_KEYS_TAB && (
+          <PageTabsContent value="deleted keys" keepMounted>
+            <DeletedKeysPage />
+          </PageTabsContent>
+        )}
+        {canViewDeletedTeams && !HIDE_DELETED_TEAMS_TAB && (
           <PageTabsContent value="deleted teams" keepMounted>
             <DeletedTeamsPage />
           </PageTabsContent>

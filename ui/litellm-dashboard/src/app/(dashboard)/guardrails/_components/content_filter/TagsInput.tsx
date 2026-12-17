@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import i18n from "@/lib/i18n";
 
 import {
   Combobox,
@@ -46,7 +47,7 @@ export const TagsInput = ({
   onValueChange,
   options = [],
   placeholder,
-  emptyText = "No matching options",
+  emptyText = i18n.t("shared.tagsInput.noMatchingOptions", { defaultValue: "No matching options" }),
   tokenSeparators = [],
   loading = false,
   disabled = false,
@@ -118,7 +119,11 @@ export const TagsInput = ({
               ))}
               <ComboboxChipsInput
                 id={id}
-                placeholder={loading ? "Loading..." : placeholder}
+                placeholder={
+                  loading
+                    ? i18n.t("shared.tagsInput.loading", { defaultValue: "Loading..." })
+                    : placeholder
+                }
                 className="min-w-24"
                 onBlur={commitPending}
                 onKeyDown={handleKeyDown}

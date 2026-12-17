@@ -100,7 +100,10 @@ const ProviderDiscountTable: React.FC<ProviderDiscountTableProps> = ({
                     <Button
                       variant="ghost"
                       size="icon-sm"
-                      aria-label={`Save discount for ${displayName}`}
+                      aria-label={i18n.t("costTracking.providerDiscountTable.saveDiscountLabel", {
+                        displayName,
+                        defaultValue: "Save discount {{displayName}}",
+                      })}
                       onClick={() => handleSaveEdit(row.provider)}
                       className="cursor-pointer text-success hover:text-success/80"
                     >
@@ -109,7 +112,10 @@ const ProviderDiscountTable: React.FC<ProviderDiscountTableProps> = ({
                     <Button
                       variant="ghost"
                       size="icon-sm"
-                      aria-label={`Cancel editing discount for ${displayName}`}
+                      aria-label={i18n.t("costTracking.providerDiscountTable.cancelEditingDiscountLabel", {
+                        displayName,
+                        defaultValue: "Cancel editing discount {{displayName}}",
+                      })}
                       onClick={handleCancelEdit}
                       className="cursor-pointer text-muted-foreground hover:text-foreground"
                     >
@@ -122,7 +128,10 @@ const ProviderDiscountTable: React.FC<ProviderDiscountTableProps> = ({
                     <Button
                       variant="ghost"
                       size="icon-sm"
-                      aria-label={`Edit discount for ${displayName}`}
+                      aria-label={i18n.t("costTracking.providerDiscountTable.editDiscountLabel", {
+                        displayName,
+                        defaultValue: "Edit discount {{displayName}}",
+                      })}
                       onClick={() => handleStartEdit(row.provider, row.discount)}
                       className="cursor-pointer text-info hover:text-info/80"
                     >
@@ -143,7 +152,10 @@ const ProviderDiscountTable: React.FC<ProviderDiscountTableProps> = ({
               <Button
                 variant="ghost"
                 size="icon-sm"
-                aria-label={`Remove discount for ${displayName}`}
+                aria-label={i18n.t("costTracking.providerDiscountTable.removeDiscountLabel", {
+                  displayName,
+                  defaultValue: "Remove discount {{displayName}}",
+                })}
                 onClick={() => onRemoveProvider(row.provider, displayName)}
                 className="cursor-pointer hover:text-destructive"
               >

@@ -1,5 +1,7 @@
 "use client";
 
+import i18n from "@/lib/i18n";
+
 import ScopedSavingsTab from "@/components/shared/ScopedSavingsTab";
 import { hasProxyWideSpendView, spendScopeUserId } from "@/utils/roles";
 import type { ActivityDateRange } from "@/app/(dashboard)/cost-optimization/_components/useDailyActivityRange";
@@ -21,7 +23,10 @@ const KeySavingsTab = ({ accessToken, keyToken, userId, userRole, activity }: Ke
     scopeNote={
       hasProxyWideSpendView(userRole)
         ? undefined
-        : "Showing your own requests on this key. A key shared across a team will have spend from other members that is not counted here."
+        : i18n.t("keySavingsTab.scopeNote", {
+            defaultValue:
+              "Showing your own requests on this key. A key shared across a team will have spend from other members that is not counted here.",
+          })
     }
   />
 );

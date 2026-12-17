@@ -1,6 +1,7 @@
 // fetch_agents.tsx
 
 import { getProxyBaseUrl, getGlobalLitellmHeaderName, modelInfoCall } from "@/components/networking";
+import i18n from "@/lib/i18n";
 
 export interface Agent {
   agent_id: string;
@@ -53,7 +54,7 @@ export const fetchAvailableAgents = async (accessToken: string, customBaseUrl?: 
 
     if (!response.ok) {
       const errorData = await response.json();
-      throw new Error(errorData.detail || "Failed to fetch agents");
+      throw new Error(errorData.detail || i18n.t("playground.fetchAgents.failedToFetchAgents", { defaultValue: "Failed to fetch agents" }));
     }
 
     const agents: Agent[] = await response.json();

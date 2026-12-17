@@ -39,15 +39,24 @@ export const simplifyKeyGenerateError = (error: any): string => {
   }
 
   if (!errorString.includes("/key/generate") && !errorString.includes("KeyManagementRoutes.KEY_GENERATE")) {
-    return `Error creating the key: ${error}`;
+    return i18n.t("organisms.createKeyButton.errorCreatingKey", {
+      error: String(error),
+      defaultValue: "Error creating the key: {{error}}",
+    });
   }
 
   if (
     errorString.includes("team_member_permission_error") ||
     errorMessage.includes("Team member does not have permissions")
   ) {
-    return "Team member does not have permission to generate key for this team. Ask your proxy admin to configure the team member permission settings.";
+    return i18n.t("organisms.createKeyButton.teamMemberPermissionError", {
+      defaultValue:
+        "Team member does not have permission to generate key for this team. Ask your proxy admin to configure the team member permission settings.",
+    });
   }
 
-  return `Error creating the key: ${error}`;
+  return i18n.t("organisms.createKeyButton.errorCreatingKey", {
+    error: String(error),
+    defaultValue: "Error creating the key: {{error}}",
+  });
 };

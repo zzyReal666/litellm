@@ -476,7 +476,7 @@ const AdminPanel: React.FC<AdminPanelProps> = ({ proxySettings }) => {
     },
     {
       key: "web-search-interception",
-      label: "Web Search Interception",
+      label: t("webSearchInterception.pageTitle", { defaultValue: "Web Search Interception" }),
       children: <WebSearchInterceptionSettings />,
     },
   ];

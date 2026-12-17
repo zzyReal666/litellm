@@ -1,4 +1,5 @@
 import { toast } from "@/lib/toast";
+import i18n from "@/lib/i18n";
 import { getProxyBaseUrl, getGlobalLitellmHeaderName } from "@/components/networking";
 import {
   buildPlaygroundHeaders,
@@ -16,7 +17,7 @@ export async function makeOpenAIEmbeddingsRequest(
   customHeaders?: CustomHeaders,
 ) {
   if (!accessToken) {
-    throw new Error("Virtual Key is required");
+    throw new Error(i18n.t("playground.chatUi.virtualKeyRequired", { defaultValue: "Virtual Key is required" }));
   }
 
   // Base URL should be the current base_url
@@ -53,7 +54,7 @@ export async function makeOpenAIEmbeddingsRequest(
     const embedding = responseData?.data?.[0]?.embedding;
 
     if (!embedding) {
-      throw new Error("No embedding returned from server");
+      throw new Error(i18n.t("playground.embeddingsApi.noEmbeddingReturned", { defaultValue: "No embedding returned from server" }));
     }
 
     updateEmbeddingsUI(JSON.stringify(embedding), responseData?.model ?? selectedModel);

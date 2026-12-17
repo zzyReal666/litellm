@@ -308,7 +308,7 @@ export function TeamVirtualKeysTable({ teamId, teamAlias, organization }: TeamVi
           <DateCell
             value={info.getValue() as string | null}
             precision="date"
-            fallback={t("common.unknown", { defaultValue: "Unknown" })}
+            fallback={t("common.neverUsed", { defaultValue: "Never" })}
           />
         ),
       },

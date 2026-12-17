@@ -1,4 +1,5 @@
 // Shared date formatter for daily activity endpoints
+import i18n from "@/lib/i18n";
 export const formatDate = (date: Date) => {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -3321,7 +3322,7 @@ export const updateConfigFieldSetting = async (accessToken: string, fieldName: s
       config_type: "general_settings",
     };
     const data = await apiClient.post(`/config/field/update`, { accessToken, body: formData });
-    toast.success("Successfully updated value!");
+    toast.success(i18n.t("networking.valueUpdated", { defaultValue: "Successfully updated value!" }));
     return data;
     // Handle success - you might want to update some state or UI based on the created key
   } catch (error) {

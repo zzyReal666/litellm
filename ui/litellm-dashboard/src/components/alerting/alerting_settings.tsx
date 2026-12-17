@@ -7,6 +7,7 @@ import { alertingSettingsCall, updateConfigFieldSetting } from "../networking";
 import DynamicForm from "./dynamic_form";
 import { extractProxyErrorMessage } from "@/lib/http/client";
 import { toast } from "@/lib/toast";
+import i18n from "@/lib/i18n";
 interface alertingSettingsItem {
   field_name: string;
   field_type: string;
@@ -74,7 +75,9 @@ const AlertingSettings: React.FC<AlertingSettingsProps> = ({ accessToken, premiu
         }
       }
       // update value in state
-      toast.success("Wait 10s for proxy to update.");
+      toast.success(
+        i18n.t("alertingSettings.waitForProxyUpdate", { defaultValue: "Wait 10s for proxy to update." }),
+      );
     } catch (error) {
       toast.error(extractProxyErrorMessage(error));
     }

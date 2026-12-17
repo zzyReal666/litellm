@@ -285,7 +285,7 @@ export default function UISettings() {
       { moyai_url: null },
       {
         onSuccess: () => {
-          toast.success("UI settings updated successfully");
+          toast.success(i18n.t("settingsPages.uISettings.updateSuccess", { defaultValue: "UI settings updated successfully" }));
         },
         onError: (error) => {
           toast.fromError(error);
@@ -459,7 +459,7 @@ export default function UISettings() {
               </div>
               {moyaiUrl ? (
                 <Button variant="outline" size="sm" disabled={isUpdating} onClick={handleDisconnectMoyai}>
-                  Disconnect
+                  {i18n.t("settingsPages.uISettings.disconnect", { defaultValue: "Disconnect" })}
                 </Button>
               ) : (
                 <a href={uiHref("moyai")} className="text-sm text-primary underline underline-offset-4">

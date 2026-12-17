@@ -108,7 +108,7 @@ export function LogDetailContent({
     if (hasError && errorInfo) {
       return {
         error: {
-          message: errorInfo.error_message || "An error occurred",
+          message: localizeErrorMessage(errorInfo.error_message || "An error occurred"),
           type: errorInfo.error_class || "error",
           code: errorInfo.error_code || "unknown",
           param: null,
@@ -316,6 +316,20 @@ function CopyButton({
   );
 }
 
+const localizeErrorMessage = (message: string): string => {
+  const normalized = message.toLowerCase();
+  const mappings: [RegExp, string][] = [
+    [/no api key passed in/, "viewLogs.logDetailContent.errorMessages.noApiKey"],
+    [/authentication error|invalid api key|incorrect api key/, "viewLogs.logDetailContent.errorMessages.invalidApiKey"],
+    [/model not found|does not exist/, "viewLogs.logDetailContent.errorMessages.modelNotFound"],
+    [/rate limit/, "viewLogs.logDetailContent.errorMessages.rateLimited"],
+    [/context (window|length)/, "viewLogs.logDetailContent.errorMessages.contextWindow"],
+    [/insufficient (quota|budget)|exceeded budget/, "viewLogs.logDetailContent.errorMessages.insufficientQuota"],
+  ];
+  const match = mappings.find(([pattern]) => pattern.test(normalized));
+  return match === undefined ? message : i18n.t(match[1], { defaultValue: message });
+};
+
 function ErrorDescription({ errorInfo }: { errorInfo: any }) {
   return (
     <div>
@@ -326,7 +340,7 @@ function ErrorDescription({ errorInfo }: { errorInfo: any }) {
       )}
       {errorInfo.error_message && (
         <div>
-          <span className="font-semibold">{i18n.t("viewLogs.logDetailContent.errorMessage", { defaultValue: "Message:" })}</span> {errorInfo.error_message}
+          <span className="font-semibold">{i18n.t("viewLogs.logDetailContent.errorMessage", { defaultValue: "Message:" })}</span> {localizeErrorMessage(errorInfo.error_message)}
         </div>
       )}
     </div>

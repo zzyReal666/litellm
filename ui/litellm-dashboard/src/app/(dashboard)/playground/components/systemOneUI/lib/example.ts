@@ -1,4 +1,5 @@
 import type { DecisionRequest, SystemOneRequest } from "./schemas";
+import i18n from "@/lib/i18n";
 import type { OpenAIDecisionsRequest } from "./openAIDecisions";
 import { parseJson } from "./validatePayload";
 
@@ -123,6 +124,21 @@ const leadScoring = {
     },
   },
 } satisfies PresetRequest;
+
+export const presetLabel = (preset: DecisionPreset): string => {
+  switch (preset.id) {
+    case "bug-triage":
+      return i18n.t("playground.systemOne.presetBugTriage", { defaultValue: "Triage a bug report" });
+    case "support-routing":
+      return i18n.t("playground.systemOne.presetSupportRouting", { defaultValue: "Route a support ticket" });
+    case "moderation":
+      return i18n.t("playground.systemOne.presetModeration", { defaultValue: "Moderate a forum comment" });
+    case "lead-scoring":
+      return i18n.t("playground.systemOne.presetLeadScoring", { defaultValue: "Score a sales lead" });
+    default:
+      return preset.label;
+  }
+};
 
 export const DECISION_PRESETS: readonly DecisionPreset[] = [
   { id: "bug-triage", label: "Triage a bug report", request: bugTriage },

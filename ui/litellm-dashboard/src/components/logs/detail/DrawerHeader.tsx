@@ -294,10 +294,12 @@ function StatusBar({
   return (
     <div className="flex items-center gap-3">
       <Badge variant={statusColor === "error" ? "destructive" : "secondary"}>{statusLabel}</Badge>
-      <Badge variant="outline">Env: {environment}</Badge>
+      <Badge variant="outline">{i18n.t("viewLogs.logDetailContent.environmentLabel", { defaultValue: "Env:" })} {environment}</Badge>
       <div className="flex items-center gap-2">
         <span className="text-muted-foreground" style={{ fontSize: FONT_SIZE_MEDIUM }}>
-          {moment(log.startTime).format("MMM D, YYYY h:mm:ss A")}
+          {moment(log.startTime).format(
+            i18n.language === "zh-CN" ? "YYYY年M月D日 HH:mm:ss" : "MMM D, YYYY h:mm:ss A",
+          )}
         </span>
         <span className="text-muted-foreground" style={{ fontSize: FONT_SIZE_MEDIUM }}>
           ({moment(log.startTime).fromNow()})

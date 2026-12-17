@@ -13,7 +13,7 @@ const UNKNOWN_TIME_TEXT = "暂无信息";
 
 export const formatLicenseValue = (value: string | number | null | undefined): string => {
   if (value === null || value === undefined || value === "") {
-    return "暂无信息";
+    return i18n.t("productLicense.notAvailable", { defaultValue: "N/A" });
   }
   return String(value);
 };
@@ -38,16 +38,44 @@ const licenseTermLabel = (term: LicenseTerm): string => {
 };
 
 export const buildLicenseRows = (info: ProductLicenseInfo): LicenseRow[] => [
-  { label: "机器码", value: formatLicenseValue(info.machine_code) },
-  ...(info.device_serial ? [{ label: "设备序列号", value: formatLicenseValue(info.device_serial) }] : []),
+  {
+    label: i18n.t("productLicense.machineCodeLabel", { defaultValue: "Machine code" }),
+    value: formatLicenseValue(info.machine_code),
+  },
+  ...(info.device_serial
+    ? [
+        {
+          label: i18n.t("productLicense.deviceSerialLabel", { defaultValue: "Device serial number" }),
+          value: formatLicenseValue(info.device_serial),
+        },
+      ]
+    : []),
   {
     label: i18n.t("productLicense.licenseTypeLabel", { defaultValue: "License type" }),
     value: licenseTermLabel(licenseTermOf(info)),
   },
-  { label: "有效期", value: formatLicenseValue(info.time) },
-  { label: "授权日期", value: formatLicenseValue(info.create_time) },
-  { label: "授权版本", value: formatLicenseValue(info.license_version) },
-  { label: "授权用户数", value: formatLicenseValue(info.user_count) },
-  { label: "授权线程数", value: formatLicenseValue(info.thread_count) },
-  { label: "用户描述", value: formatLicenseValue(info.user_desc) },
+  {
+    label: i18n.t("productLicense.validUntilLabel", { defaultValue: "Valid until" }),
+    value: formatLicenseValue(info.time),
+  },
+  {
+    label: i18n.t("productLicense.grantedAtLabel", { defaultValue: "Granted at" }),
+    value: formatLicenseValue(info.create_time),
+  },
+  {
+    label: i18n.t("productLicense.versionLabel", { defaultValue: "License version" }),
+    value: formatLicenseValue(info.license_version),
+  },
+  {
+    label: i18n.t("productLicense.userCountLabel", { defaultValue: "Licensed users" }),
+    value: formatLicenseValue(info.user_count),
+  },
+  {
+    label: i18n.t("productLicense.threadCountLabel", { defaultValue: "Licensed threads" }),
+    value: formatLicenseValue(info.thread_count),
+  },
+  {
+    label: i18n.t("productLicense.userDescLabel", { defaultValue: "User description" }),
+    value: formatLicenseValue(info.user_desc),
+  },
 ];

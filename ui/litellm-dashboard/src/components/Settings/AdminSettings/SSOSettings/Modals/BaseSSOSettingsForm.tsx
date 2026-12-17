@@ -5,7 +5,7 @@ import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { FormProvider, useFormContext, useWatch, type UseFormReturn } from "react-hook-form";
 import { z } from "zod";
-import { ssoProviderLogoMap, ssoProviderDisplayNames } from "../constants";
+import { getSSOProviderDisplayName, ssoProviderLogoMap } from "../constants";
 import { Logo } from "@/components/molecules/logo/Logo";
 import { FieldGroup } from "@/components/ui/field";
 import { FormField } from "@/components/shared/form/FormField";
@@ -481,7 +481,7 @@ export const SSOProviderSelectField = () => {
                   {logo && (
                     <Logo
                       src={logo}
-                      label={ssoProviderDisplayNames[optionValue] || optionValue}
+                      label={getSSOProviderDisplayName(optionValue)}
                       className="h-6 w-6 mr-3 object-contain"
                     />
                   )}
@@ -597,8 +597,7 @@ const DEFAULT_ROLE_OPTIONS: ReadonlyArray<{ value: string; key: string; defaultV
   },
 ];
 
-const providerOptionLabel = (value: string) =>
-  ssoProviderDisplayNames[value] || value.charAt(0).toUpperCase() + value.slice(1) + " SSO";
+const providerOptionLabel = (value: string) => getSSOProviderDisplayName(value);
 
 export const RoleMappingTeamFields = () => {
   const { t } = useTranslation();

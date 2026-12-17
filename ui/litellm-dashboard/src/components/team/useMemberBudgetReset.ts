@@ -1,13 +1,8 @@
 import { useCallback, useRef, useState } from "react";
 import type { components } from "@/lib/http/schema";
+import i18n from "@/lib/i18n";
 import { toast } from "@/lib/toast";
-import {
-  chunk,
-  MAX_BULK_TEAM_MEMBER_BUDGET_UPDATES,
-  pluralize,
-  type MemberBudgetResetPending,
-  type TeamUpdatePayload,
-} from "./memberBudgetReset";
+import { chunk, MAX_BULK_TEAM_MEMBER_BUDGET_UPDATES, type MemberBudgetResetPending, type TeamUpdatePayload } from "./memberBudgetReset";
 
 export type MemberBudgetBulkResult = components["schemas"]["TeamMemberBudgetUpdateResult"];
 
@@ -60,10 +55,22 @@ export const useMemberBudgetReset = (gateway: MemberBudgetResetGateway) => {
       const total = pending.userIds.length;
       if (outcome.attempted > 0) {
         toast.error(
-          `Reset ${outcome.attempted} of ${total} member ${pluralize(total, "budget", "budgets")}; the rest could not be reset`,
+          i18n.t("resetMemberBudgetsDialog.partialFailure", {
+            count: total,
+            attempted: outcome.attempted,
+            total,
+            defaultValue:
+              total === 1
+                ? "Reset {{attempted}} of {{total}} member budget; the rest could not be reset"
+                : "Reset {{attempted}} of {{total}} member budgets; the rest could not be reset",
+          }),
         );
       } else {
-        toast.fromError("Team updated, but member budgets could not be reset");
+        toast.fromError(
+          i18n.t("resetMemberBudgetsDialog.allFailed", {
+            defaultValue: "Team updated, but member budgets could not be reset",
+          }),
+        );
       }
       setState({ phase: "resetFailed", pending, attempted: outcome.attempted });
       await refreshTeamData();
@@ -72,11 +79,23 @@ export const useMemberBudgetReset = (gateway: MemberBudgetResetGateway) => {
     const failed = outcome.results.filter((r) => !r.success);
     if (failed.length > 0) {
       toast.error(
-        `Team updated, but ${failed.length} member ${pluralize(failed.length, "budget", "budgets")} could not be reset`,
+        i18n.t("resetMemberBudgetsDialog.someFailed", {
+          count: failed.length,
+          defaultValue:
+            failed.length === 1
+              ? "Team updated, but {{count}} member budget could not be reset"
+              : "Team updated, but {{count}} member budgets could not be reset",
+        }),
       );
     } else {
       toast.success(
-        `Reset ${outcome.attempted} member ${pluralize(outcome.attempted, "budget", "budgets")} to the team default`,
+        i18n.t("resetMemberBudgetsDialog.resetSuccess", {
+          count: outcome.attempted,
+          defaultValue:
+            outcome.attempted === 1
+              ? "Reset {{count}} member budget to the team default"
+              : "Reset {{count}} member budgets to the team default",
+        }),
       );
     }
     setState({ phase: "idle" });
@@ -118,7 +137,13 @@ export const useMemberBudgetReset = (gateway: MemberBudgetResetGateway) => {
     setState({ phase: "idle" });
     try {
       await gateway.saveTeam(pending.updateData);
-      if (isCurrent(run)) toast.success("Team settings updated successfully");
+      if (isCurrent(run)) {
+        toast.success(
+          i18n.t("teamPage.teamInfo.teamSettingsUpdatedSuccess", {
+            defaultValue: "Team settings updated successfully",
+          }),
+        );
+      }
     } catch (error) {
       console.error("Error updating team:", error);
     }

@@ -1,4 +1,3 @@
-import i18n from "@/lib/i18n";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { tByEnglish } from "@/lib/tByEnglish";
@@ -13,7 +12,7 @@ import { GuardrailCardInfo } from "./guardrail_garden_data";
 
 const getCategoryLabels = (t: TFunction): Record<GuardrailCardInfo["category"], { provider: string; type: string }> => ({
   litellm: {
-    provider: t("guardrails.guardrailGardenDetail.litellmContentFilter", { defaultValue: "内容过滤器" }),
+    provider: t("guardrails.guardrailGardenDetail.litellmContentFilter", { defaultValue: "Content Filter" }),
     type: t("guardrails.guardrailGardenDetail.typeContentFilter", { defaultValue: "Content Filter" }),
   },
   decision_model: {
@@ -41,9 +40,9 @@ const GuardrailDetailView: React.FC<GuardrailDetailViewProps> = ({ card, onBack,
 
   const detailRows = [
     { property: t("guardrails.guardrailGardenDetail.propertyProvider", { defaultValue: "Provider" }), value: CATEGORY_LABELS[card.category].provider },
-    ...(card.subcategory ? [{ property: t("guardrails.guardrailGardenDetail.propertySubcategory", { defaultValue: "Subcategory" }), value: card.subcategory }] : []),
+    ...(card.subcategory ? [{ property: t("guardrails.guardrailGardenDetail.propertySubcategory", { defaultValue: "Subcategory" }), value: tByEnglish(t, card.subcategory) }] : []),
     ...(card.category === "decision_model"
-      ? [{ property: t("guardrails.guardrailGardenDetail.propertyCost", { defaultValue: "Cost" }), value: "Billed per call by the decision model provider" }]
+      ? [{ property: t("guardrails.guardrailGardenDetail.propertyCost", { defaultValue: "Cost" }), value: t("guardrails.guardrailGardenDetail.decisionModelCost", { defaultValue: "Billed per call by the decision model provider" }) }]
       : []),
     ...(card.category === "litellm" ? [{ property: t("guardrails.guardrailGardenDetail.propertyCost", { defaultValue: "Cost" }), value: t("guardrails.guardrailGardenDetail.costFree", { defaultValue: "¥0 / request" }) }] : []),
     ...(card.category === "litellm" ? [{ property: t("guardrails.guardrailGardenDetail.propertyExternalDeps", { defaultValue: "External Dependencies" }), value: t("guardrails.guardrailGardenDetail.externalDepsNone", { defaultValue: "None" }) }] : []),
@@ -116,7 +115,7 @@ const GuardrailDetailView: React.FC<GuardrailDetailViewProps> = ({ card, onBack,
           {/* Left column — overview + details table */}
           <div className="min-w-0 flex-1">
             <h2 className="m-0 mb-3 text-lg font-normal text-foreground">{t("guardrails.guardrailGardenDetail.tabOverview", { defaultValue: "Overview" })}</h2>
-            <p className="m-0 mb-8 text-sm leading-[1.7] text-foreground">{card.description}</p>
+            <p className="m-0 mb-8 text-sm leading-[1.7] text-foreground">{tByEnglish(t, card.description)}</p>
 
             <h2 className="m-0 mb-1 text-lg font-normal text-foreground">{t("guardrails.guardrailGardenDetail.guardrailDetails", { defaultValue: "Guardrail Details" })}</h2>
             <p className="m-0 mb-4 text-[13px] text-muted-foreground">{t("guardrails.guardrailGardenDetail.detailsSubtitle", { defaultValue: "Details are as follows" })}</p>
@@ -125,7 +124,7 @@ const GuardrailDetailView: React.FC<GuardrailDetailViewProps> = ({ card, onBack,
               <thead>
                 <tr className="border-b border-border">
                   <th className="w-50 py-3 text-left font-medium text-muted-foreground">{t("guardrails.guardrailGardenDetail.propertyHeader", { defaultValue: "Property" })}</th>
-                  <th className="py-3 text-left font-medium text-muted-foreground">{card.name}</th>
+                  <th className="py-3 text-left font-medium text-muted-foreground">{tByEnglish(t, card.name)}</th>
                 </tr>
               </thead>
               <tbody>
@@ -163,7 +162,7 @@ const GuardrailDetailView: React.FC<GuardrailDetailViewProps> = ({ card, onBack,
                       key={tag}
                       className="rounded-2xl border border-border bg-card px-3 py-1 text-xs text-foreground"
                     >
-                      {tag}
+                      {tByEnglish(t, tag)}
                     </span>
                   ))}
                 </div>

@@ -1,20 +1,20 @@
 "use client";
 
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import { SearchSelect } from "@/components/shared/SearchSelect";
 import { cn } from "@/lib/cva.config";
-import { DECISIONS_DOCS_URL } from "@/lib/decisionModels";
 import { getGlobalLitellmHeaderName, getProxyBaseUrl } from "@/components/networking";
 import { uiHref } from "@/utils/uiHref";
 import { useMutation } from "@tanstack/react-query";
-import { BookOpen, Eraser, LoaderCircle, Send } from "lucide-react";
+import { Eraser, LoaderCircle, Send } from "lucide-react";
+
 import { useEffect, useMemo, useRef, useState } from "react";
 import { makePlaygroundDecisionRequest, type PlaygroundDecisionRequest } from "../../llm_calls/system_one";
-import { DECISION_PRESETS, emptyPayload, matchPreset, presetPayload, type DecisionPreset } from "./lib/example";
+import { DECISION_PRESETS, emptyPayload, matchPreset, presetLabel, presetPayload, type DecisionPreset } from "./lib/example";
 import { payloadModel, withPayloadModel } from "./lib/payloadModel";
 import CurlPreview from "./CurlPreview";
 import ResponseView from "./ResponseView";
@@ -48,7 +48,9 @@ function PresetPicker({ activePreset, onPick }: PresetPickerProps) {
   return (
     <Select value={activePreset?.id ?? CUSTOM_PRESET} onValueChange={onPick}>
       <SelectTrigger className="w-56" aria-label={i18n.t("playground.systemOne.example", { defaultValue: "Example" })}>
-        <SelectValue>{activePreset?.label ?? i18n.t("playground.systemOne.custom", { defaultValue: "Custom" })}</SelectValue>
+        <SelectValue>
+          {activePreset ? presetLabel(activePreset) : i18n.t("playground.systemOne.custom", { defaultValue: "Custom" })}
+        </SelectValue>
       </SelectTrigger>
       <SelectContent>
         {activePreset === undefined && (
@@ -58,7 +60,7 @@ function PresetPicker({ activePreset, onPick }: PresetPickerProps) {
         )}
         {DECISION_PRESETS.map((preset) => (
           <SelectItem key={preset.id} value={preset.id}>
-            {preset.label}
+            {presetLabel(preset)}
           </SelectItem>
         ))}
       </SelectContent>

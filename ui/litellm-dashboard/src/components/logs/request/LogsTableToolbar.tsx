@@ -2,6 +2,7 @@
 
 import moment from "moment";
 import i18n from "@/lib/i18n";
+import { useTranslation } from "react-i18next";
 import { CalendarDays } from "lucide-react";
 import { type ComponentProps, useState } from "react";
 
@@ -44,13 +45,14 @@ interface LogsTimeRangePickerProps {
 }
 
 export function LogsTimeRangePicker({ value, onValueChange }: LogsTimeRangePickerProps) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
 
   const selectedOption = QUICK_SELECT_OPTIONS.find(
     (option) => option.value === value.interval.value && option.unit === value.interval.unit,
   );
   const displayLabel = value.isCustomDate
-    ? getTimeRangeDisplay(true, value.startTime, value.endTime)
+    ? getTimeRangeDisplay(true, value.startTime, value.endTime, t)
     : selectedOption?.label;
 
   return (

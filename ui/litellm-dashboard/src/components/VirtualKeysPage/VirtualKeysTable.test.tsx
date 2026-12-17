@@ -9,6 +9,7 @@ import { KeyResponse, Team } from "../key_team_helpers/key_list";
 import { useKeyInfo } from "@/app/(dashboard)/hooks/keys/useKeyInfo";
 import { KeysResponse, useKeys } from "@/app/(dashboard)/hooks/keys/useKeys";
 import useTeams from "@/app/(dashboard)/hooks/useTeams";
+import i18n from "@/lib/i18n";
 import { regenerateKeyCall } from "../networking";
 
 // Resolve debounced values synchronously so an applied filter lands in the useKeys query within the test tick.
@@ -599,14 +600,19 @@ it("should render table without crashing when models is null", async () => {
   });
 });
 
-it("should display 'Unknown' for last_active when value is null", async () => {
-  mockUseKeys.mockReturnValue(keysResult([{ ...mockKey, last_active: null }]));
+it("shows 从不 for last_active when the key has never been used", async () => {
+  await i18n.changeLanguage("zh-CN");
+  try {
+    mockUseKeys.mockReturnValue(keysResult([{ ...mockKey, last_active: null }]));
 
-  renderWithProviders(<VirtualKeysTable />);
+    renderWithProviders(<VirtualKeysTable />);
 
-  await waitFor(() => {
-    expect(screen.getByText("Unknown")).toBeInTheDocument();
-  });
+    await waitFor(() => {
+      expect(screen.getByText("从不")).toBeInTheDocument();
+    });
+  } finally {
+    await i18n.changeLanguage("en");
+  }
 });
 
 describe("server-side filtering – the LIT-4080 regression guard", () => {

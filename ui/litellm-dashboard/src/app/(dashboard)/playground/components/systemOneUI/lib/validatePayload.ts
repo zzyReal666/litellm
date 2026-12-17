@@ -1,4 +1,5 @@
 import { z } from "zod";
+import i18n from "@/lib/i18n";
 import { openAIDecisionsRequestSchema, type OpenAIDecisionsRequest } from "./openAIDecisions";
 import {
   decisionsRequestSchema,
@@ -44,18 +45,30 @@ const scoreLevelWarnings = (payload: PlaygroundRequest): SystemOnePayloadIssue[]
     .filter(([, question]) => question.type === "score" && question.criteria.length > RECOMMENDED_MAX_SCORE_LEVELS)
     .map(([id]) => ({
       path: `questions.${id}.criteria`,
-      message: `More than ${RECOMMENDED_MAX_SCORE_LEVELS} score levels may reduce result quality.`,
+      message: i18n.t("playground.systemOne.validatePayload.tooManyScoreLevels", {
+        defaultValue: "More than {{count}} score levels may reduce result quality.",
+        count: RECOMMENDED_MAX_SCORE_LEVELS,
+      }),
       severity: "warning",
     }));
 
 function validatePayload<T>(raw: string, schema: z.ZodType<T>): PayloadValidation<T> {
   if (!raw.trim()) {
-    return invalid("root", "Payload cannot be empty.");
+    return invalid(
+      "root",
+      i18n.t("playground.systemOne.validatePayload.payloadEmpty", { defaultValue: "Payload cannot be empty." }),
+    );
   }
 
   const json = parseJson(raw);
   if (!json.ok) {
-    return invalid("syntax", `Invalid JSON syntax: ${json.message}`);
+    return invalid(
+      "syntax",
+      i18n.t("playground.systemOne.validatePayload.invalidJsonSyntax", {
+        defaultValue: "Invalid JSON syntax: {{message}}",
+        message: json.message,
+      }),
+    );
   }
 
   const result = schema.safeParse(json.value);

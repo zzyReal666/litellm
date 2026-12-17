@@ -3,6 +3,7 @@
  * Add new endpoints here to extend the comparison functionality.
  */
 
+import i18n from "@/lib/i18n";
 import { Agent } from "../../llm_calls/fetch_agents";
 
 // Endpoint identifiers
@@ -23,11 +24,13 @@ export interface EndpointConfig {
   id: EndpointIdType;
   label: string;
   selectorType: SelectorType;
-  selectorLabel: string;
-  selectorPlaceholder: string;
-  inputPlaceholder: string;
-  loadingMessage: string;
-  validationMessage: string;
+  selectorLabel: () => string;
+  selectorPlaceholder: () => string;
+  inputPlaceholder: () => string;
+  loadingMessage: () => string;
+  validationMessage: () => string;
+  loadingSelector: () => string;
+  emptySelector: () => string;
 }
 
 // Endpoint configurations
@@ -36,21 +39,32 @@ export const ENDPOINT_CONFIGS: Record<EndpointIdType, EndpointConfig> = {
     id: EndpointId.CHAT_COMPLETIONS,
     label: "/v1/chat/completions",
     selectorType: "model",
-    selectorLabel: "Model",
-    selectorPlaceholder: "Select a model",
-    inputPlaceholder: "Send a prompt to compare models",
-    loadingMessage: "Gathering responses from all models...",
-    validationMessage: "Select a model before sending a message.",
+    selectorLabel: () => i18n.t("playground.compareModelSelector.modelLabel", { defaultValue: "Model" }),
+    selectorPlaceholder: () => i18n.t("playground.compareModelSelector.selectModel", { defaultValue: "Select a model" }),
+    inputPlaceholder: () => i18n.t("playground.compareModelSelector.inputPlaceholder", { defaultValue: "Send a prompt to compare models" }),
+    loadingMessage: () => i18n.t("playground.compareModelSelector.loadingResponses", { defaultValue: "Gathering responses from all models..." }),
+    validationMessage: () =>
+      i18n.t("playground.compareModelSelector.selectModelBeforeSending", {
+        defaultValue: "Select a model before sending a message.",
+      }),
+    loadingSelector: () => i18n.t("playground.compareModelSelector.loadingModels", { defaultValue: "Loading models..." }),
+    emptySelector: () => i18n.t("playground.compareModelSelector.noModelsAvailable", { defaultValue: "No models available" }),
   },
   [EndpointId.A2A_AGENTS]: {
     id: EndpointId.A2A_AGENTS,
     label: "/a2a (Agents)",
     selectorType: "agent",
-    selectorLabel: "Agent",
-    selectorPlaceholder: "Select an agent",
-    inputPlaceholder: "Send a message to compare agents",
-    loadingMessage: "Gathering responses from all agents...",
-    validationMessage: "Select an agent before sending a message.",
+    selectorLabel: () => i18n.t("playground.compareModelSelector.agentLabel", { defaultValue: "Agent" }),
+    selectorPlaceholder: () => i18n.t("playground.compareModelSelector.selectAgent", { defaultValue: "Select an agent" }),
+    inputPlaceholder: () => i18n.t("playground.compareModelSelector.inputPlaceholderAgents", { defaultValue: "Send a message to compare agents" }),
+    loadingMessage: () =>
+      i18n.t("playground.compareModelSelector.loadingAgentResponses", { defaultValue: "Gathering responses from all agents..." }),
+    validationMessage: () =>
+      i18n.t("playground.compareModelSelector.selectAgentBeforeSending", {
+        defaultValue: "Select an agent before sending a message.",
+      }),
+    loadingSelector: () => i18n.t("playground.compareModelSelector.loadingAgents", { defaultValue: "Loading agents..." }),
+    emptySelector: () => i18n.t("playground.compareModelSelector.noAgentsAvailable", { defaultValue: "No agents available" }),
   },
 };
 
