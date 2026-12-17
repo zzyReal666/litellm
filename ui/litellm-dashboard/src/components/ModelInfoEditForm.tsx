@@ -334,7 +334,7 @@ const buildSchema = (ptuEnabled: boolean, isFieldTouched: (field: TouchedPricing
 
 const perMillionTokens = (...rates: (number | null | undefined)[]): number | null => {
   const rate = rates.find((candidate) => candidate != null);
-  return rate == null ? null : rate * 1_000_000;
+  return rate == null ? null : Number((rate * 1_000_000).toFixed(6));
 };
 
 export const toModelEditFormValues = (localModelData: any, isWildcardModel: boolean): ModelEditFormValues => ({

@@ -6,6 +6,7 @@ import React from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useTeamMetadataSchema } from "@/app/(dashboard)/hooks/teams/useTeamMetadataSchema";
 import { toast } from "@/lib/toast";
+import i18n from "@/lib/i18n";
 import { fetchAvailableModelsForTeamOrKey } from "./key_team_helpers/fetch_available_models_team_key";
 import { MODEL_MAX_BUDGET_PREMIUM_HINT } from "./key_team_helpers/ModelMaxBudgetEditor";
 import {
@@ -1014,6 +1015,23 @@ describe("Teams - delete team warning copy", () => {
     expect(screen.getByText(/Are you sure you want to delete this team/i)).toHaveTextContent(
       /any models created for it/i,
     );
+  });
+
+  it("shows the delete warning in Chinese", async () => {
+    await i18n.changeLanguage("zh-CN");
+    try {
+      renderWithQueryClient(<Teams accessToken="test-token" userID="user-123" userRole="Admin" />);
+      await waitFor(() => expect(mockTeamsTableProps).not.toBeNull());
+      await act(async () => {
+        mockTeamsTableProps.onDeleteTeam({ ...baseTableTeam, keys: [], keys_count: 5 });
+      });
+      expect(await screen.findByText("删除团队？")).toBeInTheDocument();
+
+      expect(screen.getByText(/警告：此团队有 5 个关联密钥/)).toBeInTheDocument();
+      expect(screen.queryByText(/Warning: This team has/i)).not.toBeInTheDocument();
+    } finally {
+      await i18n.changeLanguage("en");
+    }
   });
 
   it("still warns about model deletion in the confirmation message when the team has no keys", async () => {

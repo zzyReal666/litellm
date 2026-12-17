@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { CredentialItem } from "@/components/networking";
 
-import ModelInfoEditForm from "./ModelInfoEditForm";
+import ModelInfoEditForm, { toModelEditFormValues } from "./ModelInfoEditForm";
 
 vi.mock("@/components/networking", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/components/networking")>();
@@ -313,5 +313,22 @@ describe("model price and timeout bounds", () => {
 
     expect(await screen.findByText(/Enter an amount from 0 to 1000/)).toBeInTheDocument();
     expect(onSubmit).not.toHaveBeenCalled();
+  });
+});
+
+describe("toModelEditFormValues pricing precision", () => {
+  it("rounds per-million token prices instead of keeping float tails", () => {
+    const values = toModelEditFormValues(
+      {
+        model_name: "gpt-4",
+        litellm_model_name: "openai/gpt-4",
+        litellm_params: { model: "openai/gpt-4", input_cost_per_token: 2e-7, output_cost_per_token: 8e-7 },
+        model_info: {},
+      },
+      false,
+    );
+
+    expect(values.input_cost).toBe(0.2);
+    expect(values.output_cost).toBe(0.8);
   });
 });

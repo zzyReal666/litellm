@@ -215,7 +215,7 @@ const displayActor = (
   return actor || t("common.unknown", { defaultValue: "Unknown" });
 };
 
-function CreatedByCell({ model }: { model: ModelData }) {
+function CreatedByCell({ model, actorLabels }: { model: ModelData; actorLabels?: ReadonlyMap<string, string> }) {
   const { t } = useTranslation();
   const isConfigModel = !model.model_info?.db_model;
   const createdAt = formatShortDate(model.model_info.created_at);
@@ -223,7 +223,7 @@ function CreatedByCell({ model }: { model: ModelData }) {
   const actor = model.model_info.created_by || updatedBy;
   const primary = isConfigModel
     ? t("molecules.modelsColumns.definedInConfig", { defaultValue: "Defined in config" })
-    : displayActor(actor, t);
+    : actorLabels?.get(actor ?? "") ?? displayActor(actor, t);
   const secondaryForDbModel =
     createdAt ??
     formatShortDate(model.model_info.updated_at ?? null) ??
@@ -447,6 +447,7 @@ export interface ModelsTableColumnDeps {
   pausingModelId?: string | null;
   credentialLabels?: ReadonlyMap<string, string>;
   teamLabels?: ReadonlyMap<string, string>;
+  actorLabels?: ReadonlyMap<string, string>;
 }
 
 export const getModelsTableColumns = ({
@@ -460,6 +461,7 @@ export const getModelsTableColumns = ({
   pausingModelId,
   credentialLabels,
   teamLabels,
+  actorLabels,
 }: ModelsTableColumnDeps): ColumnDef<ModelData>[] => [
   {
     id: MODEL_ID_COLUMN_ID,
@@ -528,7 +530,7 @@ export const getModelsTableColumns = ({
     enableSorting: true,
     size: 180,
     minSize: 110,
-    cell: ({ row }) => <CreatedByCell model={row.original} />,
+    cell: ({ row }) => <CreatedByCell model={row.original} actorLabels={actorLabels} />,
   },
   {
     id: UPDATED_AT_COLUMN_ID,

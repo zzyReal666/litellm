@@ -51,6 +51,7 @@ vi.mock("@/components/networking", () => ({
   teamMemberAddCall: vi.fn(),
   teamMemberDeleteCall: vi.fn(),
   getProxyBaseUrl: () => "https://litellm.test",
+    dailyActivityAggregatedCall: vi.fn().mockResolvedValue({ results: [], total_spend: 0, total_savings: 0 }),
   fetchMCPServers: vi.fn().mockResolvedValue([]),
   fetchMCPToolsets: vi.fn().mockResolvedValue([]),
   listMCPTools: vi.fn().mockResolvedValue({ tools: [] }),
@@ -124,6 +125,17 @@ describe("UserInfoView 中文界面", () => {
     expect(screen.getByText("预算重置")).toBeInTheDocument();
     expect(screen.getByText("元数据")).toBeInTheDocument();
     expect(screen.getByText("MCP 权限")).toBeInTheDocument();
+  });
+
+  it("把节省页签的范围说明渲染成中文", async () => {
+    render(<UserInfoView {...defaultProps} />);
+
+    await screen.findByText("¥98.85");
+    await userEvent.click(screen.getByRole("tab", { name: "节省" }));
+
+    expect(
+      await screen.findByText("该用户通过 API 密钥和 JWT 认证请求产生的节省。"),
+    ).toBeInTheDocument();
   });
 
   it("把个人模型与全局代理角色渲染成中文", async () => {

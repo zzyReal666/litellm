@@ -266,8 +266,71 @@ export const fetchUserModels = async (
  * Please contribute to the new refactor.
  * ─────────────────────────────────────────────────────────────────────────
  */
+const ADVANCED_SCHEMA_FIELD_LABELS: Record<string, string> = {
+  spend: "Spend",
+  user_id: "User ID",
+  agent_id: "Agent ID",
+  max_parallel_requests: "Max Parallel Requests",
+  budget_limits: "Budget Limits",
+  allowed_cache_controls: "Allowed Cache Controls",
+  config: "Config",
+  permissions: "Permissions",
+  model_max_budget: "Model Max Budget",
+  budget_fallbacks: "Budget Fallbacks",
+  model_rpm_limit: "Model RPM Limit",
+  model_tpm_limit: "Model TPM Limit",
+  mcp_rpm_limit: "MCP RPM Limit",
+  tag_rpm_limit: "Tag RPM Limit",
+  policies: "Policies",
+  prompts: "Prompts",
+  blocked: "Blocked",
+  aliases: "Aliases",
+  object_permission: "Object Permission",
+  tpd_limit: "TPD Limit",
+  default_estimated_output_tokens: "Default Estimated Output Tokens",
+  default_estimated_output_tokens_per_model: "Default Estimated Output Tokens Per Model",
+  budget_id: "Budget ID",
+  end_user_budget_id: "End User Budget ID",
+  disable_global_guardrails: "Disable Global Guardrails",
+  enable_prompt_caching: "Enable Prompt Caching",
+  throttle_on_budget_exceeded: "Throttle On Budget Exceeded",
+  enforced_params: "Enforced Params",
+  allowed_routes: "Allowed Routes",
+  allowed_passthrough_routes: "Allowed Passthrough Routes",
+  denied_passthrough_routes: "Denied Passthrough Routes",
+  allowed_vector_store_indexes: "Allowed Vector Store Indexes",
+  rpm_limit_type: "RPM Limit Type",
+  tpm_limit_type: "TPM Limit Type",
+  router_settings: "Router Settings",
+  access_group_ids: "Access Group IDs",
+  soft_budget: "Soft Budget",
+  send_invite_email: "Send Invite Email",
+  key_type: "Key Type",
+  auto_rotate: "Auto Rotate",
+  rotation_interval: "Rotation Interval",
+  project_id: "Project ID",
+};
+
+const ADVANCED_SCHEMA_FIELD_TOOLTIPS: Record<string, string> = {
+  key_type: "Type of key that determines default allowed routes.",
+  auto_rotate: "Whether this key should be automatically rotated",
+  rotation_interval: "How often to rotate this key (e.g., '30d', '90d'). Required if auto_rotate=True",
+};
+
 const CreateKey: React.FC<CreateKeyProps> = ({ team, teams, data, addKey, autoOpenCreate, prefillData }) => {
   const { t } = useTranslation();
+  const advancedFieldLabels = Object.fromEntries(
+    Object.entries(ADVANCED_SCHEMA_FIELD_LABELS).map(([field, label]) => [
+      field,
+      t(`organisms.createKeyButton.advancedFields.${field}.label`, { defaultValue: label }),
+    ]),
+  );
+  const advancedFieldTooltips = Object.fromEntries(
+    Object.entries(ADVANCED_SCHEMA_FIELD_TOOLTIPS).map(([field, tooltip]) => [
+      field,
+      t(`organisms.createKeyButton.advancedFields.${field}.tooltip`, { defaultValue: tooltip }),
+    ]),
+  );
   const { accessToken, userId: userID, userRole, premiumUser } = useAuthorized();
   const keyTypeOptions = KEY_TYPE_OPTIONS.map((option) => ({
     ...option,
@@ -2165,6 +2228,8 @@ const CreateKey: React.FC<CreateKeyProps> = ({ team, teams, data, addKey, autoOp
                               "rpm_limit",
                               ...(disableCustomApiKeys ? ["key"] : []),
                             ]}
+                            overrideLabels={advancedFieldLabels}
+                            overrideTooltips={advancedFieldTooltips}
                           />
                         </CollapsibleContent>
                       </Collapsible>

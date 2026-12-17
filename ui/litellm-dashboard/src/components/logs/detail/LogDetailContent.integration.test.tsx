@@ -114,6 +114,21 @@ describe("LogDetailContent", () => {
     expect(screen.getByText("version: 1.0")).toBeInTheDocument();
   });
 
+  it("renders array-like tag entries without their numeric indexes", () => {
+    render(
+      <LogDetailContent
+        logEntry={createLogEntry({
+          request_tags: { "0": "演示", "1": "今日", "User-Agent": "Python-urllib" },
+        })}
+      />,
+    );
+
+    expect(screen.getByText("演示")).toBeInTheDocument();
+    expect(screen.getByText("今日")).toBeInTheDocument();
+    expect(screen.getByText("User-Agent: Python-urllib")).toBeInTheDocument();
+    expect(screen.queryByText("0: 演示")).not.toBeInTheDocument();
+  });
+
   it("should not display tags section when request_tags is empty", () => {
     render(<LogDetailContent logEntry={createLogEntry({ request_tags: {} })} />);
 

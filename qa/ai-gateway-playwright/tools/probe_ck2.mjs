@@ -1,0 +1,25 @@
+import { chromium } from "playwright-core";
+import fs from "node:fs";
+const env = Object.fromEntries(fs.readFileSync(".env","utf8").split("\n").filter(l=>l.includes("=")).map(l=>[l.split("=")[0].trim(), l.split("=").slice(1).join("=").trim()]));
+const browser=await chromium.launch({channel:"chrome",headless:true});
+const page=await browser.newPage({viewport:{width:1600,height:1600},ignoreHTTPSErrors:true});
+await page.addInitScript(()=>localStorage.setItem("litellm_ui_language","zh-CN"));
+await page.goto(`${env.AIG_BASE_URL}/ui/login`,{waitUntil:"domcontentloaded"});
+await page.locator('input[name="username"]').fill(env.AIG_USER);
+await page.locator('input[name="password"]').fill(env.AIG_PASS);
+await page.locator('button[type="submit"]').first().click(); await page.waitForTimeout(4500);
+await page.goto(`${env.AIG_BASE_URL}/ui/api-keys`,{waitUntil:"networkidle"}).catch(()=>{}); await page.waitForTimeout(3000);
+await page.getByRole("button",{name:/新建密钥/}).first().click(); await page.waitForTimeout(2600);
+const opt=page.getByText("可选设置").first();
+const html=await opt.evaluate(e=>e.closest('[data-slot]')?.outerHTML.slice(0,800)||e.parentElement?.outerHTML.slice(0,800));
+console.log("OPT_HTML",html);
+await opt.click(); await page.waitForTimeout(2000);
+const b=await page.evaluate(()=>document.body.innerText);
+console.log("HAS_ADV",b.includes("高级设置"));
+console.log("SECTIONS",b.split("\n").filter(l=>/设置|MCP|Agent|日志|别名|生命周期/.test(l)).slice(0,20));
+const adv=page.getByText("高级设置").first();
+if(await adv.count()){console.log("ADV_FOUND"); await adv.click(); await page.waitForTimeout(2000);}
+const b2=await page.evaluate(()=>document.body.innerText);
+console.log("SOFT",b2.includes("软预算"),"ENG",b2.includes("Soft Budget"));
+console.log("ADVBODY",JSON.stringify(b2.slice(b2.indexOf("高级设置"),b2.indexOf("高级设置")+800)));
+await browser.close();

@@ -544,7 +544,7 @@
     },
     "budgetDurationDropdown": {
       "hourly": "每小时",
-      "neverResets": "永不重置",
+      "neverResets": "不重置",
       "daily": "每天",
       "weekly": "每周",
       "monthly": "每月"
@@ -813,7 +813,9 @@
       "labelTeamId": "团队 ID",
       "labelTeamName": "团队名称",
       "labelKeys": "密钥",
-      "labelMembers": "成员"
+      "labelMembers": "成员",
+      "alertMessage_one": "警告：此团队有 {{count}} 个关联密钥。删除团队将同时删除所有关联密钥，以及为此团队创建的全部模型，此操作不可逆。",
+      "alertMessage_other": "警告：此团队有 {{count}} 个关联密钥。删除团队将同时删除所有关联密钥，以及为此团队创建的全部模型，此操作不可逆。"
     },
     "form": {
       "teamName": "团队名称",
@@ -3257,7 +3259,7 @@
       "streamingOnly": "仅流式",
       "nonStreamingOnly": "仅非流式",
       "streamingAndNonStreaming": "流式与非流式",
-      "requestShape": "请求形态",
+      "requestShape": "请求方式",
       "requestShapeHint": "对每种选定模式，决定护栏作用于流式请求、非流式请求还是两者。"
     },
     "deleteConfirmMessage": "确定删除护栏「{{name}}」吗？此操作不可撤销",
@@ -3276,7 +3278,11 @@
       "continueHint": "开启后，被标记或失败的请求扫描会记录日志，并继续扫描响应，两条判定都会保留。"
     },
     "deleteImpact": "删除后，所有引用该护栏的虚拟密钥、团队和模型都会立即失去这层保护，相关调用策略也随之失效。此操作不可撤销。",
-    "deleteConfirmName": "输入护栏名称以确认删除"
+    "deleteConfirmName": "输入护栏名称以确认删除",
+    "guardrailSelector": {
+      "premiumFeature": "设置护栏是高级版功能。",
+      "selectGuardrails": "选择护栏"
+    }
   },
   "keyValueInput": {
     "headerNamePlaceholder": "请求头名称",
@@ -7967,6 +7973,10 @@
       "send": "发送",
       "refineHint": "给出添加、移除或修改竞品的指令，按 Enter 发送。",
       "removeCompetitor": "移除 {{name}}"
+    },
+    "policySelector": {
+      "premiumFeature": "设置策略是高级版功能。",
+      "selectPolicies": "选择策略（生产版或已发布版本）"
     }
   },
   "addModel": {
@@ -10044,7 +10054,7 @@
       "metadataHelp": "取值以文本保存。需要带类型的值请用 JSON，例如 3、true 或 {\"region\": \"us\"}。",
       "modelAliasesTooltip": "把自定义别名映射到某个底层模型。团队成员在 API 请求里可以直接调用别名，而不必使用真实模型名。",
       "modelsDescription": "留空表示不直接授予任何模型。团队仍保留通过访问组获得的模型",
-      "neverResetsPlaceholder": "永不重置",
+      "neverResetsPlaceholder": "不重置",
       "noGuardrailsFound": "未找到安全护栏",
       "noMatchingOrganizations": "没有匹配的组织",
       "noModelAliases": "还没有配置模型别名",
@@ -12262,7 +12272,138 @@
       "duplicateKeyAliasGlobal": "密钥名称（别名）{{alias}} 已被其他密钥使用，请更换一个名称后再试。",
       "numericalPlaceholder": "请输入数值",
       "errorCreatingKey": "创建密钥时出错：{{error}}",
-      "teamMemberPermissionError": "团队成员无权为该团队生成密钥。请联系代理管理员配置团队成员权限设置。"
+      "teamMemberPermissionError": "团队成员无权为该团队生成密钥。请联系代理管理员配置团队成员权限设置。",
+      "advancedFields": {
+        "spend": {
+          "label": "已花费"
+        },
+        "user_id": {
+          "label": "用户 ID"
+        },
+        "agent_id": {
+          "label": "智能体 ID"
+        },
+        "max_parallel_requests": {
+          "label": "最大并发请求数"
+        },
+        "budget_limits": {
+          "label": "预算上限"
+        },
+        "allowed_cache_controls": {
+          "label": "允许的缓存控制"
+        },
+        "config": {
+          "label": "配置"
+        },
+        "permissions": {
+          "label": "权限"
+        },
+        "model_max_budget": {
+          "label": "按模型最大预算"
+        },
+        "budget_fallbacks": {
+          "label": "预算兜底模型"
+        },
+        "model_rpm_limit": {
+          "label": "按模型 RPM 限制"
+        },
+        "model_tpm_limit": {
+          "label": "按模型 TPM 限制"
+        },
+        "mcp_rpm_limit": {
+          "label": "MCP RPM 限制"
+        },
+        "tag_rpm_limit": {
+          "label": "按标签 RPM 限制"
+        },
+        "policies": {
+          "label": "策略"
+        },
+        "prompts": {
+          "label": "提示词"
+        },
+        "blocked": {
+          "label": "是否禁用"
+        },
+        "aliases": {
+          "label": "别名"
+        },
+        "object_permission": {
+          "label": "对象权限"
+        },
+        "tpd_limit": {
+          "label": "每日 Token 限制（TPD）"
+        },
+        "default_estimated_output_tokens": {
+          "label": "默认预估输出 Token"
+        },
+        "default_estimated_output_tokens_per_model": {
+          "label": "按模型默认预估输出 Token"
+        },
+        "budget_id": {
+          "label": "预算 ID"
+        },
+        "end_user_budget_id": {
+          "label": "终端用户预算 ID"
+        },
+        "disable_global_guardrails": {
+          "label": "禁用全局护栏"
+        },
+        "enable_prompt_caching": {
+          "label": "启用提示词缓存"
+        },
+        "throttle_on_budget_exceeded": {
+          "label": "超预算时限流"
+        },
+        "enforced_params": {
+          "label": "强制参数"
+        },
+        "allowed_routes": {
+          "label": "允许的路由"
+        },
+        "allowed_passthrough_routes": {
+          "label": "允许的透传路由"
+        },
+        "denied_passthrough_routes": {
+          "label": "禁止的透传路由"
+        },
+        "allowed_vector_store_indexes": {
+          "label": "允许的向量库索引"
+        },
+        "rpm_limit_type": {
+          "label": "RPM 限制类型"
+        },
+        "tpm_limit_type": {
+          "label": "TPM 限制类型"
+        },
+        "router_settings": {
+          "label": "路由设置"
+        },
+        "access_group_ids": {
+          "label": "访问组 ID 列表"
+        },
+        "soft_budget": {
+          "label": "软预算"
+        },
+        "send_invite_email": {
+          "label": "发送邀请邮件"
+        },
+        "key_type": {
+          "label": "密钥类型",
+          "tooltip": "密钥类型，决定默认允许的路由。"
+        },
+        "auto_rotate": {
+          "label": "自动轮换",
+          "tooltip": "是否自动轮换此密钥"
+        },
+        "rotation_interval": {
+          "label": "轮换周期",
+          "tooltip": "轮换周期（例如 30d、90d）；开启自动轮换时必填"
+        },
+        "project_id": {
+          "label": "项目 ID"
+        }
+      }
     }
   },
   "alerting": {
@@ -15044,7 +15185,8 @@
   "userInfoView": {
     "auto-router-usage": "自动路由用量",
     "savings-are-unavailable-because-this-user-ha": "该用户没有 ID，无法提供节省数据。",
-    "auto-router-usage-is-unavailable-because-thi": "该用户没有 ID，无法提供自动路由用量。"
+    "auto-router-usage-is-unavailable-because-thi": "该用户没有 ID，无法提供自动路由用量。",
+    "savingsScopeNote": "该用户通过 API 密钥和 JWT 认证请求产生的节省。"
   },
   "onboardingErrorView": {
     "failed-to-load-invitation": "加载邀请失败",
@@ -15145,7 +15287,13 @@
     "inputCostPerMillionTokens": "输入：¥{{cost}}/1M tokens",
     "outputCostPerMillionTokens": "输出：¥{{cost}}/1M tokens",
     "outputCostPerSecond": "输出：{{cost}}",
-    "outputCostPerSecondTier": "输出（{{resolution}}）：{{cost}}"
+    "outputCostPerSecondTier": "输出（{{resolution}}）：{{cost}}",
+    "overrideFields": {
+      "inputCostPerToken": "输入 Token 价格",
+      "outputCostPerToken": "输出 Token 价格",
+      "cacheReadInputTokenCost": "缓存读取 Token 价格",
+      "cacheCreationInputTokenCost": "缓存写入 Token 价格"
+    }
   },
   "budgetModal": {
     "max-tokens-per-day-batch": "每日最大 Token 数（批量）",

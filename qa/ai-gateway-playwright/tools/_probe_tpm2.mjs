@@ -1,0 +1,33 @@
+import { chromium } from "playwright-core";
+import fs from "node:fs";
+const env = Object.fromEntries(fs.readFileSync(".env","utf8").split("\n").filter(l=>l.includes("=")).map(l=>[l.split("=")[0].trim(), l.split("=").slice(1).join("=").trim()]));
+const browser = await chromium.launch({ channel: "chrome", headless: true });
+const page = await browser.newPage({ viewport:{width:1700,height:1600}, ignoreHTTPSErrors:true });
+const reqs=[]; const resps=[];
+page.on("request",r=>{ if(/\/model\//.test(r.url()) && ["PATCH","POST","PUT"].includes(r.method())) reqs.push({m:r.method(),u:r.url(),d:(r.postData()||"").slice(0,1200)}); });
+page.on("response",r=>{ if(/\/model\//.test(r.url()) && ["PATCH","POST","PUT"].includes(r.request().method())) resps.push({s:r.status(),u:r.url()}); });
+await page.addInitScript(() => localStorage.setItem("litellm_ui_language","zh-CN"));
+await page.goto(`${env.AIG_BASE_URL}/ui/login`, { waitUntil:"domcontentloaded" });
+await page.locator('input[name="username"]').fill(env.AIG_USER);
+await page.locator('input[name="password"]').fill(env.AIG_PASS);
+await page.locator('button[type="submit"]').first().click();
+await page.waitForTimeout(4500);
+await page.goto(`${env.AIG_BASE_URL}/ui/models-and-endpoints?model=9bc396c4-fa3f-4514-9741-afd8d4e8cbf1`, { waitUntil:"networkidle" }).catch(()=>{});
+await page.waitForTimeout(3000);
+await page.getByRole("button",{name:/编辑设置/}).first().click();
+await page.waitForTimeout(2000);
+const tpm=page.locator('input[name="tpm"]'); const rpm=page.locator('input[name="rpm"]');
+await tpm.fill("4321"); await rpm.fill("99");
+// find save button in form
+const save=page.getByRole("button",{name:/保存|Save/}).last();
+console.log("SAVE_COUNT",await save.count(),JSON.stringify(await page.getByRole("button").allInnerTexts()));
+await save.click(); await page.waitForTimeout(4000);
+console.log("TOAST",JSON.stringify((await page.evaluate(()=>document.body.innerText)).split("\n").filter(l=>/成功|失败|更新|Save/.test(l)).slice(0,8)));
+console.log("REQS",JSON.stringify(reqs)); console.log("RESPS",JSON.stringify(resps));
+// reload detail and read displayed tpm/rpm
+await page.reload({waitUntil:"networkidle"}); await page.waitForTimeout(3500);
+const body=await page.evaluate(()=>document.body.innerText);
+const idx=body.indexOf("TPM");
+console.log("AFTER",JSON.stringify(body.slice(idx-100,idx+220)));
+await page.screenshot({path:"/tmp/tpm_after.png",fullPage:true});
+await browser.close();

@@ -22,7 +22,10 @@ import { Input } from "@/components/ui/input";
 import { UiLoadingSpinner } from "@/components/ui/ui-loading-spinner";
 
 import { getDefaultTeamSettings, updateDefaultTeamSettings, Organization } from "./networking";
-import BudgetDurationDropdown, { getBudgetDurationLabel } from "./common_components/budget_duration_dropdown";
+import BudgetDurationDropdown, {
+  getBudgetDurationLabel,
+  NEVER_RESETS_BUDGET_DURATION,
+} from "./common_components/budget_duration_dropdown";
 import { getModelDisplayName } from "./key_team_helpers/fetch_available_models_team_key";
 import { toast } from "@/lib/toast";
 import { ModelSelect } from "./ModelSelect/ModelSelect";
@@ -276,8 +279,14 @@ const TeamSSOSettings: React.FC<TeamSSOSettingsProps> = ({ accessToken }) => {
               }
               editContent={
                 <BudgetDurationDropdown
+                  showNeverResets
+                  placeholder={t("commonComponents.budgetDurationDropdown.neverResets", {
+                    defaultValue: "Never resets",
+                  })}
                   value={editedValues.budget_duration || null}
-                  onChange={(v) => update("budget_duration", v ?? null)}
+                  onChange={(v) =>
+                    update("budget_duration", v === NEVER_RESETS_BUDGET_DURATION ? null : (v ?? null))
+                  }
                   className="max-w-80"
                 />
               }

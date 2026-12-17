@@ -1,0 +1,18 @@
+import { chromium } from "playwright-core";
+import fs from "node:fs";
+const env = Object.fromEntries(fs.readFileSync(".env","utf8").split("\n").filter(l=>l.includes("=")).map(l=>[l.split("=")[0].trim(), l.split("=").slice(1).join("=").trim()]));
+const browser=await chromium.launch({channel:"chrome",headless:true});
+const page=await browser.newPage({viewport:{width:1600,height:1600},ignoreHTTPSErrors:true});
+await page.addInitScript(()=>localStorage.setItem("litellm_ui_language","zh-CN"));
+await page.goto(`${env.AIG_BASE_URL}/ui/login`,{waitUntil:"domcontentloaded"});
+await page.locator('input[name="username"]').fill(env.AIG_USER);
+await page.locator('input[name="password"]').fill(env.AIG_PASS);
+await page.locator('button[type="submit"]').first().click(); await page.waitForTimeout(4500);
+await page.goto(`${env.AIG_BASE_URL}/ui/api-keys`,{waitUntil:"networkidle"}).catch(()=>{}); await page.waitForTimeout(3000);
+await page.getByRole("button",{name:/新建密钥/}).first().click(); await page.waitForTimeout(2600);
+const b1=await page.evaluate(()=>document.body.innerText);
+console.log("AFTER_OPEN",JSON.stringify(b1.slice(b1.indexOf("密钥名称")-200,b1.indexOf("密钥名称")+1200)));
+const triggers=await page.locator('[data-state]').evaluateAll(els=>els.map(e=>({tag:e.tagName,text:(e.innerText||"").slice(0,40),state:e.getAttribute("data-state")})).filter(x=>/设置/.test(x.text)));
+console.log("TRIGGERS",JSON.stringify(triggers).slice(0,1500));
+await page.screenshot({path:"/tmp/ck_modal.png",fullPage:true});
+await browser.close();

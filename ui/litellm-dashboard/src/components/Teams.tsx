@@ -720,7 +720,10 @@ const Teams: React.FC<TeamProps> = ({ accessToken, userID, userRole, premiumUser
               const deleteKeyCount = teamToDelete?.keys_count ?? teamToDelete?.keys?.length ?? 0;
               return deleteKeyCount === 0
                 ? undefined
-                : `Warning: This team has ${deleteKeyCount} keys associated with it. Deleting the team will also delete all associated keys, along with any models created for this team. This action is irreversible.`;
+                : t("oldTeams.deleteModal.alertMessage", {
+                    count: deleteKeyCount,
+                    defaultValue: `Warning: This team has ${deleteKeyCount} keys associated with it. Deleting the team will also delete all associated keys, along with any models created for this team. This action is irreversible.`,
+                  });
             })()}
             message={t("oldTeams.deleteModal.message", {
               defaultValue:

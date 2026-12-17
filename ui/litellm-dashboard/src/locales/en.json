@@ -813,7 +813,9 @@
       "labelTeamId": "Team ID",
       "labelTeamName": "Team Name",
       "labelKeys": "Keys",
-      "labelMembers": "Members"
+      "labelMembers": "Members",
+      "alertMessage_one": "Warning: This team has {{count}} key associated with it. Deleting the team will also delete all associated keys, along with any models created for this team. This action is irreversible.",
+      "alertMessage_other": "Warning: This team has {{count}} keys associated with it. Deleting the team will also delete all associated keys, along with any models created for this team. This action is irreversible."
     },
     "form": {
       "teamName": "Team Name",
@@ -3276,7 +3278,11 @@
       "continueHint": "When on, a flagged or failing request scan is logged and the response is still scanned, so both verdicts land."
     },
     "deleteImpact": "Once deleted, every virtual key, team and model that references this guardrail loses this protection immediately, and the related call policies stop applying. This cannot be undone.",
-    "deleteConfirmName": "Type the guardrail name to confirm deletion"
+    "deleteConfirmName": "Type the guardrail name to confirm deletion",
+    "guardrailSelector": {
+      "premiumFeature": "Setting guardrails is a premium feature.",
+      "selectGuardrails": "Select guardrails"
+    }
   },
   "keyValueInput": {
     "headerNamePlaceholder": "Header Name",
@@ -7967,6 +7973,10 @@
       "send": "Send",
       "refineHint": "Give instructions to add, remove, or change competitors. Press Enter to send.",
       "removeCompetitor": "Remove {{name}}"
+    },
+    "policySelector": {
+      "premiumFeature": "Setting policies is a premium feature.",
+      "selectPolicies": "Select policies (production or published versions)"
     }
   },
   "addModel": {
@@ -12262,7 +12272,138 @@
       "duplicateKeyAliasGlobal": "The key name (alias) {{alias}} is already used by another key. Choose a different name and try again.",
       "numericalPlaceholder": "Enter a number",
       "errorCreatingKey": "Error creating the key: {{error}}",
-      "teamMemberPermissionError": "Team member does not have permission to generate key for this team. Ask your proxy admin to configure the team member permission settings."
+      "teamMemberPermissionError": "Team member does not have permission to generate key for this team. Ask your proxy admin to configure the team member permission settings.",
+      "advancedFields": {
+        "spend": {
+          "label": "Spend"
+        },
+        "user_id": {
+          "label": "User ID"
+        },
+        "agent_id": {
+          "label": "Agent ID"
+        },
+        "max_parallel_requests": {
+          "label": "Max Parallel Requests"
+        },
+        "budget_limits": {
+          "label": "Budget Limits"
+        },
+        "allowed_cache_controls": {
+          "label": "Allowed Cache Controls"
+        },
+        "config": {
+          "label": "Config"
+        },
+        "permissions": {
+          "label": "Permissions"
+        },
+        "model_max_budget": {
+          "label": "Model Max Budget"
+        },
+        "budget_fallbacks": {
+          "label": "Budget Fallbacks"
+        },
+        "model_rpm_limit": {
+          "label": "Model RPM Limit"
+        },
+        "model_tpm_limit": {
+          "label": "Model TPM Limit"
+        },
+        "mcp_rpm_limit": {
+          "label": "MCP RPM Limit"
+        },
+        "tag_rpm_limit": {
+          "label": "Tag RPM Limit"
+        },
+        "policies": {
+          "label": "Policies"
+        },
+        "prompts": {
+          "label": "Prompts"
+        },
+        "blocked": {
+          "label": "Blocked"
+        },
+        "aliases": {
+          "label": "Aliases"
+        },
+        "object_permission": {
+          "label": "Object Permission"
+        },
+        "tpd_limit": {
+          "label": "TPD Limit"
+        },
+        "default_estimated_output_tokens": {
+          "label": "Default Estimated Output Tokens"
+        },
+        "default_estimated_output_tokens_per_model": {
+          "label": "Default Estimated Output Tokens Per Model"
+        },
+        "budget_id": {
+          "label": "Budget ID"
+        },
+        "end_user_budget_id": {
+          "label": "End User Budget ID"
+        },
+        "disable_global_guardrails": {
+          "label": "Disable Global Guardrails"
+        },
+        "enable_prompt_caching": {
+          "label": "Enable Prompt Caching"
+        },
+        "throttle_on_budget_exceeded": {
+          "label": "Throttle On Budget Exceeded"
+        },
+        "enforced_params": {
+          "label": "Enforced Params"
+        },
+        "allowed_routes": {
+          "label": "Allowed Routes"
+        },
+        "allowed_passthrough_routes": {
+          "label": "Allowed Passthrough Routes"
+        },
+        "denied_passthrough_routes": {
+          "label": "Denied Passthrough Routes"
+        },
+        "allowed_vector_store_indexes": {
+          "label": "Allowed Vector Store Indexes"
+        },
+        "rpm_limit_type": {
+          "label": "RPM Limit Type"
+        },
+        "tpm_limit_type": {
+          "label": "TPM Limit Type"
+        },
+        "router_settings": {
+          "label": "Router Settings"
+        },
+        "access_group_ids": {
+          "label": "Access Group IDs"
+        },
+        "soft_budget": {
+          "label": "Soft Budget"
+        },
+        "send_invite_email": {
+          "label": "Send Invite Email"
+        },
+        "key_type": {
+          "label": "Key Type",
+          "tooltip": "Type of key that determines default allowed routes."
+        },
+        "auto_rotate": {
+          "label": "Auto Rotate",
+          "tooltip": "Whether this key should be automatically rotated"
+        },
+        "rotation_interval": {
+          "label": "Rotation Interval",
+          "tooltip": "How often to rotate this key (e.g., '30d', '90d'). Required if auto_rotate=True"
+        },
+        "project_id": {
+          "label": "Project ID"
+        }
+      }
     }
   },
   "alerting": {
@@ -15044,7 +15185,8 @@
   "userInfoView": {
     "auto-router-usage": "Auto-router usage",
     "savings-are-unavailable-because-this-user-ha": "Savings are unavailable because this user has no ID.",
-    "auto-router-usage-is-unavailable-because-thi": "Auto-router usage is unavailable because this user has no ID."
+    "auto-router-usage-is-unavailable-because-thi": "Auto-router usage is unavailable because this user has no ID.",
+    "savingsScopeNote": "Savings for this user across API keys and JWT-authenticated requests."
   },
   "onboardingErrorView": {
     "failed-to-load-invitation": "Failed to load invitation",
@@ -15145,7 +15287,13 @@
     "inputCostPerMillionTokens": "Input: ¥{{cost}}/1M tokens",
     "outputCostPerMillionTokens": "Output: ¥{{cost}}/1M tokens",
     "outputCostPerSecond": "Output: {{cost}}",
-    "outputCostPerSecondTier": "Output ({{resolution}}): {{cost}}"
+    "outputCostPerSecondTier": "Output ({{resolution}}): {{cost}}",
+    "overrideFields": {
+      "inputCostPerToken": "input token price",
+      "outputCostPerToken": "output token price",
+      "cacheReadInputTokenCost": "cache read token price",
+      "cacheCreationInputTokenCost": "cache write token price"
+    }
   },
   "budgetModal": {
     "max-tokens-per-day-batch": "Max Tokens per day (batch)",

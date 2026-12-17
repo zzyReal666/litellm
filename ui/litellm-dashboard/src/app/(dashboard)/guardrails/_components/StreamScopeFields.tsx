@@ -1,3 +1,4 @@
+import { Card } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import i18n from "@/lib/i18n";
 import { GuardrailField, labelWithHint, type GuardrailFormControl } from "./GuardrailFormField";
@@ -99,7 +100,12 @@ export const GuardrailStreamScopeCaption = ({ raw, modes = [] }: { raw: unknown;
           .join(", ")
       : formatGuardrailStreamScope(raw);
   if (!label) return null;
-  return <p className="mt-1 text-sm text-muted-foreground">{label}</p>;
+  return (
+    <Card className="block p-6">
+      <p>{i18n.t("guardrails.streamScopeFields.requestShape", { defaultValue: "Request shape" })}</p>
+      <h3 className="mt-2 text-lg font-medium">{label}</h3>
+    </Card>
+  );
 };
 
 export const GuardrailStreamScopeDetail = ({ raw, modes = [] }: { raw: unknown; modes?: string[] }) => {

@@ -43,6 +43,6 @@ describe("ModelPricingSummary in zh-CN", () => {
     );
 
     expect(screen.getByText("自定义价格")).toBeInTheDocument();
-    expect(screen.getByText("覆盖以下模型的价格表：input_cost_per_token")).toBeInTheDocument();
+    expect(screen.getByText("覆盖以下模型的价格表：输入 Token 价格")).toBeInTheDocument();
   });
 });

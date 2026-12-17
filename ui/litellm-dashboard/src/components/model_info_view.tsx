@@ -130,7 +130,9 @@ export default function ModelInfoView({
   const { data: creatorEmailById } = useUserEmailLookup(creatorId ? [creatorId] : []);
   const creatorDisplay =
     (creatorId ? creatorEmailById?.[creatorId] : undefined) ??
-    creatorId ??
+    (creatorId === "default_user_id" || creatorId === "litellm_proxy_admin"
+      ? i18n.t("molecules.modelsColumns.adminActor", { defaultValue: "Administrator" })
+      : creatorId) ??
     i18n.t("modelInfoView.notSet", { defaultValue: "Not Set" });
 
   const aliasForTeam = (teamId: string | null | undefined): string | null =>

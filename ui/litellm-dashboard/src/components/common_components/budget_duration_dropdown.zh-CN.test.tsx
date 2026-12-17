@@ -20,7 +20,7 @@ describe("getBudgetDurationLabel", () => {
     expect(label("24h")).toBe("每天");
     expect(label("7d")).toBe("每周");
     expect(label("30d")).toBe("每月");
-    expect(label(NEVER_RESETS_BUDGET_DURATION)).toBe("永不重置");
+    expect(label(NEVER_RESETS_BUDGET_DURATION)).toBe("不重置");
     expect(label(null)).toBe("未设置");
     expect(label(undefined)).toBe("未设置");
   });

@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { ColumnFiltersState, OnChangeFn, PaginationState, SortingState } from "@tanstack/react-table";
 import { Search, Settings } from "lucide-react";
 import { useMemo, useState } from "react";
+import { useUserEmailLookup } from "@/app/(dashboard)/hooks/users/useUsers";
 
 import { ModelData } from "@/components/model_dashboard/types";
 import {
@@ -149,6 +150,20 @@ export function AllModelsTable({
     [t, allProxyModelsLabel],
   );
 
+  const actorIds = useMemo(() => {
+    const ids = new Set<string>();
+    for (const model of data) {
+      const info = model.model_info as { created_by?: string | null; updated_by?: string | null } | undefined;
+      for (const actor of [info?.created_by, info?.updated_by]) {
+        if (actor && actor !== "default_user_id" && actor !== "litellm_proxy_admin") {
+          ids.add(actor);
+        }
+      }
+    }
+    return Array.from(ids).sort();
+  }, [data]);
+  const { data: actorLabels } = useUserEmailLookup(actorIds);
+
   const columns = useMemo(() => {
     const columnDeps = {
       userRole,
@@ -160,10 +175,11 @@ export function AllModelsTable({
       onTogglePauseClick,
       pausingModelId,
       credentialLabels,
+      actorLabels: new Map(Object.entries(actorLabels ?? {})),
       teamLabels: new Map(teamOptions.map((option) => [option.value, option.label])),
     };
     return getModelsTableColumns(columnDeps);
-  }, [
+  }, [actorLabels,
     userRole,
     userID,
     isViewOnly,

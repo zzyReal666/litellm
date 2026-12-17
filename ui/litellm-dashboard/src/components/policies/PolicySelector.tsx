@@ -3,6 +3,7 @@ import useCan from "@/app/(dashboard)/hooks/useCan";
 import { Policy } from "./types";
 import { getPoliciesList } from "../networking";
 import { MultiSelect } from "@/components/shared/MultiSelect";
+import i18n from "@/lib/i18n";
 
 /** Prefix for policy version IDs in request body; must match backend POLICY_VERSION_ID_PREFIX. */
 export const POLICY_VERSION_ID_PREFIX = "policy_";
@@ -90,7 +91,13 @@ const PolicySelector: React.FC<PolicySelectorProps> = ({
       <MultiSelect
         disabled={disabled}
         placeholder={
-          disabled ? "Setting policies is a premium feature." : "Select policies (production or published versions)"
+          disabled
+            ? i18n.t("policies.policySelector.premiumFeature", {
+                defaultValue: "Setting policies is a premium feature.",
+              })
+            : i18n.t("policies.policySelector.selectPolicies", {
+                defaultValue: "Select policies (production or published versions)",
+              })
         }
         onValueChange={handlePolicyChange}
         value={value}

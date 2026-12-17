@@ -3,6 +3,7 @@ import { renderWithProviders } from "../../../tests/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as networking from "../networking";
 import PolicySelector, { getPolicyOptionEntries, policyVersionRef, POLICY_VERSION_ID_PREFIX } from "./PolicySelector";
+import i18n from "@/lib/i18n";
 import { Policy } from "./types";
 
 vi.mock("../networking");
@@ -133,5 +134,18 @@ describe("PolicySelector", () => {
     expect(networking.getPoliciesList).not.toHaveBeenCalled();
     expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
     expect(container).toBeEmptyDOMElement();
+  });
+});
+
+describe("PolicySelector localization", () => {
+  it("renders the Chinese placeholder", async () => {
+    can.mockReturnValue(true);
+    await i18n.changeLanguage("zh-CN");
+    try {
+      renderWithProviders(<PolicySelector accessToken="token" onChange={vi.fn()} value={[]} />);
+      expect(await screen.findByPlaceholderText("选择策略（生产版或已发布版本）")).toBeInTheDocument();
+    } finally {
+      await i18n.changeLanguage("en");
+    }
   });
 });

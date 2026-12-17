@@ -5,6 +5,11 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { ModelData } from "@/components/model_dashboard/types";
 import i18n from "@/lib/i18n";
 
+const mockUserEmailLookup = vi.hoisted(() => vi.fn());
+vi.mock("@/app/(dashboard)/hooks/users/useUsers", () => ({
+  useUserEmailLookup: mockUserEmailLookup,
+}));
+
 import { AllModelsTable } from "./AllModelsTable";
 
 const makeModel = (overrides: Partial<ModelData> = {}): ModelData =>
@@ -30,6 +35,8 @@ const makeModel = (overrides: Partial<ModelData> = {}): ModelData =>
       ...(overrides.model_info ?? {}),
     },
   }) as ModelData;
+
+mockUserEmailLookup.mockReturnValue({ data: {} });
 
 const baseProps = {
   data: [makeModel()],
@@ -606,5 +613,17 @@ describe("Model timestamps", () => {
 
     expect(screen.getAllByText(/暂无|None/).length).toBeGreaterThan(0);
     expect(screen.queryByText(/未知日期|Unknown date/)).not.toBeInTheDocument();
+  });
+});
+
+describe("AllModelsTable creator names", () => {
+  it("resolves the creator user id to the user email", () => {
+    mockUserEmailLookup.mockReturnValue({ data: { "user-123": "alice@example.com" } });
+    const model = makeModel({ model_info: { id: "model-1", created_by: "user-123", db_model: true } });
+
+    render(<AllModelsTable {...baseProps} data={[model]} rowCount={1} />);
+
+    expect(screen.getByText("alice@example.com")).toBeInTheDocument();
+    expect(screen.queryByText("user-123")).not.toBeInTheDocument();
   });
 });

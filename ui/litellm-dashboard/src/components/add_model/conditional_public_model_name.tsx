@@ -111,6 +111,7 @@ const PublicNameInput: React.FC<{ readonly index: number; readonly value: string
       current.map((mapping, mappingIndex) =>
         mappingIndex === index ? { ...mapping, public_name: publicName } : mapping,
       ),
+      { shouldValidate: true, shouldDirty: true },
     );
   };
 

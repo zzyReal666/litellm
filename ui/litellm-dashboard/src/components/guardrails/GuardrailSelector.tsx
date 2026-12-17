@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Guardrail } from "./types";
 import { getGuardrailsList } from "../networking";
 import { MultiSelect } from "@/components/shared/MultiSelect";
+import i18n from "@/lib/i18n";
 
 interface GuardrailSelectorProps {
   onChange: (selectedGuardrails: string[]) => void;
@@ -43,7 +44,13 @@ const GuardrailSelector: React.FC<GuardrailSelectorProps> = ({ onChange, value, 
     <div className="min-w-0">
       <MultiSelect
         disabled={disabled}
-        placeholder={disabled ? "Setting guardrails is a premium feature." : "Select guardrails"}
+        placeholder={
+          disabled
+            ? i18n.t("guardrails.guardrailSelector.premiumFeature", {
+                defaultValue: "Setting guardrails is a premium feature.",
+              })
+            : i18n.t("guardrails.guardrailSelector.selectGuardrails", { defaultValue: "Select guardrails" })
+        }
         onValueChange={handleGuardrailChange}
         value={value}
         loading={loading}

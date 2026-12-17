@@ -1,7 +1,8 @@
-import { render, waitFor } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as networking from "../networking";
 import GuardrailSelector from "./GuardrailSelector";
+import i18n from "@/lib/i18n";
 
 vi.mock("../networking");
 
@@ -53,5 +54,19 @@ describe("GuardrailSelector", () => {
     await waitFor(() => {
       expect(networking.getGuardrailsList).toHaveBeenCalledWith(mockAccessToken);
     });
+  });
+});
+
+describe("GuardrailSelector localization", () => {
+  it("renders the Chinese placeholder", async () => {
+    vi.mocked(networking.getGuardrailsList).mockResolvedValue({ guardrails: [] });
+    await i18n.changeLanguage("zh-CN");
+    try {
+      render(<GuardrailSelector accessToken="test-token" onChange={vi.fn()} value={[]} />);
+      expect(await screen.findByPlaceholderText("选择护栏")).toBeInTheDocument();
+    } finally {
+      cleanup();
+      await i18n.changeLanguage("en");
+    }
   });
 });

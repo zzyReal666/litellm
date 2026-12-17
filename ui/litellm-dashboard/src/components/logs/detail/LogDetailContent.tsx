@@ -351,12 +351,12 @@ function TagsSection({ tags }: { tags: Record<string, any> }) {
   return (
     <div className="bg-card rounded-lg shadow-sm w-full max-w-full overflow-hidden p-4 mb-6">
       <span className="font-semibold" style={{ display: "block", marginBottom: 8, fontSize: 16 }}>
-        Tags
+        {i18n.t("viewLogs.logDetailContent.tags", { defaultValue: "Tags" })}
       </span>
       <div className="flex flex-wrap items-center gap-2">
         {Object.entries(tags).map(([key, value]) => (
           <Badge key={key} variant="outline">
-            {key}: {String(value)}
+            {/^\d+$/.test(key) ? String(value) : `${key}: ${String(value)}`}
           </Badge>
         ))}
       </div>

@@ -766,7 +766,9 @@ export default function UserInfoView({
                   scope={{ userId }}
                   activity={activityDateRange}
                   entityType="user"
-                  scopeNote="Savings for this user across API keys and JWT-authenticated requests."
+                  scopeNote={i18n.t("userInfoView.savingsScopeNote", {
+                    defaultValue: "Savings for this user across API keys and JWT-authenticated requests.",
+                  })}
                 />
               ) : (
                 <p role="alert">

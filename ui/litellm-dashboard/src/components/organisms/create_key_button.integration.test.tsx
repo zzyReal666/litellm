@@ -513,6 +513,21 @@ describe("CreateKey", () => {
       expect(payload).toHaveProperty("key");
     });
 
+    it("renders the schema-driven Advanced Settings labels in Chinese", async () => {
+      await openModal();
+      await nameTheKey();
+      await i18n.changeLanguage("zh-CN");
+      try {
+        await openSection(/可选设置/i);
+        await openSection(/高级设置/i);
+
+        expect(await screen.findByLabelText("软预算")).toBeInTheDocument();
+        expect(screen.queryByLabelText("Soft Budget")).not.toBeInTheDocument();
+      } finally {
+        await i18n.changeLanguage("en");
+      }
+    });
+
     it("drops the schema-driven custom key field when the proxy disables custom API keys", async () => {
       state.uiSettings = { disable_custom_api_keys: true };
       await openModal();

@@ -71,6 +71,42 @@ describe("ConditionalPublicModelName", () => {
     expect(screen.queryByDisplayValue("custom")).not.toBeInTheDocument();
   });
 
+  it("clears the public-name validation error as soon as the name is typed", async () => {
+    const user = userEvent.setup();
+    const SubmitProbe: React.FC = () => {
+      const form = useFormContext<MountedFormValues>();
+      return (
+        <div>
+          <button type="button" onClick={form.handleSubmit(() => undefined)}>
+            submit
+          </button>
+          <span data-testid="public-name-error">{form.formState.errors.model_mappings?.message ?? ""}</span>
+        </div>
+      );
+    };
+
+    render(
+      <MountedFormHost
+        defaultValues={{
+          model: ["gpt-4"],
+          model_mappings: [{ public_name: "", litellm_model: "gpt-4" }],
+        }}
+      >
+        <ConditionalPublicModelName />
+        <SubmitProbe />
+      </MountedFormHost>,
+    );
+
+    await user.click(screen.getByRole("button", { name: "submit" }));
+    await waitFor(() =>
+      expect(screen.getByTestId("public-name-error")).toHaveTextContent(/public names/),
+    );
+
+    await user.type(screen.getAllByRole("textbox")[0], "gpt-4");
+
+    expect(screen.getByTestId("public-name-error")).toHaveTextContent("");
+  });
+
   it("clears the stale mapping-required error once the public model name is filled", async () => {
     const user = userEvent.setup();
     const Probe: React.FC = () => {

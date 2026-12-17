@@ -8,6 +8,25 @@ type PricingFields = Pick<
   "input_cost" | "output_cost" | "output_cost_per_second" | "output_cost_per_second_tiers"
 > & { model_info?: Pick<ModelInfo, "pricing_overrides"> };
 
+const OVERRIDE_FIELD_LABELS: Record<string, string> = {
+  input_cost_per_token: "modelPricingSummary.overrideFields.inputCostPerToken",
+  output_cost_per_token: "modelPricingSummary.overrideFields.outputCostPerToken",
+  cache_read_input_token_cost: "modelPricingSummary.overrideFields.cacheReadInputTokenCost",
+  cache_creation_input_token_cost: "modelPricingSummary.overrideFields.cacheCreationInputTokenCost",
+};
+
+const formatOverrideFields = (values: string[]): string =>
+  values
+    .map((value) => {
+      const key = OVERRIDE_FIELD_LABELS[value];
+      return key
+        ? i18n.t(key, {
+            defaultValue: value.replace(/_/g, " "),
+          })
+        : value;
+    })
+    .join("、");
+
 function PricingSource({ overrides }: { overrides: string[] | undefined }) {
   if (overrides === undefined) return null;
   if (overrides.length === 0) {
@@ -24,7 +43,7 @@ function PricingSource({ overrides }: { overrides: string[] | undefined }) {
       </Badge>
       {i18n.t("modelPricingSummary.overridesFor", {
         defaultValue: "Overrides the model cost map for {{models}}",
-        models: overrides.join(", "),
+        models: formatOverrideFields(overrides),
       })}
     </p>
   );

@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import React, { useMemo } from "react";
 import { ChartColumnStacked } from "lucide-react";
-import { BarChart, CustomTooltip } from "@/components/shared/charts";
+import { BarChart, type ChartTooltipProps } from "@/components/shared/charts";
 import { MetricWithMetadata } from "@/components/UsagePage/types";
 import { Panel } from "../../overview/Primitives";
 
@@ -15,6 +15,36 @@ const CATEGORIES = ["Successful", "Failed"] as const;
 const COLORS = [SUCCESS_COLOR, FAILED_COLOR] as const;
 
 const valueFormatter = (value: number) => value.toLocaleString();
+
+export const EndpointUsageTooltip = ({
+  active,
+  payload,
+  label,
+  labels,
+}: ChartTooltipProps & { labels: readonly string[] }) => {
+  if (!active || !payload || payload.length === 0) return null;
+  return (
+    <div className="min-w-40 rounded-lg border border-border/50 bg-background p-2 text-xs shadow-xl">
+      <p className="mb-1.5 font-medium text-foreground">{label == null ? "" : String(label)}</p>
+      {payload.map((item) => {
+        const dataKey = String(item.dataKey ?? "");
+        const index = CATEGORIES.indexOf(dataKey as (typeof CATEGORIES)[number]);
+        const name = index >= 0 ? labels[index] : dataKey;
+        return (
+          <div key={dataKey} className="flex items-center justify-between gap-4">
+            <span className="flex items-center gap-1.5 text-muted-foreground">
+              <span className="size-2 rounded-full" style={{ backgroundColor: item.color }} />
+              {name}
+            </span>
+            <span className="font-mono font-medium tabular-nums text-foreground">
+              {typeof item.value === "number" ? item.value.toLocaleString() : String(item.value ?? "")}
+            </span>
+          </div>
+        );
+      })}
+    </div>
+  );
+};
 
 const EndpointUsageBarChart: React.FC<EndpointUsageBarChartProps> = ({ endpointData }) => {
   const { t } = useTranslation();
@@ -67,7 +97,7 @@ const EndpointUsageBarChart: React.FC<EndpointUsageBarChartProps> = ({ endpointD
         categoryLabels={categoryLabels}
         colors={COLORS}
         valueFormatter={valueFormatter}
-        customTooltip={CustomTooltip}
+        customTooltip={(props) => <EndpointUsageTooltip {...props} labels={categoryLabels} />}
         showLegend={false}
         stack={true}
         maxBarSize={48}
