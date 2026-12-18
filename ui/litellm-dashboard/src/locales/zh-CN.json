@@ -16091,5 +16091,16 @@
   },
   "keySavingsTab": {
     "scopeNote": "仅显示此密钥上您自己的请求。团队共享的密钥还会有其他成员的消费，此处不计入。"
+  },
+  "apiErrors": {
+    "entities": {
+      "team": "团队",
+      "organization": "组织"
+    },
+    "owners": {
+      "key": "密钥",
+      "team": "团队"
+    },
+    "rateLimitAllocationExceeded": "{{owner}} {{metric}} 上限超出{{entity}}限制：已分配 {{allocated}} + 本次 {{requested}} = {{total}}，{{entity}} {{metric}} 上限为 {{limit}}，超出 {{over}}。请降低其他密钥已占用的额度，或提高{{entity}}上限。"
   }
 }

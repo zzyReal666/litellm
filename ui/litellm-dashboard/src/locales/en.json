@@ -16091,5 +16091,16 @@
   },
   "keySavingsTab": {
     "scopeNote": "Showing your own requests on this key. A key shared across a team will have spend from other members that is not counted here."
+  },
+  "apiErrors": {
+    "entities": {
+      "team": "team",
+      "organization": "organization"
+    },
+    "owners": {
+      "key": "key",
+      "team": "team"
+    },
+    "rateLimitAllocationExceeded": "The {{owner}} {{metric}} limit is above the {{entity}} limit: allocated {{allocated}} plus this {{owner}} {{requested}} totals {{total}}, while the {{entity}} {{metric}} limit is {{limit}}, an overage of {{over}}. Lower the allocation on other keys or raise the {{entity}} limit."
   }
 }

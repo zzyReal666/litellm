@@ -394,7 +394,8 @@ export const getRequestLogsTableColumns = ({
       if (!tags || Object.keys(tags).length === 0) return emptyValue();
 
       const tagEntries = Object.entries(tags);
-      const [firstTagKey, firstTagValue] = tagEntries[0];
+      const formatTag = ([key, value]: [string, unknown]) =>
+        /^\d+$/.test(key) ? String(value) : `${key}: ${String(value)}`;
       const remainingCount = tagEntries.length - 1;
 
       return (
@@ -403,15 +404,13 @@ export const getRequestLogsTableColumns = ({
             content={
               <div className="flex flex-col gap-1">
                 {tagEntries.map(([key, value]) => (
-                  <span key={key}>
-                    {key}: {String(value)}
-                  </span>
+                  <span key={key}>{formatTag([key, value])}</span>
                 ))}
               </div>
             }
             trigger={
               <span className="px-2 py-1 bg-muted rounded-full text-xs">
-                {firstTagKey}: {String(firstTagValue)}
+                {formatTag(tagEntries[0])}
                 {remainingCount > 0 && ` +${remainingCount}`}
               </span>
             }

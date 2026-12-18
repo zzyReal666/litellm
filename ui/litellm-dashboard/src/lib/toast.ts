@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { toast as sonner } from "sonner";
 import i18n from "@/lib/i18n";
 import { ApiError, deriveErrorMessage, unwrapProxyErrorMessage } from "@/lib/http/client";
+import { localizeBackendMessage } from "@/lib/backendErrorMessages";
 
 export type ToastKind = "success" | "info" | "warning" | "error";
 
@@ -91,18 +92,18 @@ const describeText = (text: string): ErrorFacts => {
   const embedded = text.match(EMBEDDED_JSON)?.[0];
   const parsed = embedded === undefined ? undefined : parseJson(embedded);
   if (embedded === undefined || asRecord(parsed) === undefined) {
-    return { status: undefined, proxyType: undefined, text: unwrapProxyErrorMessage(text) };
+    return { status: undefined, proxyType: undefined, text: localizeBackendMessage(unwrapProxyErrorMessage(text)) };
   }
   return {
     status: toStatus(proxyEnvelope(parsed)?.code),
     proxyType: proxyTypeOf(parsed),
-    text: text.replace(embedded, unwrapProxyErrorMessage(deriveErrorMessage(parsed))).trim(),
+    text: localizeBackendMessage(text.replace(embedded, unwrapProxyErrorMessage(deriveErrorMessage(parsed))).trim()),
   };
 };
 
 const describeError = (input: unknown): ErrorFacts => {
   if (input instanceof ApiError) {
-    return { status: input.status, proxyType: proxyTypeOf(input.body), text: unwrapProxyErrorMessage(input.message) };
+    return { status: input.status, proxyType: proxyTypeOf(input.body), text: localizeBackendMessage(unwrapProxyErrorMessage(input.message)) };
   }
   if (input instanceof Error || typeof input === "string") {
     return describeText(input instanceof Error ? input.message : input);
@@ -117,7 +118,7 @@ const describeError = (input: unknown): ErrorFacts => {
       toStatus(record.code) ??
       toStatus(proxyEnvelope(payload)?.code),
     proxyType: proxyTypeOf(payload),
-    text: unwrapProxyErrorMessage(deriveErrorMessage(payload)),
+    text: localizeBackendMessage(unwrapProxyErrorMessage(deriveErrorMessage(payload))),
   };
 };
 

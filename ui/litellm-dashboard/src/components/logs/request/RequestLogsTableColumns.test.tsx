@@ -456,3 +456,12 @@ describe("Empty text columns", () => {
     expect(screen.queryByText("未知日期")).not.toBeInTheDocument();
   });
 });
+
+describe("Tags column", () => {
+  it("renders array-like tags without numeric indexes", () => {
+    renderRows([logEntry({ request_id: "req-tags", request_tags: { "0": "演示", "1": "今日" } })]);
+
+    expect(screen.getByText("演示 +1")).toBeInTheDocument();
+    expect(screen.queryByText(/0: 演示/)).not.toBeInTheDocument();
+  });
+});
