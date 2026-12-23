@@ -7,6 +7,7 @@ import { describe, it, expect } from "vitest";
 import { getAvailablePages } from "./page_utils";
 import { menuGroups } from "./leftnav";
 import { pageDescriptions } from "./page_metadata";
+import i18n from "@/lib/i18n";
 import { internalUserRoles } from "@/utils/roles";
 
 /**
@@ -221,5 +222,26 @@ describe("Page Utils - LeftNav Sync", () => {
     Object.entries(grouped).forEach(([groupName, pages]) => {
       expect(pages.length, `Group "${groupName}" should have at least one page`).toBeGreaterThan(0);
     });
+  });
+});
+
+describe("Page Utils localization", () => {
+  it("uses the nav translations for groups, page labels and descriptions", async () => {
+    await i18n.changeLanguage("zh-CN");
+    try {
+      const pages = getAvailablePages(i18n.t.bind(i18n));
+      expect(pages.find((page) => page.page === "new_usage")).toMatchObject({
+        label: "用量",
+        group: "可观测性",
+        description: "查看用量分析和指标",
+      });
+      expect(pages.find((page) => page.page === "api-keys")).toMatchObject({
+        label: "虚拟密钥",
+        group: "AI 网关",
+        description: "管理用于 API 访问和认证的虚拟密钥",
+      });
+    } finally {
+      await i18n.changeLanguage("en");
+    }
   });
 });

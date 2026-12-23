@@ -2,9 +2,10 @@
  * Utility functions for working with navigation pages
  */
 
-import { labelText, menuGroups } from "./leftnav";
+import { itemLabel, menuGroups, sectionLabel } from "./leftnav";
 import { pageDescriptions, PageMetadata } from "./page_metadata";
 import { internalUserRoles } from "@/utils/roles";
+import type { TFunction } from "i18next";
 
 /**
  * Check if a page is accessible to internal users
@@ -29,7 +30,12 @@ const isPageAccessibleToInternalUsers = (pageRoles?: string[]): boolean => {
  * Pages restricted to admin-only roles are excluded because internal users
  * cannot see them regardless of the UI visibility setting.
  */
-export const getAvailablePages = (): PageMetadata[] => {
+const pageDescription = (page: string, t?: TFunction): string =>
+  t
+    ? t(`pageDescriptions.${page}`, { defaultValue: pageDescriptions[page] || "No description available" })
+    : pageDescriptions[page] || "No description available";
+
+export const getAvailablePages = (t?: TFunction): PageMetadata[] => {
   const pages: PageMetadata[] = [];
 
   menuGroups.forEach((group) => {
@@ -45,23 +51,23 @@ export const getAvailablePages = (): PageMetadata[] => {
       ) {
         pages.push({
           page: item.page,
-          label: labelText(item),
-          group: group.groupLabel,
-          description: pageDescriptions[item.page] || "No description available",
+          label: itemLabel(item, t),
+          group: t ? sectionLabel(group.groupLabel, t) : group.groupLabel,
+          description: pageDescription(item.page, t),
         });
       }
 
       // Add children items (also skip those internal users cannot access)
       if (item.children) {
-        const parentLabel = labelText(item);
+        const parentLabel = itemLabel(item, t);
         item.children.forEach((child) => {
           // Include if internal users can access
           if (isPageAccessibleToInternalUsers(child.roles)) {
             pages.push({
               page: child.page,
-              label: labelText(child),
-              group: `${group.groupLabel} > ${parentLabel}`,
-              description: pageDescriptions[child.page] || "No description available",
+              label: itemLabel(child, t),
+              group: t ? `${sectionLabel(group.groupLabel, t)} > ${parentLabel}` : `${group.groupLabel} > ${parentLabel}`,
+              description: pageDescription(child.page, t),
             });
           }
         });

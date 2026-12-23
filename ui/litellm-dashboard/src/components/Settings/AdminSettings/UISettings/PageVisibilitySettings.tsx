@@ -25,7 +25,7 @@ export default function PageVisibilitySettings({
 }: PageVisibilitySettingsProps) {
   const { t } = useTranslation();
   const isPageVisibilitySet = enabledPagesInternalUsers !== null && enabledPagesInternalUsers !== undefined;
-  const availablePages = useMemo(() => getAvailablePages(), []);
+  const availablePages = useMemo(() => getAvailablePages(t), [t]);
   const pagesByGroup = useMemo(() => {
     const grouped: Record<string, typeof availablePages> = {};
     availablePages.forEach((page) => {
