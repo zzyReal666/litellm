@@ -131,3 +131,20 @@ Before implementing:
 Ask yourself: "Would a senior engineer say this is overcomplicated?" If yes, simplify
 
 Before requesting maintainer review, verify the current PR tip passes required CI and code coverage, meets Greptile confidence of at least 4/5, and has acceptable Veria and Bugbot reviews. Inspect warnings and findings, fix actionable issues, and rerun the affected checks and reviewers after changes. Record evidence for any false positive or unavailable review; never treat a pending or missing bot result as a pass. Do not lower coverage thresholds or raise `ANY_CAPS` to satisfy a check
+
+## Test host 112
+
+The test host 192.168.7.112 must always run exactly the latest offline
+package. Do not patch its nginx config, scripts, .env, compose file or
+application files by hand.
+
+For every new package build:
+
+1. Build and checksum the package.
+2. Back up the test host data that matters (license, certs, .env, database).
+3. Uninstall the running instance with `./litellm uninstall --all`.
+4. Verify the package checksum, extract it, and run its `install.sh`.
+5. Verify the affected flows against the installed instance.
+
+If something is wrong on 112, fix the package sources, rebuild, and
+reinstall. Never keep a manual hotfix on the host.
