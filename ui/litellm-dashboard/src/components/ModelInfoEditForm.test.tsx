@@ -28,15 +28,17 @@ const renderForm = ({
   isEditing = true,
   litellmParams = { model: "gpt-4o" } as Record<string, unknown>,
   ptuEnabled = false,
+  modelInfo = {} as Record<string, unknown>,
+  staleModelInfo = {} as Record<string, unknown>,
 } = {}) =>
   render(
     <ModelInfoEditForm
       localModelData={{
         model_name: "gpt-4o",
         litellm_params: litellmParams,
-        model_info: {},
+        model_info: modelInfo,
       }}
-      modelData={{ model_info: {} }}
+      modelData={{ model_info: staleModelInfo }}
       teamAlias={null}
       accessToken="test-token"
       isEditing={isEditing}
@@ -330,5 +332,33 @@ describe("toModelEditFormValues pricing precision", () => {
 
     expect(values.input_cost).toBe(0.2);
     expect(values.output_cost).toBe(0.8);
+  });
+});
+
+describe("model info JSON editing", () => {
+  it("seeds the editor from localModelData instead of the stale modelData snapshot", () => {
+    renderForm({ modelInfo: { mode: "evaluation", custom: 1 }, staleModelInfo: { mode: "chat" } });
+
+    const textarea = screen.getByDisplayValue(/"mode": "evaluation"/);
+
+    expect(textarea).toBeInTheDocument();
+    expect(screen.queryByDisplayValue(/"mode": "chat"/)).not.toBeInTheDocument();
+  });
+
+  it("submits the edited model info JSON", async () => {
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
+    const user = userEvent.setup({ pointerEventsCheck: PointerEventsCheckLevel.Never });
+    renderForm({ onSubmit, modelInfo: { mode: "chat" } });
+
+    const textarea = screen.getByDisplayValue(/"mode": "chat"/);
+    await user.clear(textarea);
+    await user.type(textarea, '{{"mode": "evaluation", "custom": 1}');
+    await user.click(screen.getByRole("button", { name: /save changes/i }));
+
+    await vi.waitFor(() => expect(onSubmit).toHaveBeenCalled());
+    expect(JSON.parse(onSubmit.mock.calls[0][0].model_info)).toEqual({
+      mode: "evaluation",
+      custom: 1,
+    });
   });
 });

@@ -138,10 +138,13 @@ export default function ModelInfoView({
   const aliasForTeam = (teamId: string | null | undefined): string | null =>
     teams?.find((team) => team.team_id === teamId)?.team_alias || null;
   const teamAlias = aliasForTeam(modelData?.model_info?.team_id);
-  const rawModelInfoEntries = Object.entries(modelData?.model_info ?? {}).flatMap((entry) =>
+  const rawModelInfoEntries = Object.entries((localModelData ?? modelData)?.model_info ?? {}).flatMap((entry) =>
     entry[0] === "team_id" && teamAlias ? [entry, ["team_alias", teamAlias]] : [entry],
   );
-  const rawModelData = modelData && { ...modelData, model_info: Object.fromEntries(rawModelInfoEntries) };
+  const rawModelData = (localModelData ?? modelData) && {
+    ...(localModelData ?? modelData),
+    model_info: Object.fromEntries(rawModelInfoEntries),
+  };
 
   const isAdmin = userRole === "Admin";
   const actor = { userRole, userID, isViewOnly };
@@ -819,6 +822,7 @@ export default function ModelInfoView({
               </div>
               {localModelData ? (
                 <ModelInfoEditForm
+                  key={`${localModelData.model_info?.updated_at ?? ""}-${isEditing}`}
                   localModelData={localModelData}
                   modelData={modelData}
                   teamAlias={aliasForTeam(localModelData.model_info?.team_id)}

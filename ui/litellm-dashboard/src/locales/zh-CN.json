@@ -49,7 +49,8 @@
     "costOptimization": "成本优化",
     "home": "首页",
     "modelInsights": "模型排行榜",
-    "lens": "链路分析"
+    "lens": "链路分析",
+    "productLicense": "授权信息"
   },
   "navbar": {
     "aiGateway": "AI 网关",

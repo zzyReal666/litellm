@@ -49,7 +49,8 @@
     "costOptimization": "Cost Optimization",
     "home": "Home",
     "modelInsights": "Model Insights",
-    "lens": "Lens"
+    "lens": "Lens",
+    "productLicense": "Product License"
   },
   "navbar": {
     "aiGateway": "AI Gateway",

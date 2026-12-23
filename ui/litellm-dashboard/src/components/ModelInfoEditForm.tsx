@@ -393,6 +393,7 @@ export const toModelEditFormValues = (localModelData: any, isWildcardModel: bool
     2,
   ),
   team_id: localModelData.model_info?.team_id ?? undefined,
+  model_info: JSON.stringify(localModelData.model_info ?? {}, null, 2),
 });
 
 const displayCost = (localModelData: any, field: TouchedPricingField): string => {
@@ -1074,7 +1075,7 @@ const ModelInfoEditForm: React.FC<ModelInfoEditFormProps> = ({
                       {...control}
                       rows={4}
                       placeholder={'{"gpt-4": 100, "claude-v1": 200}'}
-                      defaultValue={JSON.stringify(modelData.model_info, null, 2)}
+                      value={(value as string) ?? ""}
                     />
                   )}
                 </FormField>
