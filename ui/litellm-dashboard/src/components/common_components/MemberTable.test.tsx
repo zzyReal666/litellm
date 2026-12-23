@@ -266,3 +266,18 @@ describe("MemberTable localization", () => {
     expect(screen.getByRole("option", { name: "成员" })).toBeInTheDocument();
   });
 });
+
+describe("MemberTable role filter localization", () => {
+  it("shows the all-roles option in Chinese", async () => {
+    await i18n.changeLanguage("zh-CN");
+    try {
+      const user = userEvent.setup();
+      renderTable({ roleColumnTitle: "团队角色" });
+      await user.click(screen.getByTestId("datatable-filters-trigger"));
+      const trigger = await screen.findByTestId("filter-role");
+      expect(trigger).toHaveTextContent("所有角色");
+    } finally {
+      await i18n.changeLanguage("en");
+    }
+  });
+});

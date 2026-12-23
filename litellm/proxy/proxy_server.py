@@ -1035,7 +1035,16 @@ except ImportError:
 
 server_root_path: Final = get_server_root_path()
 _license_check = LicenseCheck()
-premium_user: bool = _license_check.is_premium()
+def _product_license_grants_premium(license_check: Any) -> bool:
+    if license_check.is_premium():
+        return True
+    try:
+        return get_product_license_manager().is_authorized()
+    except Exception:  # noqa: BLE001  # a missing native license backend must not break proxy boot
+        return False
+
+
+premium_user: bool = _product_license_grants_premium(_license_check)
 premium_user_data: Optional["EnterpriseLicenseData"] = _license_check.airgapped_license_data
 global_max_parallel_request_retries_env: Final[str | None] = os.getenv("LITELLM_GLOBAL_MAX_PARALLEL_REQUEST_RETRIES")
 proxy_state: Final = ProxyState()
@@ -1402,7 +1411,7 @@ async def proxy_startup_event(app: FastAPI) -> AsyncGenerator[ProxyLifespanState
     ## CHECK PREMIUM USER
     verbose_proxy_logger.debug("litellm.proxy.proxy_server.py::startup() - CHECKING PREMIUM USER - %s", premium_user)
     if premium_user is False:
-        premium_user = _license_check.is_premium()
+        premium_user = _product_license_grants_premium(_license_check)
 
     ## CHECK MASTER KEY IN ENVIRONMENT ##
     master_key = get_secret_str("LITELLM_MASTER_KEY")

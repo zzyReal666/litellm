@@ -68,14 +68,14 @@ export default function DeleteResourceModal({
                 {resourceInformation?.map(({ label, value, code }) => (
                   <React.Fragment key={label}>
                     <dt className="font-semibold">{label}</dt>
-                    <dd className="min-w-0 break-words">{code ? <code>{value ?? "-"}</code> : value ?? "-"}</dd>
+                    <dd className="min-w-0 break-all">{code ? <code>{value ?? "-"}</code> : value ?? "-"}</dd>
                   </React.Fragment>
                 ))}
               </dl>
             </CardContent>
           </Card>
           <div>
-            <span>{message}</span>
+            <span className="break-all">{message}</span>
           </div>
           {requiredConfirmation && (
             <div className="mb-6 mt-4 pt-4 border-t border-border">
@@ -83,7 +83,7 @@ export default function DeleteResourceModal({
                 <Trans
                   i18nKey="commonComponents.deleteResourceModal.typeToConfirm"
                   values={{ name: requiredConfirmation }}
-                  components={{ danger: <span className="font-semibold text-destructive" /> }}
+                  components={{ danger: <span className="font-semibold text-destructive break-all" /> }}
                   defaults="Type <danger>{{name}}</danger> to confirm deletion:"
                 />
               </p>

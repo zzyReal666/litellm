@@ -1545,3 +1545,16 @@ describe("formatKeyLabel", () => {
     expect(result).toBe("my-key (team_id: team1)");
   });
 });
+
+describe("formatKeyLabel localization", () => {
+  it("renders the team label in Chinese when the UI language is Chinese", async () => {
+    const { default: i18n } = await import("@/lib/i18n");
+    await i18n.changeLanguage("zh-CN");
+    try {
+      const modelData = createMockKeyMetricWithMetadata({ key_alias: "test-key", team_id: "team1" });
+      expect(formatKeyLabel(modelData, "test-key", MOCK_TEAMS)).toBe("test-key（团队：Test Team 1）");
+    } finally {
+      await i18n.changeLanguage("en");
+    }
+  });
+});

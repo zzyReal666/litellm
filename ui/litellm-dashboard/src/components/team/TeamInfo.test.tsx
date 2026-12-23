@@ -13,6 +13,7 @@ import TeamInfoView, {
   type McpGrantInput,
   retainedMcpToolPermissions,
   standingToolPermissionServerIds,
+  teamUpdateFieldsSchema,
   type TeamData,
 } from "./TeamInfo";
 
@@ -3454,5 +3455,40 @@ describe("TeamInfoView - team settings numeric limits are bounded and validated 
 
     expect(await screen.findByText(/10000000000 for TPM/)).toBeInTheDocument();
     expect(networking.teamUpdateCall).not.toHaveBeenCalled();
+  });
+});
+
+describe("team settings soft budget validation", () => {
+  it("rejects a soft budget that is not lower than the max budget", () => {
+    const result = teamUpdateFieldsSchema.safeParse({
+      team_alias: "team",
+      max_budget: 100,
+      soft_budget: 100,
+      team_member_budget: null,
+      team_member_budget_duration: null,
+      team_member_tpm_limit: "",
+      team_member_rpm_limit: "",
+      team_member_max_budget_alert_emails: [],
+      modelLimits: [],
+    });
+
+    expect(result.success).toBe(false);
+    expect(result.error?.issues).toEqual(expect.arrayContaining([expect.objectContaining({ path: ["soft_budget"] })]));
+  });
+
+  it("accepts a soft budget lower than the max budget", () => {
+    const result = teamUpdateFieldsSchema.safeParse({
+      team_alias: "team",
+      max_budget: 100,
+      soft_budget: 80,
+      team_member_budget: null,
+      team_member_budget_duration: null,
+      team_member_tpm_limit: "",
+      team_member_rpm_limit: "",
+      team_member_max_budget_alert_emails: [],
+      modelLimits: [],
+    });
+
+    expect(result.success).toBe(true);
   });
 });

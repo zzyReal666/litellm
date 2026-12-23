@@ -102,7 +102,7 @@ export const GuardrailsSelect: React.FC<GuardrailsSelectProps> = ({
           {(chips: GuardrailOption[]) => (
             <>
               {chips.map((option) => (
-                <ComboboxChip key={option.name} aria-label={option.name}>
+                <ComboboxChip key={option.name} aria-label={option.name} title={option.name}>
                   {globalGuardrailNames.has(option.name) && (
                     <Globe
                       className="size-3"

@@ -364,7 +364,7 @@ function GuardrailCard({
               {status.label}
             </span>
           </div>
-          <h3 className="text-sm font-semibold text-foreground mb-1">{g.name}</h3>
+          <h3 className="text-sm font-semibold text-foreground mb-1 break-all">{g.name}</h3>
           <p className="text-xs text-muted-foreground mb-2 line-clamp-1">{g.description}</p>
           <div className="flex items-center gap-1.5 mb-2">
             <ServerIcon className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
@@ -516,7 +516,7 @@ function DetailPanel({
                 {status.label}
               </span>
             </div>
-            <h2 className="text-base font-semibold text-foreground">{g.name}</h2>
+            <h2 className="text-base font-semibold text-foreground break-all">{g.name}</h2>
             <p className="text-xs text-muted-foreground mt-0.5">
               {t("guardrails.teamGuardrailsTab.submittedBy", {
                 by: g.submittedBy,

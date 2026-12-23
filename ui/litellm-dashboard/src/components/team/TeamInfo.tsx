@@ -394,7 +394,7 @@ const toNullableNumber = (value: string | number | null | undefined): number | n
   return Number(value);
 };
 
-const teamUpdateFieldsSchema = z.object({
+export const teamUpdateFieldsSchema = z.object({
   team_alias: z
     .string()
     .min(1, i18n.t("teamPage.teamInfo.teamNameRequired", { defaultValue: "Please input a team name" })),
@@ -497,6 +497,16 @@ const teamUpdateFieldsSchema = z.object({
   logging_settings: z.array(z.unknown()).optional(),
   secret_manager_settings: z.string().optional(),
   metadata: metadataPairsSchema.optional(),
+}).superRefine((values, ctx) => {
+  if (values.soft_budget != null && values.max_budget != null && values.soft_budget >= values.max_budget) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["soft_budget"],
+      message: i18n.t("teamPage.teamInfo.softBudgetMustBeLower", {
+        defaultValue: "Soft budget must be lower than the max budget",
+      }),
+    });
+  }
 });
 
 type TeamUpdateFormValues = z.infer<typeof teamUpdateFieldsSchema>;

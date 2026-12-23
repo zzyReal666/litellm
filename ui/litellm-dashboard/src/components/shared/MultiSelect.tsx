@@ -118,7 +118,7 @@ export function MultiSelect({
           {(selected: MultiSelectOption[]) => (
             <>
               {selected.map((option) => (
-                <ComboboxChip key={option.value} aria-label={option.label}>
+                <ComboboxChip key={option.value} aria-label={option.label} title={option.label}>
                   {option.label}
                 </ComboboxChip>
               ))}

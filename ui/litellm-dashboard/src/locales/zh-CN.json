@@ -1181,7 +1181,9 @@
     "overTimedRequests": "基于 {{count}} 次计时的成功请求",
     "avgResponseTimePerDay": "每日平均响应时间",
     "requestsCount": "{{count}} 次请求",
-    "avgResponse": "平均响应 {{avg}}"
+    "avgResponse": "平均响应 {{avg}}",
+    "keyWithTeam": "{{key}}（团队：{{team}}）",
+    "keyWithTeamId": "{{key}}（团队 ID：{{teamId}}）"
   },
   "addPassThrough": {
     "addButton": "+ 添加透传端点",
@@ -10104,7 +10106,8 @@
       },
       "accessGroupsReloadFailed": "无法重新加载该团队的访问组",
       "alertThresholdWholeNumber": "请输入 1 到 100 之间的整数",
-      "alertThresholdDuplicate": "阈值重复"
+      "alertThresholdDuplicate": "阈值重复",
+      "softBudgetMustBeLower": "软预算必须小于最大预算"
     },
     "teamMemberTab": {
       "noLimits": "无限制",
@@ -15923,7 +15926,7 @@
     "nativeUnavailableHint": "请确认服务器已安装 liblicense.so，并通过 LITELLM_PRODUCT_LICENSE_LIB 设置其路径",
     "downloadRequestSuccess": "许可证请求码已下载",
     "standaloneTitle": "软件许可证激活",
-    "pageTitle": "产品许可证",
+    "pageTitle": "授权信息",
     "productVersion": "{{productName}} · 版本 {{version}}",
     "subtitle": "产品必须先获得许可证才能使用",
     "activationStepsTitle": "许可证激活步骤",

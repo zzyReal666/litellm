@@ -606,7 +606,7 @@ export default function KeyInfoView({
               {t("templates.keyInfoView.resetKeySpendTitle", { defaultValue: "Reset Key Spend" })}
             </DialogTitle>
           </DialogHeader>
-          <p>
+          <p className="break-all">
             <Trans
               i18nKey="templates.keyInfoView.resetSpendConfirm"
               values={{
@@ -645,7 +645,7 @@ export default function KeyInfoView({
                 : t("templates.keyInfoView.blockKey", { defaultValue: "Block Key" })}
             </DialogTitle>
           </DialogHeader>
-          <p>
+          <p className="break-all">
             {isBlocked
               ? t("templates.keyInfoView.unblock", { defaultValue: "Unblock" })
               : t("templates.keyInfoView.block", { defaultValue: "Block" })}{" "}
@@ -932,7 +932,7 @@ export default function KeyInfoView({
                     <p className="text-sm font-medium">
                       {t("templates.keyInfoView.fieldKeyAlias", { defaultValue: "Key Alias" })}
                     </p>
-                    <p className="text-sm">
+                    <p className="text-sm break-all" title={currentKeyData.key_alias ?? undefined}>
                       {currentKeyData.key_alias || t("templates.keyInfoView.notSet", { defaultValue: "Not Set" })}
                     </p>
                   </div>

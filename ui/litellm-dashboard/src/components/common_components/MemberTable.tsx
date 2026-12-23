@@ -276,7 +276,7 @@ export default function MemberTable({
     {
       value: ALL_ROLES,
       labelKey: "commonComponents.memberTable.allRoles",
-      label: "All Roles",
+      label: t("commonComponents.memberTable.allRoles", { defaultValue: "All Roles" }),
     },
     ...memberRoleOptions(members).map((role) => ({
       value: role,

@@ -1181,7 +1181,9 @@
     "overTimedRequests": "over {{count}} timed successful requests",
     "avgResponseTimePerDay": "Avg Response Time per day",
     "requestsCount": "{{count}} requests",
-    "avgResponse": "{{avg}} avg response"
+    "avgResponse": "{{avg}} avg response",
+    "keyWithTeam": "{{key}} (team: {{team}})",
+    "keyWithTeamId": "{{key}} (team_id: {{teamId}})"
   },
   "addPassThrough": {
     "addButton": "+ Add Pass-Through Endpoint",
@@ -10104,7 +10106,8 @@
       },
       "accessGroupsReloadFailed": "the team's access groups could not be reloaded",
       "alertThresholdWholeNumber": "Enter a whole number from 1 to 100",
-      "alertThresholdDuplicate": "Duplicate threshold"
+      "alertThresholdDuplicate": "Duplicate threshold",
+      "softBudgetMustBeLower": "Soft budget must be lower than the max budget"
     },
     "teamMemberTab": {
       "noLimits": "No Limits",
@@ -15923,7 +15926,7 @@
     "nativeUnavailableHint": "Make sure liblicense.so is installed on the server and its path is set via LITELLM_PRODUCT_LICENSE_LIB",
     "downloadRequestSuccess": "License request code downloaded",
     "standaloneTitle": "Software license activation",
-    "pageTitle": "Product license",
+    "pageTitle": "Product License",
     "productVersion": "{{productName}} · version {{version}}",
     "subtitle": "The product must be licensed before use",
     "activationStepsTitle": "License activation steps",

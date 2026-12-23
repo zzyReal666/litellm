@@ -379,7 +379,7 @@ const GuardrailInfoView: React.FC<GuardrailInfoProps> = ({
     <div className="p-4">
       <div>
         {backButton}
-        <h1 className="text-2xl font-semibold">
+        <h1 className="text-2xl font-semibold break-all">
           {guardrailData.guardrail_name ||
             t("guardrails.guardrailInfo.unnamedGuardrail", { defaultValue: "Unnamed Guardrail" })}
         </h1>

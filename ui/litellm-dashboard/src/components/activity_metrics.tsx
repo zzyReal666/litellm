@@ -216,10 +216,21 @@ const ModelTopKeys = ({
           return (
             <li key={keyData.api_key} className="flex items-center justify-between gap-4 py-2.5">
               <div className="min-w-0">
-                <p className="truncate text-sm font-medium text-foreground">{keyLabel}</p>
-                {keyData.team_id && <p className="truncate text-xs text-muted-foreground">{i18n.t("activityMetrics.teamLabel", { teamId: keyData.team_id, defaultValue: `Team: ${keyData.team_id}` })}</p>}
+                <p className="truncate text-sm font-medium text-foreground" title={keyLabel}>
+                  {keyLabel}
+                </p>
+                {keyData.team_id && (
+                  <p className="truncate text-xs text-muted-foreground" title={keyData.team_id}>
+                    {i18n.t("activityMetrics.teamLabel", {
+                      teamId: keyData.team_id,
+                      defaultValue: `Team: ${keyData.team_id}`,
+                    })}
+                  </p>
+                )}
                 {keyData.user && keyData.user !== keyLabel && (
-                  <p className="truncate text-xs text-muted-foreground">{i18n.t("activityMetrics.userLabel", { user: keyData.user, defaultValue: `User: ${keyData.user}` })}</p>
+                  <p className="truncate text-xs text-muted-foreground" title={keyData.user}>
+                    {i18n.t("activityMetrics.userLabel", { user: keyData.user, defaultValue: `User: ${keyData.user}` })}
+                  </p>
                 )}
               </div>
               <div className="shrink-0 text-right">
@@ -661,7 +672,17 @@ export const formatKeyLabel = (
   const teamId = modelData.metadata.team_id;
   if (teamId) {
     const teamAlias = resolveTeamAliasFromTeamID(teamId, teams);
-    return teamAlias ? `${keyAlias} (team: ${teamAlias})` : `${keyAlias} (team_id: ${teamId})`;
+    return teamAlias
+      ? i18n.t("activityMetrics.keyWithTeam", {
+          key: keyAlias,
+          team: teamAlias,
+          defaultValue: "{{key}} (team: {{team}})",
+        })
+      : i18n.t("activityMetrics.keyWithTeamId", {
+          key: keyAlias,
+          teamId,
+          defaultValue: "{{key}} (team_id: {{teamId}})",
+        });
   }
   return keyAlias;
 };
