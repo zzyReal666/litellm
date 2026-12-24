@@ -66,9 +66,9 @@ const getSubmitGuardrailSchema = (t: TFunction) =>
       .string()
       .min(1, t("guardrails.teamGuardrailsTab.formGuardrailNameRequired", { defaultValue: "Enter a guardrail name" }))
       .max(
-        64,
+        32,
         t("guardrails.teamGuardrailsTab.formGuardrailNameTooLong", {
-          defaultValue: "Guardrail name must be 64 characters or fewer",
+          defaultValue: "Guardrail name must be 32 characters or fewer",
         }),
       ),
     mode: z.string().min(1, t("guardrails.teamGuardrailsTab.formModeRequired", { defaultValue: "Select a mode" })),
@@ -540,7 +540,7 @@ function DetailPanel({
             <XIcon className="h-4 w-4" />
           </button>
         </div>
-        <p className="text-sm text-muted-foreground mb-5">{g.description}</p>
+        <p className="text-sm text-muted-foreground mb-5 break-words">{g.description}</p>
         <div className="space-y-4">
           <ConfigRow label={t("guardrails.teamGuardrailsTab.endpoint", { defaultValue: "Endpoint" })}>
             <div className="flex items-center gap-1.5">
@@ -875,7 +875,7 @@ function ConfirmDialog({ action, guardrailName, onConfirm, onCancel }: ConfirmDi
                 : "guardrails.teamGuardrailsTab.rejectConfirmQuestion"
             }
             values={{ name: guardrailName }}
-            components={{ strong: <span className="font-medium text-foreground" /> }}
+            components={{ strong: <span className="font-medium text-foreground break-all" /> }}
             defaults={
               isApprove
                 ? 'Are you sure you want to approve <strong>"{{name}}"</strong>? This will make it active and available for use.'
@@ -1317,6 +1317,7 @@ export function TeamGuardrailsTab({ accessToken }: TeamGuardrailsTabProps) {
                     <Input
                       {...field}
                       ref={ref}
+                      maxLength={32}
                       placeholder={t("guardrails.teamGuardrailsTab.formGuardrailNamePlaceholder", {
                         defaultValue: "e.g. pii-detection",
                       })}

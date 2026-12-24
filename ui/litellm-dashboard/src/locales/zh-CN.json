@@ -2502,7 +2502,7 @@
       "statusFilterAriaLabel": "按状态筛选",
       "submissionsTab": "提交记录",
       "viewDetails": "查看详情",
-      "formGuardrailNameTooLong": "护栏名称不能超过 64 个字符"
+      "formGuardrailNameTooLong": "护栏名称不能超过 32 个字符"
     },
     "guardrailGardenTab": "护栏库",
     "guardrailsTab": "护栏",

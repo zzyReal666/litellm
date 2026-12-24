@@ -57,13 +57,13 @@ describe("AddGuardrailForm required-field validation", () => {
     expect(screen.getByLabelText("Guardrail Provider")).toBeInTheDocument();
   });
 
-  it("rejects a guardrail name longer than 64 characters", async () => {
+  it("rejects a guardrail name longer than 32 characters", async () => {
     renderForm();
 
     fireEvent.change(screen.getByLabelText("Guardrail Name"), { target: { value: "g".repeat(65) } });
     fireEvent.click(screen.getByRole("button", { name: "Next" }));
 
-    expect(await screen.findByText(/64 characters max/)).toBeInTheDocument();
+    expect(await screen.findByText(/32 characters max/)).toBeInTheDocument();
   });
 
   it("drops the required error as soon as a valid value is typed, without waiting for blur", async () => {

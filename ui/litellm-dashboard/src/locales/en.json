@@ -2517,7 +2517,7 @@
       "statusFilterAriaLabel": "Filter by status",
       "submissionsTab": "Submissions",
       "viewDetails": "View Details",
-      "formGuardrailNameTooLong": "Guardrail name must be 64 characters or fewer"
+      "formGuardrailNameTooLong": "Guardrail name must be 32 characters or fewer"
     },
     "addGuardrailForm": {
       "modalTitle": "Create guardrail",

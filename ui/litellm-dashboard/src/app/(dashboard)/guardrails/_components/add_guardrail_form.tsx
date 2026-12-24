@@ -87,7 +87,7 @@ import ToolPermissionRulesEditor, { ToolPermissionConfig } from "./tool_permissi
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { buildGuardrailCreateErrorReport } from "./guardrailCreateError";
 
-const GUARDRAIL_NAME_MAX_LENGTH = 64;
+const GUARDRAIL_NAME_MAX_LENGTH = 32;
 
 const guardrailNameRules = (requiredMessage: string, maxLengthMessage: string) => ({
   validate: (value: unknown) => {
