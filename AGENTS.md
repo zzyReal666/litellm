@@ -146,5 +146,12 @@ For every new package build:
 4. Verify the package checksum, extract it, and run its `install.sh`.
 5. Verify the affected flows against the installed instance.
 
+Always install with non-default host ports on 112: use HTTPS 9443 and HTTP
+8080 (`--https-port 9443 --http-port 8080`), never the default 443/80. Port
+sensitive bugs such as redirects that point at the internal upstream port
+only show up on a non-default HTTPS port, so the default setup hides them.
+Verify the UI at `https://192.168.7.112:9443/ui/` and check that the HTTP
+port redirects to the HTTPS port.
+
 If something is wrong on 112, fix the package sources, rebuild, and
 reinstall. Never keep a manual hotfix on the host.
