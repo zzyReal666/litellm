@@ -113,10 +113,11 @@ const problemFromDetail = (detail: unknown, t: Translate): GuardrailCreateProble
   const descriptor = FIELD_DESCRIPTORS[lastSegment];
   const fieldKey = descriptor?.key ?? "field";
   const fallbackLabel = descriptor ? FIELD_LABELS[fieldKey] : humanizeSegment(lastSegment) || FIELD_LABELS.field;
+  const suggestion = suggestionFor(typeof record.type === "string" ? record.type : "", reason);
   return {
     fieldLabel: t(`guardrails.addGuardrailForm.errorField.${fieldKey}`, { defaultValue: fallbackLabel }),
-    reason,
-    suggestion: suggestionFor(typeof record.type === "string" ? record.type : "", reason),
+    reason: suggestion === "duplicate" ? localizedDuplicateName(t) : reason,
+    suggestion,
     formField: descriptor?.formField ?? null,
   };
 };
@@ -126,11 +127,22 @@ const suggestionText = (suggestion: GuardrailCreateSuggestion, t: Translate): st
     defaultValue: SUGGESTION_LABELS[suggestion],
   });
 
+const duplicateNameReason = (reason: string): boolean =>
+  /unique constraint|already exists|duplicate|same name|guardrail_name/i.test(reason);
+
+const localizedDuplicateName = (t: Translate): string =>
+  t("guardrails.customCodeModal.duplicateName", {
+    defaultValue: "A guardrail with this name already exists. Choose a different name and try again.",
+  });
+
 const fallbackReason = (error: unknown): string => {
   const body = asRecord(parseBody(error));
   if (body) {
     if (typeof body.detail === "string") return body.detail;
     if (typeof body.message === "string") return body.message;
+    if (typeof body.error === "string") return body.error;
+    const nestedError = asRecord(body.error);
+    if (nestedError && typeof nestedError.message === "string") return nestedError.message;
   }
   if (error instanceof Error && error.message !== "") return error.message;
   return "";
@@ -185,6 +197,16 @@ export const buildGuardrailCreateErrorReport = (error: unknown, t: Translate): G
         }),
       }),
     };
+  }
+  if (duplicateNameReason(reason)) {
+    const duplicateReason = localizedDuplicateName(t);
+    const problem: GuardrailCreateProblem = {
+      fieldLabel: t("guardrails.addGuardrailForm.errorField.guardrailName", { defaultValue: "Guardrail name" }),
+      reason: duplicateReason,
+      suggestion: "duplicate",
+      formField: "guardrail_name",
+    };
+    return { problems: [problem], message: duplicateReason };
   }
   return {
     problems: [],

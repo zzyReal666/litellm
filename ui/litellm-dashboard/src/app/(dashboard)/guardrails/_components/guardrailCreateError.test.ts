@@ -75,12 +75,26 @@ describe("buildGuardrailCreateErrorReport", () => {
     expect(report.message).toContain("Input should be a valid boolean");
   });
 
-  it("keeps the server's plain error text when the failure is not field-scoped", () => {
+  it("turns a duplicate guardrail name database error into the same Chinese prompt as custom code", () => {
+    const report = buildGuardrailCreateErrorReport(
+      fastApiError(
+        "Error adding guardrail to DB: Unique constraint failed on the fields: (`guardrail_name`)",
+      ),
+      t,
+    );
+
+    expect(report.problems).toHaveLength(1);
+    expect(report.problems[0].formField).toBe("guardrail_name");
+    expect(report.problems[0].suggestion).toBe("duplicate");
+    expect(report.message).toBe("已存在同名护栏，请更换名称后重试");
+    expect(report.message).not.toContain("Unique constraint");
+  });
+
+  it("translates a plain duplicate error body without database wording", () => {
     const report = buildGuardrailCreateErrorReport(fastApiError("Guardrail already exists"), t);
 
-    expect(report.problems).toEqual([]);
-    expect(report.message).toContain("Guardrail already exists");
-    expect(report.message).toContain("请检查");
+    expect(report.problems[0].formField).toBe("guardrail_name");
+    expect(report.message).toBe("已存在同名护栏，请更换名称后重试");
   });
 
   it("still asks the operator to check the form when the error carries no message", () => {
