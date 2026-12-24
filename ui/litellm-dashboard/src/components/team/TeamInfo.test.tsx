@@ -368,6 +368,17 @@ describe("TeamInfoView", () => {
   });
 
   describe("display and rendering", () => {
+    it("localizes the no-default-models sentinel in team settings", async () => {
+      await i18n.changeLanguage("zh-CN");
+      const data = createMockTeamData();
+      data.team_info.models = ["no-default-models"];
+      vi.mocked(networking.teamInfoCall).mockResolvedValue(data);
+
+      renderWithProviders(<TeamInfoView {...defaultProps} />);
+
+      expect(await screen.findByText("无默认模型")).toBeInTheDocument();
+    });
+
     it("links direct model chips to their matching access-group or model filter", async () => {
       vi.mocked(networking.teamInfoCall).mockResolvedValue(
         createMockTeamData({ models: ["repro-access-group", "gpt-4.1"] }),

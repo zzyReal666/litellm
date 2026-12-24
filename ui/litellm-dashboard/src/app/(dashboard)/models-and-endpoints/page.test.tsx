@@ -156,8 +156,12 @@ describe("ModelsAndEndpointsPage", () => {
       "Model Retry Settings",
       "Model Group Alias",
       "Model Access Group Budgets Beta",
-      "Price Data Reload",
     ]);
+  });
+
+  it("does not expose the price data reload tab", () => {
+    renderPage();
+    expect(screen.queryByRole("tab", { name: /Price Data Reload/ })).not.toBeInTheDocument();
   });
 
   it("hides the admin write-form tabs from a view-only admin, keeping the read views", () => {

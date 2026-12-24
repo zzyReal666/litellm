@@ -122,7 +122,7 @@ export default function ModelsAndEndpointsPage() {
       ...(isAdmin && !isViewOnly ? (["llm-credentials", "pass-through"] as const) : []),
       ...(isAdmin ? (["health"] as const) : []),
       ...(isAdmin && !isViewOnly
-        ? (["retry-settings", "model-group-alias", "access-group-budgets", "price-data"] as const)
+        ? (["retry-settings", "model-group-alias", "access-group-budgets"] as const)
         : []),
     ],
     [canCreate, canViewAutoRouters, isAdmin, isViewOnly],

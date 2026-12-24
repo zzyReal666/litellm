@@ -10229,7 +10229,7 @@
       "grantedDirectly": "在团队模型列表中直接授予",
       "grantedDirectlyAndVia": "在团队模型列表中直接授予，同时也通过{{source}}授予",
       "grantedVia": "通过{{source}}授予",
-      "noDefaultModels": "没有默认模型",
+      "noDefaultModels": "无默认模型",
       "noDefaultTooltip": "没有直接授予任何模型，访问权限仅来自访问组",
       "accessGroupsSource": "访问组 {{names}}",
       "accessGroupSource": "访问组 {{name}}",

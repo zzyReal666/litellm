@@ -37,6 +37,7 @@ import { isProxyAdminRole } from "@/utils/roles";
 import { ArrowLeftIcon } from "@heroicons/react/outline";
 import { StatusBadge, type StatusTone } from "@/components/shared/table_cells/status_badge";
 import { BadgeLink } from "@/components/shared/BadgeLink";
+import { modelLabel } from "@/lib/modelLabels";
 import { Badge } from "@/components/ui/badge";
 import { modelGroupHref, modelOrAccessGroupHref } from "@/utils/entityLinks";
 import { Card } from "@/components/ui/card";
@@ -2705,7 +2706,7 @@ const TeamInfoView: React.FC<TeamInfoProps> = ({
                 <div className="flex flex-wrap gap-2 mt-1">
                   {info.models.map((model, index) => (
                     <BadgeLink key={index} href={modelOrAccessGroupHref(model, accessGroupNames)}>
-                      {model}
+                      {modelLabel(model)}
                     </BadgeLink>
                   ))}
                 </div>
@@ -2718,7 +2719,7 @@ const TeamInfoView: React.FC<TeamInfoProps> = ({
                   <div className="flex flex-wrap gap-2 mt-1">
                     {info.default_team_member_models.map((model, index) => (
                       <BadgeLink key={index} href={modelOrAccessGroupHref(model, accessGroupNames)}>
-                        {model}
+                        {modelLabel(model)}
                       </BadgeLink>
                     ))}
                   </div>
