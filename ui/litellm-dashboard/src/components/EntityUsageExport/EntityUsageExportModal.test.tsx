@@ -6,7 +6,8 @@ import EntityUsageExportModal from "./EntityUsageExportModal";
 
 const downloadBlob = vi.fn();
 
-vi.mock("./utils", () => ({
+vi.mock("./utils", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./utils")>()),
   downloadBlob: (...args: unknown[]) => downloadBlob(...args),
   exportFilename: vi.fn(() => "tag_usage_daily_2025-10-01_2025-10-14.csv"),
 }));

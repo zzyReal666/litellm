@@ -9,6 +9,7 @@ import { parseErrorMessage } from "@/components/shared/errorUtils";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import i18n from "@/lib/i18n";
 import { renderWithProviders } from "../../../../../tests/test-utils";
 import LoggingSettings from "./LoggingSettings";
 
@@ -721,5 +722,37 @@ describe("LoggingSettings", () => {
       });
       expect(mockMutate.mock.calls[0][0]).toEqual({ store_prompts_in_spend_logs: false });
     });
+  });
+});
+
+describe("LoggingSettings localization", () => {
+  it("shows translated tooltips even when the proxy config carries English descriptions", async () => {
+    await i18n.changeLanguage("zh-CN");
+    mockUseProxyConfig.mockReturnValue({
+      data: [
+        {
+          field_name: "store_prompts_in_spend_logs",
+          field_type: "bool",
+          field_description: "Store prompts in spend logs",
+          field_value: false,
+          stored_in_db: true,
+          field_default_value: false,
+        },
+      ],
+      isLoading: false,
+      refetch: vi.fn(),
+    } as any);
+    mockUseStoreRequestInSpendLogs.mockReturnValue({ mutate: vi.fn(), isPending: false } as any);
+    mockUseDeleteProxyConfigField.mockReturnValue({ mutate: vi.fn(), isPending: false } as any);
+
+    const { container } = renderWithProviders(<LoggingSettings />);
+    const help = container.querySelector("svg.cursor-help");
+    expect(help).not.toBeNull();
+    await userEvent.hover(help as Element);
+
+    expect(
+      await screen.findByText("启用后，提示词将存储在花费日志中以用于跟踪和分析。"),
+    ).toBeInTheDocument();
+    await i18n.changeLanguage("en");
   });
 });

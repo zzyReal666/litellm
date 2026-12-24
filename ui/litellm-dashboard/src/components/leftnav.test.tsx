@@ -742,6 +742,10 @@ describe("getBreadcrumb", () => {
     expect(getBreadcrumb("/ui/old-usage")).toEqual({ section: "Developer Tools", title: "Old Usage" });
   });
 
+  it("titles the change password route from the password translations", () => {
+    expect(getBreadcrumb("/ui/change-password")).toEqual({ section: null, title: "Change Password" });
+  });
+
   it("titles the dashboard root as Home", () => {
     expect(getBreadcrumb("/ui/")).toEqual({ section: "AI Gateway", title: "Home" });
   });

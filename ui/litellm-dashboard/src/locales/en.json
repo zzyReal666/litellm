@@ -16068,6 +16068,25 @@
       "daily_with_keys": "daily_with_keys",
       "daily_with_models": "daily_with_models",
       "daily_with_users": "daily_with_users"
+    },
+    "csvHeaders": {
+      "date": "Date",
+      "entity_id": "Entity ID",
+      "entity_alias": "Entity Alias",
+      "api_key": "API Key",
+      "key_alias": "Key Alias",
+      "user_id": "User ID",
+      "user_email": "User Email",
+      "model": "Model",
+      "spend": "Spend",
+      "flat_cost": "Flat Cost",
+      "prompt_tokens": "Prompt Tokens",
+      "completion_tokens": "Completion Tokens",
+      "api_requests": "API Requests",
+      "successful_requests": "Successful Requests",
+      "failed_requests": "Failed Requests",
+      "cache_read_input_tokens": "Cache Read Input Tokens",
+      "cache_creation_input_tokens": "Cache Creation Input Tokens"
     }
   },
   "passwordPolicy": {

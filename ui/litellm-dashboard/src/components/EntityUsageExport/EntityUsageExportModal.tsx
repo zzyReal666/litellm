@@ -8,7 +8,7 @@ import ExportFormatSelector from "./ExportFormatSelector";
 import ExportSummary from "./ExportSummary";
 import ExportTypeSelector from "./ExportTypeSelector";
 import type { EntityType, EntityUsageExportModalProps, ExportFormat, ExportType } from "./types";
-import { downloadBlob, exportFilename } from "./utils";
+import { downloadBlob, exportFilename, localizeCsvHeaders } from "./utils";
 
 const entityLabelOf = (entityType: EntityType): string =>
   i18n.t(`entityUsageExport.entityTypes.${entityType}`, { defaultValue: entityType });
@@ -34,7 +34,7 @@ const EntityUsageExportModal: React.FC<EntityUsageExportModalProps> = ({
   const handleExport = async () => {
     setIsExporting(true);
     try {
-      const blob = await onExport(exportType, exportFormat);
+      const blob = await localizeCsvHeaders(await onExport(exportType, exportFormat), exportFormat);
       downloadBlob(blob, exportFilename(entityType, exportType, exportFormat, dateRange));
       toast.success(
         i18n.t("entityUsageExport.modal.exportSuccess", {

@@ -198,17 +198,11 @@ const labelWithHint = (label: string, hint: string): React.ReactNode => (
 
 interface LoggingSettingsFormProps {
   initialValues: LoggingSettingsFormValues;
-  describeField: (name: string, fallback: string) => string;
   isSaving: boolean;
   onSubmit: (formValues: LoggingSettingsFormValues) => void;
 }
 
-const LoggingSettingsForm: React.FC<LoggingSettingsFormProps> = ({
-  initialValues,
-  describeField,
-  isSaving,
-  onSubmit,
-}) => {
+const LoggingSettingsForm: React.FC<LoggingSettingsFormProps> = ({ initialValues, isSaving, onSubmit }) => {
   const { t } = useTranslation();
   const form = useForm<LoggingSettingsFormValues>({ defaultValues: initialValues });
 
@@ -221,13 +215,10 @@ const LoggingSettingsForm: React.FC<LoggingSettingsFormProps> = ({
             name={STORE_PROMPTS_FIELD_NAME}
             label={labelWithHint(
               t("settingsPages.loggingSettings.storePromptsLabel", { defaultValue: "Store Prompts in Spend Logs" }),
-              describeField(
-                STORE_PROMPTS_FIELD_NAME,
-                t("settingsPages.loggingSettings.storePromptsTooltipDefault", {
-                  defaultValue:
-                    "When enabled, prompts will be stored in spend logs for tracking and analysis purposes.",
-                }),
-              ),
+              t("settingsPages.loggingSettings.storePromptsTooltipDefault", {
+                defaultValue:
+                  "When enabled, prompts will be stored in spend logs for tracking and analysis purposes.",
+              }),
             )}
           >
             {({ id, value, onChange, onBlur }) => (
@@ -242,10 +233,7 @@ const LoggingSettingsForm: React.FC<LoggingSettingsFormProps> = ({
               name={field.name}
               label={labelWithHint(
                 t(field.label.key, { defaultValue: field.label.defaultValue }),
-                describeField(
-                  field.name,
-                  t(field.fallbackTooltip.key, { defaultValue: field.fallbackTooltip.defaultValue }),
-                ),
+                t(field.fallbackTooltip.key, { defaultValue: field.fallbackTooltip.defaultValue }),
               )}
             >
               {({ ref, onChange, onBlur, ...control }) =>
@@ -298,9 +286,6 @@ const LoggingSettings: React.FC = () => {
   const { mutate, isPending } = useStoreRequestInSpendLogs();
   const { mutate: deleteField, isPending: isDeletingField } = useDeleteProxyConfigField();
   const { data: proxyConfigData, isLoading: isLoadingConfig } = useProxyConfig(ConfigType.GENERAL_SETTINGS);
-
-  const describeField = (name: string, fallback: string) =>
-    proxyConfigData?.find((field) => field.field_name === name)?.field_description || fallback;
 
   const storedValue = useCallback(
     (name: string) => proxyConfigData?.find((field) => field.field_name === name)?.field_value,
@@ -422,7 +407,6 @@ const LoggingSettings: React.FC = () => {
           ) : (
             <LoggingSettingsForm
               initialValues={initialValues}
-              describeField={describeField}
               isSaving={isPending || isDeletingField}
               onSubmit={handleFormSubmit}
             />

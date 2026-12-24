@@ -589,6 +589,12 @@ export const labelText = (item: MenuItem): string => (typeof item.label === "str
 // Breadcrumb ("Section" / "Page") for the top bar, derived from the same nav config.
 export const getBreadcrumb = (pathname: string, t?: TFunction): { section: string | null; title: string } => {
   const route = routeForPathname(pathname);
+  if (route === "change-password") {
+    return {
+      section: null,
+      title: t ? t("changePassword.title", { defaultValue: "Change Password" }) : "Change Password",
+    };
+  }
   for (const group of menuGroups) {
     for (const item of group.items) {
       const section = sectionLabel(group.groupLabel, t);

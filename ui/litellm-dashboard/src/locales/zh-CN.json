@@ -16068,6 +16068,25 @@
       "daily_with_keys": "按密钥明细",
       "daily_with_models": "按模型明细",
       "daily_with_users": "按用户明细"
+    },
+    "csvHeaders": {
+      "date": "日期",
+      "entity_id": "实体 ID",
+      "entity_alias": "实体别名",
+      "api_key": "API 密钥",
+      "key_alias": "密钥别名",
+      "user_id": "用户 ID",
+      "user_email": "用户邮箱",
+      "model": "模型",
+      "spend": "花费",
+      "flat_cost": "固定费用",
+      "prompt_tokens": "输入 Token 数",
+      "completion_tokens": "输出 Token 数",
+      "api_requests": "请求数",
+      "successful_requests": "成功请求数",
+      "failed_requests": "失败请求数",
+      "cache_read_input_tokens": "缓存读取 Token 数",
+      "cache_creation_input_tokens": "缓存写入 Token 数"
     }
   },
   "passwordPolicy": {

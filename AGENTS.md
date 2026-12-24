@@ -156,3 +156,11 @@ redirects to the HTTPS port.
 
 If something is wrong on 112, fix the package sources, rebuild, and
 reinstall. Never keep a manual hotfix on the host.
+
+Every deployment to 112 is a clean deployment: delete all old data, fully
+uninstall, reinstall from the new package, activate the license again, and
+seed a fresh demo dataset. Do not reuse the old database or license state.
+Before installing, remove old offline package directories, archives,
+checksums and unused images from 112 so they do not consume disk. Verify
+the activation page, license status, login and the affected flows on the
+fresh instance.

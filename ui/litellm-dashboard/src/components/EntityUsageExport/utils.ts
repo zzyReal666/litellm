@@ -41,3 +41,16 @@ export const downloadBlob = (blob: Blob, filename: string): void => {
   document.body.removeChild(a);
   window.URL.revokeObjectURL(url);
 };
+
+
+export const localizeCsvHeaders = async (blob: Blob, format: ExportFormat): Promise<Blob> => {
+  if (format !== "csv" || typeof blob.text !== "function") return blob;
+  const text = await blob.text();
+  const newlineIndex = text.search(/\r?\n/);
+  if (newlineIndex < 0) return blob;
+  const header = text.slice(0, newlineIndex).split(",");
+  const localized = header.map((field) =>
+    i18n.t(`entityUsageExport.csvHeaders.${field}`, { defaultValue: field }),
+  );
+  return new Blob([`${localized.join(",")}${text.slice(newlineIndex)}`], { type: blob.type });
+};
