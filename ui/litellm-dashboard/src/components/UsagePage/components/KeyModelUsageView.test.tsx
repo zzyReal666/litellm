@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import KeyModelUsageView from "./KeyModelUsageView";
+import i18n from "@/lib/i18n";
 import { TopModelData } from "../types";
 
 describe("KeyModelUsageView", () => {
@@ -308,5 +309,22 @@ describe("KeyModelUsageView", () => {
     ];
     render(<KeyModelUsageView topModels={modelsWithMissingFields} />);
     expect(screen.getAllByText("0").length).toBeGreaterThan(0);
+  });
+});
+
+describe("KeyModelUsageView localization", () => {
+  it("shows the table and chart toggles in Chinese", async () => {
+    await i18n.changeLanguage("zh-CN");
+    try {
+      render(
+        <KeyModelUsageView
+          topModels={[{ model: "gpt-4", spend: 1, requests: 1, successful_requests: 1, failed_requests: 0, tokens: 1 }]}
+        />,
+      );
+      expect(screen.getByRole("button", { name: "表格" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "图表" })).toBeInTheDocument();
+    } finally {
+      await i18n.changeLanguage("en");
+    }
   });
 });

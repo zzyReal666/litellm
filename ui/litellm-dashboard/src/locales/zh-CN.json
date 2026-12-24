@@ -2501,7 +2501,8 @@
       "rejectConfirmQuestion": "确定要拒绝 <strong>「{{name}}」</strong>吗？拒绝后该护栏将标记为已拒绝并通知团队。",
       "statusFilterAriaLabel": "按状态筛选",
       "submissionsTab": "提交记录",
-      "viewDetails": "查看详情"
+      "viewDetails": "查看详情",
+      "formGuardrailNameTooLong": "护栏名称不能超过 64 个字符"
     },
     "guardrailGardenTab": "护栏库",
     "guardrailsTab": "护栏",
@@ -2615,7 +2616,8 @@
       "stepDecisionModelConfig": "决策模型配置",
       "endSessionPlaceholder": "例如 3",
       "noAccessToken": "无可用访问令牌",
-      "headroomApiBaseRequired": "Headroom 压缩服务需要填写提供商配置中的 API 基础地址（api_base）"
+      "headroomApiBaseRequired": "Headroom 压缩服务需要填写提供商配置中的 API 基础地址（api_base）",
+      "guardrailNameMaxLength": "护栏名称不能超过 {{max}} 个字符"
     },
     "guardrailOptionalParams": {
       "title": "可选参数",
@@ -9819,7 +9821,8 @@
       "addingButton": "添加中...",
       "addMemberButton": "添加成员",
       "savingButton": "保存中...",
-      "saveChangesButton": "保存更改"
+      "saveChangesButton": "保存更改",
+      "tempBudgetPairRequired": "临时预算增加和到期时间必须同时填写，或都不填写"
     },
     "loggingSettings": {
       "disabledCallbacksTitle": "已禁用的回调",
@@ -12407,7 +12410,8 @@
         "project_id": {
           "label": "项目 ID"
         }
-      }
+      },
+      "keyAliasRuleMessageMaxLength": "密钥名称不能超过 {{max}} 个字符"
     }
   },
   "alerting": {
@@ -15407,7 +15411,9 @@
     "the-user-who-owns-the-key-that-discovered-th": "发现该工具所用密钥的拥有者。按用户别名、用户邮箱、用户 ID 的顺序显示第一个可用值。"
   },
   "keyModelUsageView": {
-    "model-usage": "模型用量"
+    "model-usage": "模型用量",
+    "tableView": "表格",
+    "chartView": "图表"
   },
   "userBanner": {
     "dismiss-banner": "关闭横幅"

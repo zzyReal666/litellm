@@ -143,8 +143,17 @@ type AgentSelectorValue = { agents: string[]; accessGroups: string[] };
 
 const isBlank = (value: unknown): boolean => value === undefined || value === null || value === "";
 
+const KEY_ALIAS_MAX_LENGTH = 64;
+
 const requiredRule = (required: boolean, message: string) => ({
   validate: (value: unknown) => (required && isBlank(value) ? message : true),
+});
+
+const keyAliasRule = (required: boolean, requiredMessage: string, maxLengthMessage: string) => ({
+  validate: (value: unknown) => {
+    if (required && isBlank(value)) return requiredMessage;
+    return typeof value === "string" && value.length > KEY_ALIAS_MAX_LENGTH ? maxLengthMessage : true;
+  },
 });
 
 type LimitValidator = (value: unknown) => true | string;
@@ -1102,19 +1111,29 @@ const CreateKey: React.FC<CreateKeyProps> = ({ team, teams, data, addKey, autoOp
                     }
                     name="key_alias"
                     required
-                    rules={requiredRule(
+                    rules={keyAliasRule(
                       true,
-                      keyOwner === "you"
+                      keyOwner === "you" || keyOwner === "another_user"
                         ? t("organisms.createKeyButton.keyAliasRuleMessageKeyName", {
                             defaultValue: "Please input a key name",
                           })
                         : t("organisms.createKeyButton.keyAliasRuleMessageServiceAccountId", {
                             defaultValue: "Please input a service account ID",
                           }),
+                      t("organisms.createKeyButton.keyAliasRuleMessageMaxLength", {
+                        max: KEY_ALIAS_MAX_LENGTH,
+                        defaultValue: "Key name must be {{max}} characters or fewer",
+                      }),
                     )}
                     help={t("organisms.createKeyButton.helpRequired", { defaultValue: "required" })}
                   >
-                    {(control) => <Input {...control} value={(control.value as string | undefined) ?? ""} />}
+                    {(control) => (
+                      <Input
+                        {...control}
+                        value={(control.value as string | undefined) ?? ""}
+                        maxLength={KEY_ALIAS_MAX_LENGTH}
+                      />
+                    )}
                   </MountedFormField>
 
                   <MountedFormField

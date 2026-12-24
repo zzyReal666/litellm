@@ -15,6 +15,9 @@ import { FormField } from "@/components/shared/form/FormField";
 import { MultiSelect } from "@/components/shared/MultiSelect";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { UtcDateTimeInput } from "@/components/shared/form/UtcDateTimeInput";
+import dayjs from "dayjs";
+import utc from "dayjs/plugin/utc";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { UiLoadingSpinner } from "@/components/ui/ui-loading-spinner";
 import { useZodForm } from "@/lib/forms/useZodForm";
@@ -22,6 +25,8 @@ import {
   buildMemberFormData,
   buildMemberFormValues,
   emptyMemberFormValues,
+  TEMP_BUDGET_PAIR_MESSAGE,
+  tempBudgetPairError,
   type MemberAdditionalField,
   type MemberFieldsConfig,
   type MemberFormValues,
@@ -46,6 +51,8 @@ interface MemberModalProps<T extends BaseMember> {
   mode: "add" | "edit";
   config: ModalConfig;
 }
+
+dayjs.extend(utc);
 
 const isEmailish = (value: string): boolean => value === "" || z.email().safeParse(value).success;
 
@@ -78,7 +85,18 @@ const buildMemberSchema = (config: ModalConfig, t: TFunction): z.ZodType<MemberF
     ...Object.fromEntries((config.additionalFields ?? []).map((field) => [field.name, numericFieldSchema(field, t)])),
   };
 
-  return z.object(shape);
+  return z.object(shape).superRefine((values, ctx) => {
+    const missingField = tempBudgetPairError(values);
+    if (missingField !== null) {
+      ctx.addIssue({
+        code: "custom",
+        path: [missingField],
+        message: t("teamPage.editMembership.tempBudgetPairRequired", {
+          defaultValue: TEMP_BUDGET_PAIR_MESSAGE,
+        }),
+      });
+    }
+  });
 };
 
 const MemberModal = <T extends BaseMember>({
@@ -200,6 +218,16 @@ const MemberModal = <T extends BaseMember>({
                 id={id}
                 value={typeof value === "string" ? value : null}
                 onChange={(next) => onChange(mode === "add" ? next ?? undefined : next)}
+              />
+            );
+          case "utc-datetime":
+            return (
+              <UtcDateTimeInput
+                {...rest}
+                id={id}
+                ref={ref}
+                value={typeof value === "string" && value !== "" ? dayjs.utc(value) : null}
+                onChange={(next) => onChange(next !== null ? next.toISOString() : null)}
               />
             );
           default:

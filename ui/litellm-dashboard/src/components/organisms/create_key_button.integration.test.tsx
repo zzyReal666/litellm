@@ -761,6 +761,25 @@ describe("CreateKey", () => {
       expect(await userSearchInput()).toBeInTheDocument();
     });
 
+    it("shows the key name validation message for another user instead of the service account id message", async () => {
+      await openModal();
+      await userEvent.click(screen.getByRole("radio", { name: "Another User" }));
+      await submit();
+
+      expect(await screen.findByText("Please input a key name")).toBeInTheDocument();
+      expect(screen.queryByText("Please input a service account ID")).not.toBeInTheDocument();
+    });
+
+    it("blocks a key alias longer than 64 characters", async () => {
+      await openModal();
+      const aliasInput = await screen.findByLabelText(/Key Name/);
+      fireEvent.change(aliasInput, { target: { value: "a".repeat(65) } });
+      await submit();
+
+      expect(await screen.findByText(/64 characters max/)).toBeInTheDocument();
+      expect(vi.mocked(keyCreateCall)).not.toHaveBeenCalled();
+    });
+
     it("hides the Another User option from a non-admin", async () => {
       state.authorized = { ...state.authorized, userRole: "Internal User" };
       await openModal();

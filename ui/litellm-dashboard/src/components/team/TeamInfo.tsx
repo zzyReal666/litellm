@@ -992,7 +992,11 @@ const TeamInfoView: React.FC<TeamInfoProps> = ({
       onUpdate(updatedTeamData);
     } catch (error: any) {
       let errMsg = i18n.t("teamPage.teamInfo.failedToUpdateMember", { defaultValue: "Failed to update team member" });
-      if (error?.raw?.detail?.includes("Assigning team admins is a premium feature")) {
+      if (error?.message?.includes("temp_budget_increase and temp_budget_expiry must be set together")) {
+        errMsg = i18n.t("teamPage.editMembership.tempBudgetPairRequired", {
+          defaultValue: "Set both a temporary budget increase and its expiry, or neither",
+        });
+      } else if (error?.raw?.detail?.includes("Assigning team admins is a premium feature")) {
         errMsg = i18n.t("teamPage.teamInfo.assignAdminsEnterprise", {
           defaultValue:
             "Assigning admins is an enterprise-only feature. Please upgrade your 中安云科 AI 安全网关 plan to enable this.",

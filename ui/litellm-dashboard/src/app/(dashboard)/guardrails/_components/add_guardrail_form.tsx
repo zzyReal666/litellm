@@ -87,6 +87,16 @@ import ToolPermissionRulesEditor, { ToolPermissionConfig } from "./tool_permissi
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { buildGuardrailCreateErrorReport } from "./guardrailCreateError";
 
+const GUARDRAIL_NAME_MAX_LENGTH = 64;
+
+const guardrailNameRules = (requiredMessage: string, maxLengthMessage: string) => ({
+  validate: (value: unknown) => {
+    const name = asText(value);
+    if (name === "") return requiredMessage;
+    return name.length > GUARDRAIL_NAME_MAX_LENGTH ? maxLengthMessage : true;
+  },
+});
+
 interface GuardrailPreset {
   provider: string;
   categoryName?: string;
@@ -858,8 +868,12 @@ const AddGuardrailForm: React.FC<AddGuardrailFormProps> = ({ visible, onClose, a
           control={form.control}
           name="guardrail_name"
           label={t("guardrails.addGuardrailForm.guardrailNameLabel", { defaultValue: "Guardrail Name" })}
-          rules={requiredRule(
+          rules={guardrailNameRules(
             t("guardrails.addGuardrailForm.guardrailNameRequired", { defaultValue: "Please enter a guardrail name" }),
+            t("guardrails.addGuardrailForm.guardrailNameMaxLength", {
+              max: GUARDRAIL_NAME_MAX_LENGTH,
+              defaultValue: "Guardrail name must be {{max}} characters or fewer",
+            }),
           )}
         >
           {({ ref, value, ...field }) => (
@@ -870,6 +884,7 @@ const AddGuardrailForm: React.FC<AddGuardrailFormProps> = ({ visible, onClose, a
               placeholder={t("guardrails.addGuardrailForm.guardrailNamePlaceholder", {
                 defaultValue: "Enter a name for this guardrail",
               })}
+              maxLength={GUARDRAIL_NAME_MAX_LENGTH}
             />
           )}
         </GuardrailField>

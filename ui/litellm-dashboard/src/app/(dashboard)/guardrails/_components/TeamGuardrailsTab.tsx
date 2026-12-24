@@ -64,7 +64,13 @@ const getSubmitGuardrailSchema = (t: TFunction) =>
       ),
     guardrail_name: z
       .string()
-      .min(1, t("guardrails.teamGuardrailsTab.formGuardrailNameRequired", { defaultValue: "Enter a guardrail name" })),
+      .min(1, t("guardrails.teamGuardrailsTab.formGuardrailNameRequired", { defaultValue: "Enter a guardrail name" }))
+      .max(
+        64,
+        t("guardrails.teamGuardrailsTab.formGuardrailNameTooLong", {
+          defaultValue: "Guardrail name must be 64 characters or fewer",
+        }),
+      ),
     mode: z.string().min(1, t("guardrails.teamGuardrailsTab.formModeRequired", { defaultValue: "Select a mode" })),
     api_base: z
       .string()

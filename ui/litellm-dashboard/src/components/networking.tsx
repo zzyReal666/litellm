@@ -2768,7 +2768,11 @@ export const teamMemberAddCall = async (accessToken: string, teamId: string, for
         console.warn("Failed to parse error body as JSON:", errorText);
       }
 
-      const rawMessage = parsedError?.detail?.error || "Failed to add team member";
+      const detail = parsedError?.detail;
+      const rawMessage =
+        (typeof detail?.error === "string" && detail.error) ||
+        (Array.isArray(detail) && typeof detail[0]?.msg === "string" && detail[0].msg) ||
+        "Failed to update team member";
       const err = new Error(rawMessage);
       (err as any).raw = parsedError;
       throw err;

@@ -2516,7 +2516,8 @@
       "rejectConfirmQuestion": "Are you sure you want to reject <strong>\"{{name}}\"</strong>? This will mark it as rejected and notify the team.",
       "statusFilterAriaLabel": "Filter by status",
       "submissionsTab": "Submissions",
-      "viewDetails": "View Details"
+      "viewDetails": "View Details",
+      "formGuardrailNameTooLong": "Guardrail name must be 64 characters or fewer"
     },
     "addGuardrailForm": {
       "modalTitle": "Create guardrail",
@@ -2615,7 +2616,8 @@
       "stepDecisionModelConfig": "Decision Model Configuration",
       "endSessionPlaceholder": "e.g. 3",
       "noAccessToken": "No access token available",
-      "headroomApiBaseRequired": "Headroom needs the compression service API base URL in the provider configuration"
+      "headroomApiBaseRequired": "Headroom needs the compression service API base URL in the provider configuration",
+      "guardrailNameMaxLength": "{{max}} characters max"
     },
     "guardrailOptionalParams": {
       "title": "Optional Parameters",
@@ -9819,7 +9821,8 @@
       "addingButton": "Adding...",
       "addMemberButton": "Add Member",
       "savingButton": "Saving...",
-      "saveChangesButton": "Save Changes"
+      "saveChangesButton": "Save Changes",
+      "tempBudgetPairRequired": "Set both a temporary budget increase and its expiry, or neither"
     },
     "loggingSettings": {
       "disabledCallbacksTitle": "Disabled Callbacks",
@@ -12407,7 +12410,8 @@
         "project_id": {
           "label": "Project ID"
         }
-      }
+      },
+      "keyAliasRuleMessageMaxLength": "{{max}} characters max"
     }
   },
   "alerting": {
@@ -15407,7 +15411,9 @@
     "the-user-who-owns-the-key-that-discovered-th": "The user who owns the key that discovered this tool. Displays the first available value: User Alias, User Email, or User ID."
   },
   "keyModelUsageView": {
-    "model-usage": "Model Usage"
+    "model-usage": "Model Usage",
+    "tableView": "Table",
+    "chartView": "Chart"
   },
   "userBanner": {
     "dismiss-banner": "Dismiss banner"
