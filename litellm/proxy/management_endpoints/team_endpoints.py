@@ -3814,12 +3814,6 @@ async def team_member_update(
     if data.team_id is None:
         raise HTTPException(status_code=400, detail={"error": "No team id passed in"})
 
-    if data.role == "admin" and not premium_user:
-        # exactly the same text your proxy throws for add:
-        raise HTTPException(
-            status_code=400,
-            detail="Assigning team admins is a premium feature. You must be a LiteLLM Enterprise user to use this feature. If you have a license please set `LITELLM_LICENSE` in your env. Get a 7 day trial key here: https://www.litellm.ai/#trial. Pricing: https://www.litellm.ai/#pricing",
-        )
     if data.user_id is None and data.user_email is None:
         raise HTTPException(
             status_code=400,
@@ -3836,6 +3830,22 @@ async def team_member_update(
             detail={"error": f"Team id={data.team_id} does not exist in db"},
         )
     existing_team_row: Final = LiteLLM_TeamTable.model_validate(_existing_team_row.model_dump())
+
+    if data.role == "admin" and not premium_user:
+        existing_member: Final = next(
+            (
+                member
+                for member in existing_team_row.members_with_roles or []
+                if (data.user_id is not None and member.user_id == data.user_id)
+                or (data.user_email is not None and member.user_email == data.user_email)
+            ),
+            None,
+        )
+        if existing_member is None or existing_member.role != "admin":
+            raise HTTPException(
+                status_code=400,
+                detail="Assigning team admins is a premium feature. You must be a LiteLLM Enterprise user to use this feature. If you have a license please set `LITELLM_LICENSE` in your env. Get a 7 day trial key here: https://www.litellm.ai/#trial. Pricing: https://www.litellm.ai/#pricing",
+            )
 
     ## CHECK IF USER IS PROXY ADMIN OR TEAM ADMIN OR ORG ADMIN
 

@@ -21,26 +21,10 @@ from litellm.proxy.management_endpoints.team_endpoints import (
 
 
 @pytest.mark.asyncio
-async def test_ateam_member_update_admin_requires_premium(monkeypatch):
-    # Arrange: patch prisma_client and premium_user
-    monkeypatch.setattr(proxy_server, "prisma_client", object())
+async def test_team_member_update_promoting_member_to_admin_requires_premium(happy_path_upsert, monkeypatch):
     monkeypatch.setattr(proxy_server, "premium_user", False)
+    data, request, auth = _member_update_request(role="admin")
 
-    # Create a request body that tries to set role=admin
-    data = TeamMemberUpdateRequest(
-        team_id="team-1234",
-        user_id="user-1",
-        user_email=None,
-        role="admin",
-        max_budget_in_team=None,
-    )
-    scope = {"type": "http", "method": "POST", "path": "/team/member_update"}
-    request = Request(scope)
-
-    # We don't need a full auth object since premium check happens before auth is used
-    auth = object()
-
-    # Act & Assert: expect HTTPException 400 with the exact premium feature message
     with pytest.raises(HTTPException) as exc_info:
         await team_member_update(data, request, auth)
 
@@ -51,6 +35,47 @@ async def test_ateam_member_update_admin_requires_premium(monkeypatch):
         "Pricing: https://www.litellm.ai/#pricing"
     )
     assert exc_info.value.detail == expected_msg
+    happy_path_upsert.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_team_member_update_keeps_existing_admin_without_premium(monkeypatch):
+    team_row = LiteLLM_TeamTable(
+        team_id="team-1234",
+        members_with_roles=[Member(user_id="user-1", role="admin")],
+        metadata={},
+    )
+    prisma_client = MagicMock()
+    prisma_client.db.litellm_teamtable.find_unique = AsyncMock(return_value=team_row)
+    prisma_client.db.litellm_teamtable.update = AsyncMock()
+
+    class _FakeTx:
+        litellm_teamtable = prisma_client.db.litellm_teamtable
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *args):
+            return False
+
+        async def query_raw(self, sql, team_id):
+            return [] if sql == TEAM_ADVISORY_LOCK_SQL else [{"members_with_roles": team_row.model_dump()["members_with_roles"]}]
+
+    prisma_client.tx = MagicMock(return_value=_FakeTx())
+    monkeypatch.setattr(proxy_server, "prisma_client", prisma_client)
+    monkeypatch.setattr(proxy_server, "premium_user", False)
+    monkeypatch.setattr(
+        team_endpoints,
+        "team_info",
+        AsyncMock(return_value={"team_info": team_row, "team_memberships": []}),
+    )
+    upsert_mock = AsyncMock()
+    monkeypatch.setattr(team_endpoints, "upsert_budget_and_membership", upsert_mock)
+    data, request, auth = _member_update_request(role="admin", max_budget_in_team=10.0)
+
+    await team_member_update(data, request, auth)
+
+    upsert_mock.assert_awaited_once()
 
 
 @pytest.fixture
@@ -100,8 +125,8 @@ def happy_path_upsert(monkeypatch):
     return upsert_mock
 
 
-def _member_update_request(**overrides):
-    data = TeamMemberUpdateRequest(team_id="team-1234", user_id="user-1", role="user", **overrides)
+def _member_update_request(*, role: str = "user", **overrides):
+    data = TeamMemberUpdateRequest(team_id="team-1234", user_id="user-1", role=role, **overrides)
     request = Request({"type": "http", "method": "POST", "path": "/team/member_update"})
     auth = UserAPIKeyAuth(user_role=LitellmUserRoles.PROXY_ADMIN.value, user_id="admin")
     return data, request, auth
