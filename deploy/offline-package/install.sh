@@ -27,8 +27,12 @@ ASSUME_YES="${ASSUME_YES:-0}"
 SKIP_DOCKER="${SKIP_DOCKER:-0}"
 SKIP_ADMIN="${SKIP_ADMIN:-0}"
 ENABLE_HTTPS="${ENABLE_HTTPS:-1}"
+HTTPS_PORT_REQUESTED="${HTTPS_PORT:-}"
+HTTP_PORT_REQUESTED="${HTTP_PORT:-}"
 HTTPS_PORT="${HTTPS_PORT:-443}"
 HTTP_PORT="${HTTP_PORT:-80}"
+HTTPS_PORT_OVERRIDE="${HTTPS_PORT_OVERRIDE:-${HTTPS_PORT_REQUESTED}}"
+HTTP_PORT_OVERRIDE="${HTTP_PORT_OVERRIDE:-${HTTP_PORT_REQUESTED}}"
 CERT_SOURCE="${CERT_SOURCE:-selfsigned}"
 TLS_CERT_PATH_INPUT="${TLS_CERT_PATH:-}"
 TLS_KEY_PATH_INPUT="${TLS_KEY_PATH:-}"
@@ -163,8 +167,8 @@ while [[ $# -gt 0 ]]; do
     --skip-admin) SKIP_ADMIN=1; shift ;;
   --https) ENABLE_HTTPS=1; shift ;;
   --no-https) ENABLE_HTTPS=0; shift ;;
-  --https-port) HTTPS_PORT="$2"; shift 2 ;;
-  --http-port) HTTP_PORT="$2"; shift 2 ;;
+  --https-port) HTTPS_PORT="$2"; HTTPS_PORT_OVERRIDE="$2"; shift 2 ;;
+  --http-port) HTTP_PORT="$2"; HTTP_PORT_OVERRIDE="$2"; shift 2 ;;
   --cert) CERT_SOURCE=provided; TLS_CERT_PATH_INPUT="$2"; shift 2 ;;
   --key) CERT_SOURCE=provided; TLS_KEY_PATH_INPUT="$2"; shift 2 ;;
     --no-seed) SEED_MODELS=0; shift ;;
@@ -344,7 +348,7 @@ load_with_progress() {
 
 images_present() {
   local missing=0 img
-  for img in litellm-zhcn:v1.106.0-zh.69 headroom-offline:v1.106.0-zh.8 postgres:16.4 redis:7.4.2-alpine prom/prometheus:v2.55.1 nginx:1.27-alpine; do
+  for img in litellm-zhcn:v1.106.0-zh.70 headroom-offline:v1.106.0-zh.8 postgres:16.4 redis:7.4.2-alpine prom/prometheus:v2.55.1 nginx:1.27-alpine; do
     docker image inspect "${img}" >/dev/null 2>&1 || missing=1
   done
   return "${missing}"
@@ -447,6 +451,8 @@ if [[ -f "${INSTALL_DIR}/.env" ]] && env_file_valid "${INSTALL_DIR}/.env"; then
   set -a
   source "${INSTALL_DIR}/.env"
   set +a
+  if [[ -n "${HTTPS_PORT_OVERRIDE}" ]]; then HTTPS_PORT="${HTTPS_PORT_OVERRIDE}"; fi
+  if [[ -n "${HTTP_PORT_OVERRIDE}" ]]; then HTTP_PORT="${HTTP_PORT_OVERRIDE}"; fi
 else
   if [[ -f "${INSTALL_DIR}/.env" ]]; then
     backup="${INSTALL_DIR}/.env.broken.$(date +%Y%m%d_%H%M%S)"
