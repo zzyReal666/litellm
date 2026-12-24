@@ -163,4 +163,4 @@ seed a fresh demo dataset. Do not reuse the old database or license state.
 Before installing, remove old offline package directories, archives,
 checksums and unused images from 112 so they do not consume disk. Verify
 the activation page, license status, login and the affected flows on the
-fresh instance. Do not pass a fixed `--ui-password`; omit it so the installer generates a random password, record that password for verification, and never reuse a canned test password across deployments.
+fresh instance. A fixed test admin password is acceptable, but every deployment must still start blank: delete data and prior license activation state, reinstall, and go through manual license activation before testing. Never pre-restore a previous authorization bundle to skip activation. If the license cannot be imported again, obtain a license for the new request code or fix the activation flow instead of silently reusing the old activation. For repeatable blank installs, restore a clean OS snapshot that has no Litellm install and no license state.
