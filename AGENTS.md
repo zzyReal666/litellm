@@ -163,4 +163,4 @@ seed a fresh demo dataset. Do not reuse the old database or license state.
 Before installing, remove old offline package directories, archives,
 checksums and unused images from 112 so they do not consume disk. Verify
 the activation page, license status, login and the affected flows on the
-fresh instance.
+fresh instance. Do not pass a fixed `--ui-password`; omit it so the installer generates a random password, record that password for verification, and never reuse a canned test password across deployments.
