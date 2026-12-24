@@ -1046,6 +1046,19 @@ def _product_license_grants_premium(license_check: Any) -> bool:
 
 premium_user: bool = _product_license_grants_premium(_license_check)
 premium_user_data: Optional["EnterpriseLicenseData"] = _license_check.airgapped_license_data
+
+
+def refresh_premium_user_for_product_license() -> None:
+    global premium_user
+    if premium_user:
+        return
+    if not _product_license_grants_premium(_license_check):
+        return
+    premium_user = True
+    try:
+        proxy_logging_obj.premium_user = True
+    except NameError:
+        pass
 global_max_parallel_request_retries_env: Final[str | None] = os.getenv("LITELLM_GLOBAL_MAX_PARALLEL_REQUEST_RETRIES")
 proxy_state: Final = ProxyState()
 SENSITIVE_DATA_MASKER: Final = SensitiveDataMasker()

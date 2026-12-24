@@ -62,4 +62,7 @@ async def import_product_license(
     except ProductLicenseImportError as exc:
         verbose_proxy_logger.warning("product license import rejected: %s", exc)
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+    from litellm.proxy.proxy_server import refresh_premium_user_for_product_license
+
+    refresh_premium_user_for_product_license()
     return ProductLicenseImportResponse(message="授权成功", license=status_to_response(status))
