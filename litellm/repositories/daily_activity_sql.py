@@ -385,13 +385,16 @@ def build_export_sql(
 ) -> SqlQuery:
     _bounded_limit(batch_size)
     where_clause, where_params = build_where_clause(scope)
-    group_key, output_key, user_fields, type_joins = _export_grouping(export_type)
+    is_user: Final = scope.table is DailyActivityTable.USER
+    group_key, output_key, user_fields, type_joins = _export_grouping(export_type, is_user=is_user)
     grouping_keys: Final = (
         f"scoped.date, COALESCE(scoped.\"{scope.entity_id_field}\", '')",
         *((group_key,) if export_type is not ExportType.DAILY else ()),
     )
     entity_joins: Final = (
-        ('LEFT JOIN "LiteLLM_TeamTable" tt ON tt.team_id = scoped.team_id',)
+        ('LEFT JOIN "LiteLLM_UserTable" owner ON owner.user_id = scoped.user_id',)
+        if is_user
+        else ('LEFT JOIN "LiteLLM_TeamTable" tt ON tt.team_id = scoped.team_id',)
         if scope.table is DailyActivityTable.TEAM
         else ('LEFT JOIN "LiteLLM_OrganizationTable" ot ON ot.organization_id = scoped.organization_id',)
         if scope.table is DailyActivityTable.ORGANIZATION
@@ -399,7 +402,11 @@ def build_export_sql(
     )
     joins: Final = (*type_joins, *entity_joins)
     alias_expression: Final = (
-        "MAX(tt.team_alias)"
+        """CASE WHEN COALESCE(scoped.user_id, '') = '' THEN '未分配用户'
+                WHEN MAX(owner.user_id) IS NULL THEN '已删除用户'
+                ELSE COALESCE(MAX(NULLIF(owner.user_alias, '')), MAX(owner.user_email), MAX(owner.user_id)) END"""
+        if is_user
+        else "MAX(tt.team_alias)"
         if scope.table is DailyActivityTable.TEAM
         else "MAX(ot.organization_alias)"
         if scope.table is DailyActivityTable.ORGANIZATION
@@ -415,11 +422,10 @@ def build_export_sql(
     sentinel_clause: Final = f" AND api_key <> ${sentinel_param}" if sentinel_param is not None else ""
     table: Final = PRISMA_TO_PG_TABLE[scope.table]
     flat_cost: Final = _ptu_flat_cost_select(scope.table, aggregate=False)
+    source: Final = f'SELECT * FROM "{table}" WHERE {where_clause}{sentinel_clause}'
+    scoped_sql: Final = _user_summary_source(source) if scope.user_summary else source
     sql: Final = f"""
-        WITH scoped AS (
-            SELECT * FROM "{table}"
-            WHERE {where_clause}{sentinel_clause}
-        )
+        WITH scoped AS ({scoped_sql})
         SELECT
             scoped.date,
             COALESCE(scoped."{scope.entity_id_field}", '') AS entity_id,
@@ -454,12 +460,30 @@ def build_export_sql(
     )
 
 
-def _export_grouping(export_type: ExportType) -> tuple[str, str, str, tuple[str, ...]]:
-    if export_type is ExportType.DAILY:
+def _user_summary_source(source: str) -> str:
+    return f"""
+        SELECT $1::text AS date, COALESCE(activity.user_id, account.user_id) AS user_id,
+               activity.spend, activity.prompt_tokens, activity.completion_tokens,
+               activity.api_requests, activity.successful_requests, activity.failed_requests,
+               activity.cache_read_input_tokens, activity.cache_creation_input_tokens
+        FROM ({source}) activity
+        FULL JOIN "LiteLLM_UserTable" account ON account.user_id = activity.user_id
+    """
+
+
+def _export_grouping(
+    export_type: ExportType, *, is_user: bool
+) -> tuple[str, str, str, tuple[str, ...]]:
+    identity: Final = (
+        "MAX(NULLIF(scoped.user_id, '')) AS user_id, MAX(owner.user_email) AS user_email"
+        if is_user
+        else "NULL::text AS user_id, NULL::text AS user_email"
+    )
+    if export_type is ExportType.DAILY or (is_user and export_type is ExportType.DAILY_WITH_USERS):
         return (
-            "''",
+            "COALESCE(scoped.user_id, '')" if export_type is ExportType.DAILY_WITH_USERS else "''",
             "NULL::text",
-            "NULL::text AS key_alias, NULL::text AS user_id, NULL::text AS user_email",
+            f"NULL::text AS key_alias, {identity}",
             (),
         )
     if export_type is ExportType.DAILY_WITH_KEYS:
@@ -467,7 +491,11 @@ def _export_grouping(export_type: ExportType) -> tuple[str, str, str, tuple[str,
             "scoped.api_key",
             "NULLIF(scoped.api_key, '')",
             "MAX(COALESCE(vt.key_alias, dvt.key_alias)) AS key_alias, "
-            "MAX(COALESCE(vt.user_id, dvt.user_id)) AS user_id, MAX(u.user_email) AS user_email",
+            + (
+                identity
+                if is_user
+                else "MAX(COALESCE(vt.user_id, dvt.user_id)) AS user_id, MAX(u.user_email) AS user_email"
+            ),
             (
                 'LEFT JOIN "LiteLLM_VerificationToken" vt ON vt.token = scoped.api_key',
                 """LEFT JOIN LATERAL (
@@ -484,7 +512,7 @@ def _export_grouping(export_type: ExportType) -> tuple[str, str, str, tuple[str,
         return (
             "COALESCE(scoped.model, '')",
             "NULL::text",
-            "NULL::text AS key_alias, NULL::text AS user_id, NULL::text AS user_email",
+            f"NULL::text AS key_alias, {identity}",
             (),
         )
     if export_type is ExportType.DAILY_WITH_USERS:

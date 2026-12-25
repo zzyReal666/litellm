@@ -82,7 +82,7 @@ export default function UsageStatStrip({
             pending={loading}
             hint={
               totals.successRate === null
-                ? undefined
+                ? i18n.t("userSummary.noRate")
                 : i18n.t("usageStatStrip.successRate", {
                     defaultValue: "{{rate}}% success rate",
                     rate: totals.successRate.toFixed(1),

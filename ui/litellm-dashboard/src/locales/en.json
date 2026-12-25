@@ -15067,6 +15067,24 @@
     "restricted-sso-group": "Restricted SSO Group",
     "update-ui-access-control": "Update UI Access Control"
   },
+  "userSummary": {
+    "title": "All users usage summary",
+    "name": "Name",
+    "id": "User ID",
+    "email": "Email",
+    "requests": "Requests",
+    "success": "Successful",
+    "failed": "Failed",
+    "rate": "Success rate",
+    "tokens": "Total tokens",
+    "spend": "Spend",
+    "total": "Total",
+    "na": "N/A",
+    "noRate": "Success rate N/A",
+    "export": "Export summary CSV",
+    "loading": "Loading usage…",
+    "error": "Could not load usage. Close and retry."
+  },
   "usageStatStrip": {
     "total-requests": "Total Requests",
     "total-tokens": "Total Tokens",

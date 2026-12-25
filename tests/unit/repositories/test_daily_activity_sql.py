@@ -365,7 +365,7 @@ def test_export_groups_by_requested_key_and_binds_cursor_after_scope(
     export_type: ExportType, group_key: str, key_filter: str, joins: str
 ) -> None:
     query = build_export_sql(
-        _scope(entity_ids=None),
+        _scope(table=DailyActivityTable.TEAM, entity_ids=None),
         export_type=export_type,
         after=ExportCursor(date="2026-01-12", entity_id="user-2", group_key="group-3"),
         batch_size=2,
@@ -374,9 +374,9 @@ def test_export_groups_by_requested_key_and_binds_cursor_after_scope(
     assert group_key in query.sql
     assert key_filter in query.sql
     assert joins in query.sql
-    assert "(scoped.date, COALESCE(scoped.\"user_id\", '')," in query.sql
+    assert "(scoped.date, COALESCE(scoped.\"team_id\", '')," in query.sql
     order_keys: Final = (
-        "scoped.date, COALESCE(scoped.\"user_id\", '')",
+        "scoped.date, COALESCE(scoped.\"team_id\", '')",
         *((group_key,) if export_type is not ExportType.DAILY else ()),
     )
     assert f"ORDER BY {', '.join(order_keys)}" in query.sql
@@ -395,7 +395,9 @@ def test_export_groups_by_requested_key_and_binds_cursor_after_scope(
 
 @pytest.mark.parametrize("export_type", [ExportType.DAILY_WITH_KEYS, ExportType.DAILY_WITH_USERS])
 def test_export_uses_latest_deleted_key_metadata(export_type: ExportType) -> None:
-    query = build_export_sql(_scope(entity_ids=None), export_type=export_type, after=None, batch_size=2)
+    query: Final = build_export_sql(
+        _scope(table=DailyActivityTable.TEAM, entity_ids=None), export_type=export_type, after=None, batch_size=2
+    )
 
     assert 'FROM "LiteLLM_DeletedVerificationToken"' in query.sql
     assert "ORDER BY deleted_at DESC" in query.sql

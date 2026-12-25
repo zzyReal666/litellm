@@ -1368,6 +1368,12 @@ export const dailyActivityModelTopKeysCall = (
     }),
   });
 
+export const userUsageSummaryCall = (req: DailyActivityRequest) =>
+  apiClient.get<unknown>("/user/daily/activity/export", {
+    accessToken: req.accessToken,
+    query: dailyActivityQuery("user", req, { user_summary: true, format: "json" }),
+  });
+
 export const dailyActivityExportCall = (
   entity: DailyActivityEntity,
   req: DailyActivityRequest,

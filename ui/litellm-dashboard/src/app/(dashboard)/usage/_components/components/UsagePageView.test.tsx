@@ -60,6 +60,7 @@ vi.mock("@/components/networking", () => ({
   dailyActivityKeySearchCall: vi.fn(),
   dailyActivityModelTopKeysCall: vi.fn(),
   dailyActivityExportCall: vi.fn(),
+  userUsageSummaryCall: vi.fn(),
   gatewayDailyActivityCall: vi.fn(),
   tagListCall: vi.fn(),
 }));
@@ -1010,6 +1011,42 @@ describe("UsagePage", () => {
       expect(dupElements).toHaveLength(1);
       // Unique user should also appear
       expect(screen.getByText("UniqueUser (user-unique)")).toBeInTheDocument();
+    });
+
+    it("uses personal counts after switching away from gateway totals", async () => {
+      renderWithProviders(<UsagePage {...defaultProps} />);
+      await waitFor(() => expect(totalRequestsCell()).toHaveTextContent("424,242"));
+      await openUserSelect();
+      await userEvent.setup().click(screen.getByText("Alice (user-001)"));
+      await waitFor(() => expect(totalRequestsCell()).toHaveTextContent("1,500"));
+      expect(totalRequestsCell()).toHaveTextContent("1,450 ok");
+      expect(totalRequestsCell()).toHaveTextContent("50 failed");
+      expect(screen.queryByTestId("gateway-requests-by-endpoint")).not.toBeInTheDocument();
+    });
+
+    it("keeps zero usage and distinct deleted IDs in the all-user total", async () => {
+      const row = {
+        entity_alias: "已删除用户", user_email: null, api_requests: 2, successful_requests: 1,
+        failed_requests: 1, prompt_tokens: 3, completion_tokens: 4, spend: 0.01,
+      };
+      vi.mocked(networking.userUsageSummaryCall).mockResolvedValue([
+        { ...row, entity_id: "prior-a" }, { ...row, entity_id: "prior-b" },
+        { ...row, entity_id: "", entity_alias: "未分配用户" },
+        { ...row, entity_id: "idle", entity_alias: "Idle", api_requests: 0, successful_requests: 0,
+          failed_requests: 0, prompt_tokens: 0, completion_tokens: 0, spend: 0 },
+      ]);
+      renderWithProviders(<UsagePage {...defaultProps} />);
+      await userEvent.setup().click(await screen.findByRole("button", {name: "All users usage summary"}));
+      const table = within(await screen.findByRole("dialog"));
+      expect(await table.findByText("prior-a")).toBeVisible();
+      expect(table.getByText("prior-b")).toBeVisible();
+      expect(table.getByText("未分配用户")).toBeVisible();
+      expect(table.getByText("N/A")).toBeVisible();
+      const total = within(table.getByRole("row", { name: /^Total / }));
+      expect(total.getByText("6")).toBeVisible();
+      expect(total.getByText("50.00%")).toBeVisible();
+      expect(total.getByText("21")).toBeVisible();
+      expect(total.getByText("0.03")).toBeVisible();
     });
 
     it("should pass selected userId to aggregated call", async () => {

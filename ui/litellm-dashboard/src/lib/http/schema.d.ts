@@ -53065,6 +53065,7 @@ export interface operations {
         parameters: {
             query?: {
                 export_type?: components["schemas"]["ExportType"];
+                user_summary?: boolean;
                 format?: "csv" | "json";
                 agent_ids?: string | null;
                 start_date?: string | null;
@@ -58357,6 +58358,7 @@ export interface operations {
         parameters: {
             query?: {
                 export_type?: components["schemas"]["ExportType"];
+                user_summary?: boolean;
                 format?: "csv" | "json";
                 end_user_ids?: string | null;
                 start_date?: string | null;
@@ -59392,6 +59394,7 @@ export interface operations {
         parameters: {
             query?: {
                 export_type?: components["schemas"]["ExportType"];
+                user_summary?: boolean;
                 format?: "csv" | "json";
                 end_user_ids?: string | null;
                 start_date?: string | null;
@@ -69309,6 +69312,7 @@ export interface operations {
         parameters: {
             query?: {
                 export_type?: components["schemas"]["ExportType"];
+                user_summary?: boolean;
                 format?: "csv" | "json";
                 organization_ids?: string | null;
                 start_date?: string | null;
@@ -74611,6 +74615,7 @@ export interface operations {
         parameters: {
             query?: {
                 export_type?: components["schemas"]["ExportType"];
+                user_summary?: boolean;
                 format?: "csv" | "json";
                 start_date?: string | null;
                 end_date?: string | null;
@@ -75305,6 +75310,7 @@ export interface operations {
         parameters: {
             query?: {
                 export_type?: components["schemas"]["ExportType"];
+                user_summary?: boolean;
                 format?: "csv" | "json";
                 team_ids?: string | null;
                 start_date?: string | null;
@@ -77660,6 +77666,7 @@ export interface operations {
         parameters: {
             query?: {
                 export_type?: components["schemas"]["ExportType"];
+                user_summary?: boolean;
                 format?: "csv" | "json";
                 /** @description Start date in YYYY-MM-DD format */
                 start_date?: string | null;

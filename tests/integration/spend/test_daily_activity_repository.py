@@ -2,7 +2,7 @@ import os
 import uuid
 from collections.abc import AsyncIterator, Mapping
 from contextlib import asynccontextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from math import isclose
 from pathlib import Path
 from types import MappingProxyType
@@ -661,3 +661,28 @@ async def test_team_exclusion_keeps_null_and_empty_entity_rows() -> None:
         daily: Final = await repository.daily_rows(scope, page=1, page_size=10)
         assert daily.total_count == 3
         assert {row.api_key for row in daily.rows} == {"key-excluded-null", "key-excluded-empty", "key-excluded-normal"}
+
+
+@pytest.mark.asyncio
+async def test_user_export_preserves_historical_ownership_and_includes_idle_accounts() -> None:
+    async with _daily_activity_database() as database:
+        repository: Final = _repository(database)
+        await database.execute_raw(
+            """INSERT INTO "LiteLLM_UserTable" (user_id, user_alias, models) VALUES ('idle', 'Idle', '{}')"""
+        )
+        await database.execute_raw(
+            """UPDATE "LiteLLM_DailyUserSpend" SET user_id = CASE api_key
+                WHEN 'key-a' THEN 'former-a' WHEN 'key-b' THEN 'former-b'
+                WHEN 'key-c' THEN '' ELSE user_id END"""
+        )
+        scope: Final = replace(_scope(DailyActivityTable.USER, "user_id", "user-1"), entity_ids=None)
+        for mode in (ExportType.DAILY, ExportType.DAILY_WITH_KEYS, ExportType.DAILY_WITH_MODELS):
+            rows: Final = tuple([row async for row in repository.export_rows(scope, export_type=mode)])
+            assert {row.user_id for row in rows if row.entity_alias == "已删除用户"} == {"former-a", "former-b"}
+            assert {row.user_email for row in rows if row.user_id == "user-1"} == {"user@example.com"}
+            assert sum(row.api_requests for row in rows if row.entity_alias == "未分配用户") == 1
+        summary: Final = {
+            row.entity_id: row.api_requests
+            async for row in repository.export_rows(replace(scope, user_summary=True), export_type=ExportType.DAILY)
+        }
+        assert summary == {"former-a": 1, "former-b": 1, "": 1, "idle": 0, "user-1": 2}

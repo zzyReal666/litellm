@@ -26,6 +26,7 @@ import { hasCapability } from "@/utils/capabilities";
 import { all_admin_roles, internalUserRoles } from "@/utils/roles";
 import { ActivityMetrics, processActivityData } from "@/components/activity_metrics";
 import CloudZeroExportModal from "@/components/cloudzero_export_modal";
+import UserSummary from "./UserSummary";
 import UserDropdown from "@/components/common_components/UserDropdown";
 import EntityUsageExportModal from "@/components/EntityUsageExport";
 import KeyActivityPanel from "@/components/UsagePage/components/KeyActivityPanel";
@@ -192,15 +193,15 @@ const UsagePage: React.FC<UsagePageProps> = ({ teams, organizations }) => {
   });
   // Tag data is deployment-wide with no per-user dimension, so Top agents only appears where the
   // rest of the page is deployment-wide too: an admin's global view with no user selected.
-  const showTopAgents = isAdmin && usageView === "global" && effectiveUserId === null;
+  const showGlobalMetrics = isAdmin && usageView === "global" && effectiveUserId === null;
   const tagDailyRequest = useMemo<DailyActivityRequest | null>(
     () => (accessToken && startTime && endTime ? { accessToken, startTime, endTime, entityIds: null } : null),
     [accessToken, startTime, endTime],
   );
   const { data: tagDailyRaw, loading: tagDailyLoading } = useAggregatedDailyActivity({
     fetch: () => ENTITY_API.tag.aggregated(tagDailyRequest as DailyActivityRequest),
-    enabled: tagDailyRequest !== null && showTopAgents,
-    deps: [accessToken, startTime, endTime, showTopAgents],
+    enabled: tagDailyRequest !== null && showGlobalMetrics,
+    deps: [accessToken, startTime, endTime, showGlobalMetrics],
   });
   const tagDaily = useMemo(() => toDailyData(tagDailyRaw), [tagDailyRaw]);
   const [agentActivityTags, setAgentActivityTags] = useState<readonly string[] | undefined>(undefined);
@@ -217,7 +218,7 @@ const UsagePage: React.FC<UsagePageProps> = ({ teams, organizations }) => {
   );
   const gatewayFetchIdRef = useRef(0);
   useEffect(() => {
-    if (!isAdmin || !gatewayRequest) return;
+    if (!showGlobalMetrics || !gatewayRequest) return;
     const fetchId = ++gatewayFetchIdRef.current;
     gatewayDailyActivityCall(gatewayRequest.accessToken, gatewayRequest.startTime, gatewayRequest.endTime)
       .then((data) => {
@@ -228,9 +229,9 @@ const UsagePage: React.FC<UsagePageProps> = ({ teams, organizations }) => {
         if (gatewayFetchIdRef.current !== fetchId) return;
         setGatewayActivityData(null);
       });
-  }, [isAdmin, gatewayRequest, currentGatewayRangeKey]);
+  }, [showGlobalMetrics, gatewayRequest, currentGatewayRangeKey]);
 
-  const gatewayActivity = selectGatewayActivity(isAdmin, gatewayActivityData, currentGatewayRangeKey);
+  const gatewayActivity = selectGatewayActivity(showGlobalMetrics, gatewayActivityData, currentGatewayRangeKey);
 
   const userSpendData = useMemo(
     () => ({
@@ -260,7 +261,7 @@ const UsagePage: React.FC<UsagePageProps> = ({ teams, organizations }) => {
     () => rollUpBreakdown(userSpendData.results, "providers").map(({ key, ...row }) => ({ provider: key, ...row })),
     [userSpendData.results],
   );
-  const { data: tagSummary, isLoading: tagSummaryLoading } = useTagSummary(startTime, endTime, showTopAgents);
+  const { data: tagSummary, isLoading: tagSummaryLoading } = useTagSummary(startTime, endTime, showGlobalMetrics);
 
   // Calculate top API keys from the breakdown data
   const topKeys = useMemo<TopKeyItem[]>(
@@ -331,6 +332,9 @@ const UsagePage: React.FC<UsagePageProps> = ({ teams, organizations }) => {
             <div className="w-64">
               <UserDropdown value={selectedUserId} onChange={setSelectedUserId} />
             </div>
+          )}
+          {showGlobalMetrics && dailyActivityRequest && (
+            <UserSummary request={dailyActivityRequest} />
           )}
           <AdvancedDatePicker value={dateValue} onValueChange={handleDateChange} />
         </div>
@@ -423,7 +427,7 @@ const UsagePage: React.FC<UsagePageProps> = ({ teams, organizations }) => {
                       ) : null
                     }
                     topAgents={
-                      showTopAgents ? (
+                      showGlobalMetrics ? (
                         <TopAgents
                           rows={tagSummary}
                           daily={tagDaily}

@@ -1330,3 +1330,13 @@ def test_export_content_disposition_is_ascii_and_built_from_canonical_dates(
     disposition: Final = response.headers["content-disposition"]
     assert disposition == 'attachment; filename="team-usage-2025-01-01-2025-01-02-daily.csv"'
     assert disposition.isascii()
+
+
+def test_user_summary_requires_unfiltered_admin_scope(daily_activity_client: tuple[TestClient, _FakeRepository]) -> None:
+    client, _ = daily_activity_client
+    path: Final = "/user/daily/activity/export"
+    params: Final = {**_DATE_PARAMS, "user_summary": "true", "format": "json"}
+    headers: Final = {"x-user-role": LitellmUserRoles.INTERNAL_USER.value, "x-user-id": "user-a"}
+    assert client.get(path, params=params, headers=headers).status_code == 403
+    assert client.get(path, params={**params, "user_id": "user-a"}).status_code == 403
+    assert client.get(path, params=params).status_code == 200

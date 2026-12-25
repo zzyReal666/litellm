@@ -460,6 +460,7 @@ def _register_export_route(router: APIRouter, resolver: EntityScopeResolver, pre
         repository: Annotated[DailyActivityRepository, Depends(get_daily_activity_repository)],
         prisma_client: Annotated[PrismaClient, Depends(get_daily_activity_prisma_client)],
         export_type: Annotated[ExportType, Query()] = ExportType.DAILY,
+        user_summary: Annotated[bool, Query()] = False,
         file_format: Annotated[Literal["csv", "json"], Query(alias="format")] = "csv",
     ) -> StreamingResponse:
         try:
@@ -470,7 +471,15 @@ def _register_export_route(router: APIRouter, resolver: EntityScopeResolver, pre
                 prisma_client,
                 user_aggregated=False,
             )
-            rows: Final = repository.export_rows(resolved.scope, export_type=export_type)
+            if user_summary and (
+                resolver is not USER_RESOLVER or resolved.scope.entity_ids is not None
+            ):
+                raise HTTPException(status_code=403, detail="All-user access required")
+            if user_summary and export_type is not ExportType.DAILY:
+                raise HTTPException(status_code=400, detail="Summary requires daily export")
+            rows: Final = repository.export_rows(
+                replace(resolved.scope, user_summary=user_summary), export_type=export_type
+            )
             first_row: Final = await anext(rows, None)
             return StreamingResponse(
                 _stream_export_rows(first_row, rows, file_format),
