@@ -21,21 +21,13 @@ from litellm.proxy.management_endpoints.team_endpoints import (
 
 
 @pytest.mark.asyncio
-async def test_team_member_update_promoting_member_to_admin_requires_premium(happy_path_upsert, monkeypatch):
+async def test_team_member_update_promoting_member_to_admin_needs_no_premium(happy_path_upsert, monkeypatch):
     monkeypatch.setattr(proxy_server, "premium_user", False)
     data, request, auth = _member_update_request(role="admin")
 
-    with pytest.raises(HTTPException) as exc_info:
-        await team_member_update(data, request, auth)
+    await team_member_update(data, request, auth)
 
-    assert exc_info.value.status_code == 400
-    expected_msg = (
-        "Assigning team admins is a premium feature. You must be a LiteLLM Enterprise user to use this feature. "
-        "If you have a license please set `LITELLM_LICENSE` in your env. Get a 7 day trial key here: https://www.litellm.ai/#trial. "
-        "Pricing: https://www.litellm.ai/#pricing"
-    )
-    assert exc_info.value.detail == expected_msg
-    happy_path_upsert.assert_not_awaited()
+    happy_path_upsert.assert_awaited_once()
 
 
 @pytest.mark.asyncio
