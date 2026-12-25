@@ -150,7 +150,7 @@ const CreateSearchTool: React.FC<CreateSearchToolProps> = ({
         onCreateSuccess(response);
       }
     } catch (error) {
-      toast.error("Error creating search tool: " + error);
+      toast.error(i18n.t("toastMessages.searchFailed", { error: String(error) }));
     } finally {
       setIsLoading(false);
     }

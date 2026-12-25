@@ -113,7 +113,7 @@ const UIAccessControlForm: React.FC<UIAccessControlFormProps> = ({ accessToken, 
 
   const handleUIAccessSubmit = async (formValues: UIAccessControlFormValues) => {
     if (!accessToken) {
-      toast.fromError("No access token available");
+      toast.fromError(i18n.t("uiAccessControlForm.noAccessToken"));
       return;
     }
 
@@ -134,7 +134,7 @@ const UIAccessControlForm: React.FC<UIAccessControlFormProps> = ({ accessToken, 
       onSuccess();
     } catch (error) {
       console.error("Failed to save UI access settings:", error);
-      toast.fromError("Failed to save UI access settings");
+      toast.fromError(i18n.t("uiAccessControlForm.saveSettingsFailed"));
     } finally {
       setLoading(false);
     }

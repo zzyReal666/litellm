@@ -285,7 +285,7 @@ const CreateMCPServer: React.FC<CreateMCPServerProps> = ({
       // its own credential write.
       setAuthorizedIdentity(getOAuthAuthorizationIdentity(allFieldsValue(form)));
 
-      toast.success("OAuth authorization successful! Please click 'Create MCP Server' to save the configuration.");
+      toast.success(i18n.t("toastMessages.oauthSuccess"));
     },
     onBeforeRedirect: persistCreateUiState,
     flowSource: "create",

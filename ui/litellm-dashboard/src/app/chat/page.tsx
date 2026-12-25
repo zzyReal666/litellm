@@ -114,7 +114,7 @@ export default function ChatConversationPage() {
           localStorage.setItem(LOCALSTORAGE_MODEL_KEY, names[0]);
         }
       })
-      .catch(() => toast.error("Could not load models"))
+      .catch(() => toast.error(i18n.t("toastMessages.loadModelsFailed")))
       .finally(() => setIsLoadingModels(false));
   }, [accessToken]);
 

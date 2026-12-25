@@ -59,6 +59,6 @@ export const handleAddAutoRouterSubmit = async (
     }
   } catch (error) {
     console.error("Failed to add auto router:", error);
-    toast.fromError("Failed to add auto router: " + error);
+    toast.fromError(i18n.t("toastMessages.routerFailed", { error: String(error) }));
   }
 };

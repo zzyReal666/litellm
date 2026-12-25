@@ -1,5 +1,6 @@
 "use client";
 
+import i18n from "@/lib/i18n";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "@/lib/toast";
 import {
@@ -156,7 +157,7 @@ export const useMcpOAuthFlow = ({
 
     if (!accessToken) {
       setError("Missing admin token");
-      toast.error("Access token missing. Please re-authenticate and try again.");
+      toast.error(i18n.t("toastMessages.missingToken"));
       return;
     }
 
@@ -290,7 +291,7 @@ export const useMcpOAuthFlow = ({
       processingRef.current = false;
       setError("Failed to resume OAuth flow. Please retry.");
       setStatus("error");
-      toast.error("Failed to resume OAuth flow. Please retry.");
+      toast.error(i18n.t("toastMessages.resumeFailed"));
       return;
     }
 
@@ -360,7 +361,7 @@ export const useMcpOAuthFlow = ({
       setTokenResponse(token);
       setStatus("success");
       setError(null);
-      toast.success("OAuth token retrieved successfully");
+      toast.success(i18n.t("toastMessages.oauthToken"));
     } catch (err) {
       if (resetVersion !== resetVersionRef.current) {
         return;

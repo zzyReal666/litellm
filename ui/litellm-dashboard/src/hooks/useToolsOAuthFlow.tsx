@@ -13,6 +13,7 @@
  * to this key so this hook can pick up the result after the redirect.
  */
 
+import i18n from "@/lib/i18n";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { buildMcpOAuthAuthorizeUrl, exchangeMcpOAuthToken, registerMcpOAuthClient } from "@/components/networking";
 import { toast } from "@/lib/toast";
@@ -218,7 +219,7 @@ export const useToolsOAuthFlow = ({
 
       setStatus("success");
       setError(null);
-      toast.success("Connected successfully");
+      toast.success(i18n.t("toastMessages.connected"));
       onSuccessRef.current(token.access_token);
     } catch (err) {
       const msg = extractErrorMessage(err);

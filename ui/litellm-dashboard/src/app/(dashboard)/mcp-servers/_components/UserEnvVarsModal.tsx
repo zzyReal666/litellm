@@ -145,7 +145,7 @@ const UserEnvVarsModal: React.FC<UserEnvVarsModalProps> = ({ server, open, acces
     mutationFn: () => clearMCPUserEnvVars(accessToken!, server!.server_id),
     onSuccess: (cleared) => {
       queryClient.setQueryData(queryKey, cleared);
-      toast.success("Credentials cleared");
+      toast.success(i18n.t("toastMessages.credentialsCleared"));
       onSaved?.(cleared);
       close();
     },

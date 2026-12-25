@@ -196,7 +196,7 @@ export const prepareModelAddRequest = async (formValues: Record<string, any>, ac
 
     return deployments;
   } catch (error) {
-    toast.fromError("Failed to create model: " + error);
+    toast.fromError(i18n.t("toastMessages.modelFailed", { error: String(error) }));
   }
 };
 

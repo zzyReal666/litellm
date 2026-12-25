@@ -288,7 +288,7 @@ const VectorStoreForm: React.FC<VectorStoreFormProps> = ({
       onSuccess();
     } catch (error) {
       console.error("Error creating vector store:", error);
-      toast.fromError("Error creating vector store: " + error);
+      toast.fromError(i18n.t("toastMessages.vectorCreateFailed", { error: String(error) }));
     }
   };
 

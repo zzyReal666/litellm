@@ -1,6 +1,7 @@
+import i18n from "@/lib/i18n";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, onTestFinished, describe, expect, it, vi } from "vitest";
 
 import { deletePassThroughEndpointsCall, getPassThroughEndpointsCall } from "../networking";
 import PassThroughSettings from "./PassThroughSettings";
@@ -98,16 +99,25 @@ describe("PassThroughSettings", () => {
     expect(screen.getByTestId("endpoint-info")).toHaveTextContent("ep-1");
   });
 
-  it("should confirm before deleting an endpoint", async () => {
+  it.each([
+    ["en", "Delete Pass-Through Endpoint", "Cancel", "Delete"],
+    ["zh-CN", "删除透传端点", "取消", "删除"],
+  ])("should confirm before deleting an endpoint in %s", async (language, title, cancel, confirm) => {
+    const previous = i18n.language;
+    onTestFinished(async () => {
+      await i18n.changeLanguage(previous);
+    });
+    await i18n.changeLanguage(language);
     const user = userEvent.setup();
     mockDeleteEndpoint.mockResolvedValue(undefined);
     render(<PassThroughSettings {...defaultProps} />);
 
     await user.click(await screen.findByText("delete-ep-1"));
-    expect(screen.getByText("Delete Pass-Through Endpoint")).toBeInTheDocument();
+    expect(screen.getByText(title)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: cancel })).toBeInTheDocument();
     expect(mockDeleteEndpoint).not.toHaveBeenCalled();
 
-    await user.click(screen.getByRole("button", { name: "Delete" }));
+    await user.click(screen.getByRole("button", { name: confirm }));
     await waitFor(() => {
       expect(mockDeleteEndpoint).toHaveBeenCalledWith("token", "ep-1");
     });

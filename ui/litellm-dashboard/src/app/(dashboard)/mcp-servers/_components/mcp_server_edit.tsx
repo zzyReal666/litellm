@@ -818,7 +818,7 @@ const MCPServerEdit: React.FC<MCPServerEditProps> = ({
       onSuccess(updated);
     } catch (error: any) {
       const reason = mcpSubmitErrorReason(error);
-      toast.fromError("Failed to update MCP Server" + (reason ? `: ${reason}` : ""));
+      toast.fromError(i18n.t("mcpTools.mcpServerEdit.updateFailed", { message: reason ? `: ${reason}` : "" }));
     }
   };
 

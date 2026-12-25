@@ -116,7 +116,7 @@ const VectorStoreInfoView: React.FC<VectorStoreInfoViewProps> = ({
       form.reset(toFormValues(response.vector_store));
     } catch (error) {
       console.error("Error fetching vector store details:", error);
-      toast.fromError("Error fetching vector store details: " + error);
+      toast.fromError(i18n.t("toastMessages.vectorFetchFailed", { error: String(error) }));
       setLoadFailed(true);
     }
   };
@@ -176,7 +176,7 @@ const VectorStoreInfoView: React.FC<VectorStoreInfoViewProps> = ({
       fetchVectorStoreDetails();
     } catch (error) {
       console.error("Error updating vector store:", error);
-      toast.fromError("Error updating vector store: " + error);
+      toast.fromError(i18n.t("toastMessages.vectorUpdateFailed", { error: String(error) }));
     }
   };
 

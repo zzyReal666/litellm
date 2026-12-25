@@ -12,6 +12,7 @@
  * the user and then invokes onSuccess so the caller can refresh UI state.
  */
 
+import i18n from "@/lib/i18n";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   buildMcpOAuthAuthorizeUrl,
@@ -221,7 +222,7 @@ export const useUserMcpOAuthFlow = ({
 
       setStatus("success");
       setError(null);
-      toast.success("Connected successfully");
+      toast.success(i18n.t("toastMessages.connected"));
       onSuccess();
     } catch (err) {
       const msg = extractErrorMessage(err);

@@ -458,7 +458,7 @@ const EditAutoRouterModal: React.FC<EditAutoRouterModalProps> = ({
       form.reset(routerFormValues);
     } catch (error) {
       console.error("Error parsing auto router config:", error);
-      toast.fromError("Error loading auto router configuration");
+      toast.fromError(i18n.t("editAutoRouter.editAutoRouterModal.errorLoadingConfig"));
     }
   };
 
@@ -584,7 +584,7 @@ const EditAutoRouterModal: React.FC<EditAutoRouterModalProps> = ({
         modelData.model_info.id,
       );
 
-      toast.success("Auto router configuration updated successfully");
+      toast.success(i18n.t("editAutoRouter.editAutoRouterModal.updateSuccess"));
       const updatedModelData = {
         ...modelData,
         model_name: values.auto_router_name,
@@ -625,7 +625,7 @@ const EditAutoRouterModal: React.FC<EditAutoRouterModalProps> = ({
       model_info: updatedModelInfo,
     };
 
-    toast.success("Auto router configuration updated successfully");
+    toast.success(i18n.t("editAutoRouter.editAutoRouterModal.updateSuccess"));
     onSuccess(updatedModelData);
     onCancel();
   };
@@ -634,7 +634,7 @@ const EditAutoRouterModal: React.FC<EditAutoRouterModalProps> = ({
     try {
       setLoading(true);
       await form.handleSubmit(saveValues, () => {
-        toast.fromError("Failed to update auto router configuration");
+        toast.fromError(i18n.t("editAutoRouter.editAutoRouterModal.updateFailed"));
       })();
     } catch (error) {
       console.error("Error updating auto router:", error);

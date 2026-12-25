@@ -480,7 +480,7 @@ const Teams: React.FC<TeamProps> = ({ accessToken, userID, userRole, premiumUser
       await refreshTeams();
       toast.success(t("oldTeams.teamDeletedSuccess", { defaultValue: "Team deleted successfully" }));
     } catch (error) {
-      toast.fromError("Error deleting the team: " + error);
+      toast.fromError(i18n.t("oldTeams.deleteTeamFailed", { error: String(error) }));
     } finally {
       setIsTeamDeleting(false);
       setIsDeleteModalOpen(false);
@@ -652,7 +652,7 @@ const Teams: React.FC<TeamProps> = ({ accessToken, userID, userRole, premiumUser
       }
     } catch (error) {
       console.error("Error creating the team:", error);
-      toast.fromError("Error creating the team: " + extractProxyErrorMessage(error));
+      toast.fromError(i18n.t("oldTeams.createTeamFailed", { error: extractProxyErrorMessage(error) }));
     }
   };
 

@@ -19,7 +19,9 @@ const defaultModelPlaceholderFor = (derivedDefaultModel: string | undefined, isC
       model: derivedDefaultModel,
       defaultValue: "Derived from tiers: {{model}}",
     });
-  return isCustomSet ? "Add a model to your fallback tier" : "Add a model to the Simple or Medium tier";
+  return isCustomSet
+    ? i18n.t("addModel.complexityRouterConfig.addModelToFallbackTier")
+    : i18n.t("addModel.complexityRouterConfig.addModelToSimpleOrMediumTier");
 };
 
 const DefaultModelField = ({ value, onChange, modelOptions }: DefaultModelFieldProps) => {
@@ -47,12 +49,12 @@ const DefaultModelField = ({ value, onChange, modelOptions }: DefaultModelFieldP
         onValueChange={handleDefaultModelChange}
         placeholder={defaultModelPlaceholder}
         emptyText={i18n.t("viewLogs.filterOptions.noModelsFoundLabel", { defaultValue: "No models found" })}
-        aria-label={i18n.t("addModel.addAutoRouterTab.defaultModelLabel", { defaultValue: "Default Model" })}
+        aria-label={i18n.t("addModel.complexityRouterConfig.defaultModelAria")}
       />
       <span className="block mt-1 text-xs text-muted-foreground">
         {isForecastClassifier(value.classifier_type)
-          ? "Used when routing cannot find a suitable model. Classifier failures route to the capable solver."
-          : 'Used when the tier the request lands in has no model, and when the classifier fails with "Route to the default model" selected.'}
+          ? i18n.t("addModel.complexityRouterConfig.forecastDefaultModelHint")
+          : i18n.t("addModel.complexityRouterConfig.defaultModelHint")}
       </span>
     </div>
   );

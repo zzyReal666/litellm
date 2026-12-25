@@ -85,10 +85,10 @@ const PassThroughSettings: React.FC<PassThroughSettingsProps> = ({ accessToken, 
       const updatedSettings = generalSettings.filter((setting) => setting.id !== endpointToDelete);
       setGeneralSettings(updatedSettings);
 
-      toast.success("Endpoint deleted successfully.");
+      toast.success(i18n.t("passThroughSettings.deleteSuccess"));
     } catch (error) {
       console.error("Error deleting the endpoint:", error);
-      toast.fromError("Error deleting the endpoint: " + error);
+      toast.fromError(i18n.t("passThroughSettings.deleteFailed", { error: String(error) }));
     }
 
     setIsDeleteModalOpen(false);
@@ -152,9 +152,9 @@ const PassThroughSettings: React.FC<PassThroughSettingsProps> = ({ accessToken, 
               {i18n.t("passThroughSettings.are-you-sure-you-want-to-delete-this-pass-th", { defaultValue: "Are you sure you want to delete this pass-through endpoint? This action cannot be undone." })}{" "}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{i18n.t("common.cancel")}</AlertDialogCancel>
             <Button variant="destructive" onClick={confirmDelete}>
-              Delete
+              {i18n.t("common.delete")}
             </Button>
           </AlertDialogFooter>
         </AlertDialogContent>

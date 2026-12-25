@@ -313,7 +313,7 @@ const AddPolicyForm: React.FC<AddPolicyFormProps> = ({
       onClose();
     } catch (error) {
       console.error("Failed to save policy:", error);
-      toast.fromError("Failed to save policy: " + (error instanceof Error ? error.message : String(error)));
+      toast.fromError(i18n.t("toastMessages.policyFailed", { error: error instanceof Error ? error.message : String(error) }));
     } finally {
       setIsSubmitting(false);
     }

@@ -8178,6 +8178,8 @@
       "tierPosition": "Tier {{index}} of {{count}} · {{origin}}",
       "tierRequired": "The {{label}} tier is required",
       "tierMappingTooltip": "Map each complexity tier to one or more models. Simple queries use cheaper/faster models, complex queries use more capable models.",
+      "defaultModelAria": "Default model",
+      "forecastDefaultModelHint": "Used when routing cannot find a suitable model. Classifier failures route to the capable solver.",
       "defaultModelHint": "Used when the tier the request lands in has no model, and when the classifier fails with \"Route to the default model\" selected.",
       "nonReasoningTierLabel": "Non-reasoning"
     },
@@ -12918,7 +12920,28 @@
       "heuristic": "Heuristic"
     }
   },
+  "toastMessages": {
+    "connected": "Connected successfully",
+    "credentialsCleared": "Credentials cleared",
+    "imageFailed": "Failed to process image. Please try again.",
+    "loadModelsFailed": "Could not load models",
+    "missingToken": "Access token missing. Please re-authenticate and try again.",
+    "modelFailed": "Failed to create model: {{error}}",
+    "oauthSuccess": "OAuth authorization successful! Please click 'Create MCP Server' to save the configuration.",
+    "oauthToken": "OAuth token retrieved successfully",
+    "orgDeleted": "Organization deleted successfully",
+    "policyFailed": "Failed to save policy: {{error}}",
+    "resumeFailed": "Failed to resume OAuth flow. Please retry.",
+    "routerFailed": "Failed to add auto router: {{error}}",
+    "searchFailed": "Error creating search tool: {{error}}",
+    "vectorCreateFailed": "Error creating vector store: {{error}}",
+    "vectorFetchFailed": "Error fetching vector store details: {{error}}",
+    "vectorUpdateFailed": "Error updating vector store: {{error}}"
+  },
   "networking": {
+    "endpointUpdated": "Pass through endpoint updated successfully",
+    "keyInfoFailed": "Failed to fetch key info - {{error}}",
+    "teamUpdateFailed": "Failed to update team settings: {{error}}",
     "sessionExpired": "UI Session Expired. Logging out.",
     "modelCreated": "Model {{model}} created successfully",
     "valueUpdated": "Successfully updated value!",

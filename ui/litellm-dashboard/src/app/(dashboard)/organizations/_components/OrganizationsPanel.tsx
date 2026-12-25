@@ -79,7 +79,7 @@ const OrganizationsPanel: React.FC<OrganizationsPanelProps> = ({ userRole, acces
     try {
       setIsDeleting(true);
       await organizationDeleteCall(accessToken, orgToDelete);
-      toast.success("Organization deleted successfully");
+      toast.success(i18n.t("toastMessages.orgDeleted"));
 
       setIsDeleteModalOpen(false);
       setOrgToDelete(null);
